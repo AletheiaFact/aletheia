@@ -15,6 +15,7 @@ import { CaptchaService } from "../captcha/captcha.service";
 import { Public } from "../auth/decorators/auth.decorator";
 import { ApiTags } from "@nestjs/swagger";
 import type { InstitutionalPageId } from "../../lib/institutional-pages";
+import { Environments } from "../types/enums";
 
 @Controller("/")
 export class ViewController {
@@ -47,6 +48,19 @@ export class ViewController {
             "/institutional-page",
             queryObject
         );
+    }
+
+    /**
+     * In watch-dev, Next serves chunks without a content hash (webpack.js,
+     * _app.js) and rebuilds them on every change. A cached copy leaves the
+     * browser on an old webpack runtime that asks for hot updates the server
+     * no longer has, and each 404 forces another full reload.
+     */
+    async nextAssetHandler(req: Request, res: Response) {
+        if (process.env.ENVIRONMENT === Environments.WATCH_DEV) {
+            res.setHeader("Cache-Control", "no-store");
+        }
+        await this.handler(req, res);
     }
 
     @Public()
@@ -189,14 +203,15 @@ export class ViewController {
     /**
      * Files under /_next/static carry a content hash in the name, so a given
      * URL always returns the same bytes. They can stay in the browser and in
-     * the CDN for a year. This route must come before the general "_next*"
-     * route below, because Express matches routes in declaration order.
+     * the CDN for a year (not in watch-dev, see nextAssetHandler). This route
+     * must come before the general "_next*" route below, because Express
+     * matches routes in declaration order.
      */
     @Public()
     @Get("_next/static*")
     @Header("Cache-Control", "public, max-age=31536000, immutable")
     public async staticAssets(@Req() req: Request, @Res() res: Response) {
-        await this.handler(req, res);
+        await this.nextAssetHandler(req, res);
     }
 
     /**
@@ -207,7 +222,7 @@ export class ViewController {
     @Get("_next*")
     @Header("Cache-Control", "public, max-age=60")
     public async assets(@Req() req: Request, @Res() res: Response) {
-        await this.handler(req, res);
+        await this.nextAssetHandler(req, res);
     }
 
     /**
