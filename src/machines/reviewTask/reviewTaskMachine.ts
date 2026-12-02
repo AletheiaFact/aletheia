@@ -14,6 +14,7 @@ export const createNewMachine = ({ value, context }, reportModel) => {
         ReviewTaskMachineState
     >({
         id: ReportModelEnum[reportModel],
+        predictableActionArguments: true,
         initial: value,
         context,
         states: machineWorkflow[reportModel],

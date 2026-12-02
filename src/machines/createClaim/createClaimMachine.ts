@@ -38,6 +38,7 @@ export const newCreateClaimMachine = ({ value, context }) => {
         CreateClaimMachineEvents,
         CreateClaimMachineStates
     >({
+        predictableActionArguments: true,
         initial: value,
         context,
         states: {
