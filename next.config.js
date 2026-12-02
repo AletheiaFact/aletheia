@@ -7,7 +7,19 @@ module.exports = {
     // Next always allows localhost; any origin not listed here gets blocked.
     allowedDevOrigins: ["127.0.0.1"],
     i18n,
-    webpack(config) {
+    webpack(config, { nextRuntime }) {
+        if (nextRuntime === "nodejs") {
+            // Nest loads Yjs with require() (y-websocket/bin/utils). By default
+            // SSR import()s these packages, which loads the ESM build as a
+            // second Yjs in the same process. Keep SSR on the CommonJS builds.
+            config.externals = [
+                {
+                    yjs: "commonjs yjs",
+                    "@remirror/extension-yjs": "commonjs @remirror/extension-yjs",
+                },
+                ...[].concat(config.externals || []),
+            ];
+        }
         return config;
     },
     images: {
