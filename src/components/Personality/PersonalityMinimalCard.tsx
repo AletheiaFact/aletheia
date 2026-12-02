@@ -23,7 +23,6 @@ const PersonalityMinimalCard = ({
     const [nameSpace] = useAtom(currentNameSpace);
     return (
         <PersonalityMinimalCardStyle
-            container
             className="personality-card"
             $isInline={isInline}
         >

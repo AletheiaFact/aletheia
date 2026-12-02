@@ -175,6 +175,7 @@ const AletheiaButton: React.FC<IAletheiaButtonProps> = (props) => {
         fullWidth,
         size = "medium",
         fontWeight,
+        loading: _loading, // MUI v5 Button has no loading prop; keep it off the DOM
         ...restProps
     } = props;
 
