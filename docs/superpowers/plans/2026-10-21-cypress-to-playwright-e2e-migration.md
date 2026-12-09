@@ -16,15 +16,41 @@
 Measured with grep on `cypress/e2e/tests/`. This corrects the Current state
 section.
 
-- 13 spec files, 85 declared tests (the plan said 10 and 59). `auth/` has 2
+- 13 spec files, 83 tests reported by Cypress, 77 executed and 6 pending
+  (the plan said 10 files and 59 tests). `auth/` has 2
   more files, and `deleteAccount` and `wikidataFallback` were missed.
 - The jobs run on `ubuntu-24.04`, not 22.04.
 - Not executed today: 4 of 5 footer tests (`it.only`), all 5 source tests
-  (`describe.skip`), 1 header test (`it.skip`). So about 75 tests run.
+  (`describe.skip`), 1 header test (`it.skip`). So 77 tests run.
 - `verificationRequest.cy.ts` line 122 has an `it` inside the `it` at line 57.
 - Cypress retries once in run mode (`retries.runMode: 1`), so a green job hides
   flaky first attempts. The sampler now records them. Playwright runs with
   zero retries, so compare against first-attempt results, not final ones.
+
+## Result: stopped at Phase 1 (2026-12-09)
+
+Decided in advance with the owner: if the baseline peak is far below the
+runner limit (under half of 16 GB), stop and keep Cypress.
+
+Measured on PR #2755, one run per backend, `ubuntu24-20261129.29.1`, sampled
+every 2s (runner total used memory, includes Cypress, the app, Ory and the
+database):
+
+| Job | Peak overall | Peak in test phase | Wall time |
+| --- | --- | --- | --- |
+| cypress-run (Mongo) | 3318 MiB | 3318 MiB | 252s |
+| cypress-run-ferretdb | 3123 MiB | 3123 MiB | 304s |
+
+- Peak is about 20% of the 16 GB runner, 2.4 times under the stop line.
+- Largest processes at peak: Cypress main 0.9 to 1.0 GiB, Cypress renderer
+  0.5 GiB, Node 0.4 GiB.
+- First attempts: 77 passed, 6 pending (skipped), 0 failed, 0 retries used.
+- Caveat: one run each, 2s sampling, so a spike shorter than 2s is not seen.
+  The margin is large enough that this does not change the decision.
+
+Phases 2 and 3 are dropped. Playwright could not save a meaningful amount of
+memory here, and the 20% relative gate would be measuring noise. Reopen only
+if a job is killed for memory, or on a smaller runner.
 
 ## Phase 1: Establish the baseline and cheaper comparator
 

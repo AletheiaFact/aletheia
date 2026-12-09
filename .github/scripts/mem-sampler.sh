@@ -44,7 +44,7 @@ stop)
         }' "$dir/samples.csv" >"$dir/summary.json"
     # First-attempt results come from cypress/plugins/firstAttempt.ts.
     if [ -s "$dir/first-attempt.jsonl" ]; then
-        jq -s '{tests: length, first_attempt_failed: map(select(.first != "passed")) | length, final_failed: map(select(.final != "passed")) | length}' \
+        jq -s '{tests: length, first_attempt_failed: map(select(.first == "failed")) | length, final_failed: map(select(.final == "failed")) | length}' \
             "$dir/first-attempt.jsonl" >"$dir/first-attempt-summary.json"
     fi
     if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
