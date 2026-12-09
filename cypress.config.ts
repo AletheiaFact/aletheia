@@ -9,6 +9,10 @@ export default defineConfig({
     pageLoadTimeout: 60000,
     defaultCommandTimeout: 20000,
     retries: { runMode: 1, openMode: 0 },
+    // Off by default. CI flips it with a repo variable for the memory
+    // comparison in the Playwright migration plan.
+    experimentalMemoryManagement:
+        process.env.CI_CY_MEMORY_MGMT === "true",
 
     e2e: {
         baseUrl: process.env.CYPRESS_BASE_URL || "http://localhost:3000",

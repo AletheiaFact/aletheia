@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { WIKIMEDIA_MOCK_PORT } from "../fixtures/wikidata";
+import { recordFirstAttempts } from "./firstAttempt";
 import { startWikimediaMock, wikimediaMockTasks } from "./wikimediaMock";
 
 const withDb = async <T>(
@@ -70,6 +71,7 @@ const plugin = (
     config: Cypress.PluginConfigOptions
 ) => {
     startWikimediaMock(WIKIMEDIA_MOCK_PORT);
+    recordFirstAttempts(on);
     on("task", {
         ...wikimediaMockTasks,
         clearWikidataCache,

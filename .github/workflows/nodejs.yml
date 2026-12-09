@@ -114,6 +114,8 @@ jobs:
                   path: dist
             - run: |
                   echo '{"CI_ORY_USER_PASSWORD": "${{ env.CI_ORY_USER_PASSWORD }}"}' > ./cypress.env.json
+            - name: Start memory sampler
+              run: bash .github/scripts/mem-sampler.sh start "$RUNNER_TEMP/mem-mongo"
             - name: Cypress run
               uses: cypress-io/github-action@v7
               with:
@@ -124,6 +126,17 @@ jobs:
               env:
                   CI: true
                   CI_MONGODB_URI: mongodb://127.0.0.1:35025/Aletheia
+                  CI_CY_MEMORY_MGMT: ${{ vars.CI_CY_MEMORY_MGMT }}
+                  CI_FIRST_ATTEMPT_FILE: ${{ runner.temp }}/mem-mongo/first-attempt.jsonl
+            - name: Stop memory sampler
+              if: always()
+              run: bash .github/scripts/mem-sampler.sh stop "$RUNNER_TEMP/mem-mongo" "${{ job.status }}"
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: memory-cypress-mongo
+                  path: ${{ runner.temp }}/mem-mongo
+                  retention-days: 14
             - uses: actions/upload-artifact@v7
               if: failure()
               with:
@@ -221,6 +234,8 @@ jobs:
                   path: dist
             - run: |
                   echo '{"CI_ORY_USER_PASSWORD": "${{ env.CI_ORY_USER_PASSWORD }}"}' > ./cypress.env.json
+            - name: Start memory sampler
+              run: bash .github/scripts/mem-sampler.sh start "$RUNNER_TEMP/mem-ferretdb"
             - name: Cypress run with FerretDB
               uses: cypress-io/github-action@v7
               with:
@@ -231,6 +246,17 @@ jobs:
               env:
                   CI: true
                   CI_MONGODB_URI: "mongodb://ferretdb:ferretdb@127.0.0.1:27018/Aletheia"
+                  CI_CY_MEMORY_MGMT: ${{ vars.CI_CY_MEMORY_MGMT }}
+                  CI_FIRST_ATTEMPT_FILE: ${{ runner.temp }}/mem-ferretdb/first-attempt.jsonl
+            - name: Stop memory sampler
+              if: always()
+              run: bash .github/scripts/mem-sampler.sh stop "$RUNNER_TEMP/mem-ferretdb" "${{ job.status }}"
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: memory-cypress-ferretdb
+                  path: ${{ runner.temp }}/mem-ferretdb
+                  retention-days: 14
             - uses: actions/upload-artifact@v7
               if: failure()
               with:
