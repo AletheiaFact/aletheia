@@ -135,6 +135,54 @@ describe("WikidataService", () => {
             expect(cacheModel.findOneAndUpdate).toHaveBeenCalledTimes(1);
         });
 
+        it("writes no undefined or null keys into the cache", async () => {
+            const { service, cacheModel } = makeService({
+                [WIKIDATA]: { entities: { Q1: human("Q1") } },
+            });
+
+            await service.fetchProperties({ wikidataId: "Q1", language: "pt" });
+
+            const written =
+                cacheModel.findOneAndUpdate.mock.calls[0][1].$setOnInsert.props;
+            expect(Object.values(written)).not.toContain(undefined);
+            expect(Object.values(written)).not.toContain(null);
+            expect("avatar" in written).toBe(false);
+        });
+
+        it("drops null keys from a cached entry", async () => {
+            const { service } = makeService(
+                {},
+                {
+                    props: {
+                        name: null,
+                        description: null,
+                        isAllowedProp: true,
+                        twitterAccounts: [],
+                    },
+                }
+            );
+
+            const props = await service.fetchProperties({
+                wikidataId: "Q1",
+                language: "pt",
+            });
+
+            expect("name" in props).toBe(false);
+            expect("description" in props).toBe(false);
+            expect(props.isAllowedProp).toBe(true);
+        });
+
+        it("rejects an invalid Wikidata id with a 400, not a ZodError", async () => {
+            const { service } = makeService({});
+
+            await expect(
+                service.fetchProperties({ wikidataId: "nope", language: "pt" })
+            ).rejects.toMatchObject({ status: 400 });
+            await expect(
+                service.checkItem("nope", "pt", { fresh: true })
+            ).rejects.toMatchObject({ status: 400 });
+        });
+
         it("returns the cached props without calling Wikimedia", async () => {
             const { service, get } = makeService(
                 {},

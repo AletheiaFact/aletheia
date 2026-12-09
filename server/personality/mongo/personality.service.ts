@@ -539,7 +539,7 @@ export class MongoPersonalityService {
                 } else {
                     definedWikidataFields = Object.fromEntries(
                         Object.entries(wikidataExtract).filter(
-                            ([, value]) => value !== undefined
+                            ([, value]) => value != null
                         )
                     );
                 }

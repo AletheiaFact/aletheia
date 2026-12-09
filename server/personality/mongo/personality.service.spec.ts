@@ -68,6 +68,20 @@ describe("MongoPersonalityService.postProcess", () => {
         expect(result.description).toBe("Radialista");
     });
 
+    it("does not let a cached null overwrite the stored name or description", async () => {
+        const { service } = makeService(async () => ({
+            name: null,
+            description: null,
+            isAllowedProp: true,
+            twitterAccounts: [],
+        }));
+
+        const result = await service.postProcess(stored(), "pt");
+
+        expect(result.name).toBe("Geraldo Castro");
+        expect(result.description).toBe("Radialista");
+    });
+
     it("does not call Wikidata for a personality without a Wikidata id", async () => {
         const { service, wikidata } = makeService(async () => ({}));
 
