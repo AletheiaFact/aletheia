@@ -79,3 +79,9 @@ config/localConfig.ts
 .impeccable/
 .playwright-mcp/
 .agents/
+
+# Playwright
+/playwright/.auth/
+/playwright-report/
+/test-results/
+/screenshots/
