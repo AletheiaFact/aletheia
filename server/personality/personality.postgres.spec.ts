@@ -46,6 +46,70 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
             );
         });
 
+        describe("duplicate Wikidata id (lost race) maps to 409 in_use", () => {
+            const seedWith = async (
+                name: string,
+                wikidata: string,
+                isDeleted = false
+            ) => {
+                const db = await getTestDrizzle();
+                const [row] = await db
+                    .insert(personality)
+                    .values({
+                        name,
+                        slug: deriveSlug(name),
+                        description: "x",
+                        wikidata,
+                        isDeleted,
+                    })
+                    .returning();
+                return row;
+            };
+            const bypassCheck = () => {
+                // The race happens after the check passed.
+                (service as any).loadCreatableItem = async () => ({
+                    name: "Racer",
+                });
+                (service as any).wikidata = {
+                    clearCache: async () => undefined,
+                };
+            };
+
+            it("on create", async () => {
+                await seedWith("Holder", "Q1");
+                bypassCheck();
+                await expect(
+                    service.create({ wikidata: "Q1" })
+                ).rejects.toMatchObject({
+                    status: 409,
+                    response: { reason: "in_use" },
+                });
+            });
+
+            it("on restore", async () => {
+                await seedWith("Old", "Q2", true);
+                await seedWith("Holder", "Q2");
+                await expect(
+                    service.create({ wikidata: "Q2" })
+                ).rejects.toMatchObject({
+                    status: 409,
+                    response: { reason: "in_use" },
+                });
+            });
+
+            it("on update", async () => {
+                await seedWith("Holder", "Q3");
+                const other = await seedWith("Other", "Q4");
+                bypassCheck();
+                await expect(
+                    service.update(other.id, { wikidata: "Q3" })
+                ).rejects.toMatchObject({
+                    status: 409,
+                    response: { reason: "in_use" },
+                });
+            });
+        });
+
         it("findAll fuzzy-matches a 1-edit typo on name", async () => {
             await seed({
                 name: "Ada Lovelace",

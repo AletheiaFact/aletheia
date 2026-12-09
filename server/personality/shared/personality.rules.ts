@@ -108,20 +108,36 @@ export function wikidataUnavailableError(): ServiceUnavailableException {
 }
 
 /**
- * Failures the AI path (findOrCreatePersonality and the backfill probe)
- * treats as "do not create": HTTP errors from the creation rules (400, 409,
- * 503), a backend duplicate-key error, and a raw Mongo E11000 (the Mongo
- * service does not map it). Anything else is a bug or an outage and must
- * propagate.
+ * True for a lost race or a held id: HTTP 409 (`in_use`), a backend
+ * duplicate-key error, or a raw Mongo E11000 (the Mongo service does not map
+ * it everywhere).
  */
-export function isExpectedCreationFailure(error: unknown): boolean {
+export function isCreationConflict(error: unknown): boolean {
     return (
-        error instanceof HttpException ||
+        (error instanceof HttpException && error.getStatus() === 409) ||
         error instanceof DuplicateKeyError ||
         (typeof error === "object" &&
             error !== null &&
             (error as { code?: unknown }).code === 11000)
     );
+}
+
+/** True for the 503 thrown when Wikidata cannot be reached. */
+export function isWikidataUnavailable(error: unknown): boolean {
+    return error instanceof HttpException && error.getStatus() === 503;
+}
+
+/**
+ * Failures the AI path (findOrCreatePersonality) treats as "do not create,
+ * answer null": HTTP errors from the creation rules (400, 409) and a
+ * duplicate key (see `isCreationConflict`, which the caller resolves to the
+ * holder first). A 503 is NOT expected here: it propagates so the AI step
+ * fails before its fingerprint is stored and can be redelivered. Anything
+ * else is a bug or an outage and must propagate too.
+ */
+export function isExpectedCreationFailure(error: unknown): boolean {
+    if (isWikidataUnavailable(error)) return false;
+    return error instanceof HttpException || isCreationConflict(error);
 }
 
 type EditableFields = {

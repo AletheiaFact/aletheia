@@ -15,6 +15,7 @@ import {
     wikidataCreationError,
     wikidataUnavailableError,
     isExpectedCreationFailure,
+    isCreationConflict,
     diffEditableFields,
     storedPersonalityView,
     WikidataCreationStatus,
@@ -96,7 +97,11 @@ export class MongoPersonalityService {
             throw wikidataUnavailableError();
         }
         let status: WikidataCreationStatus = checked.status;
-        if (status === "ok" && !checked.props.name) status = "no_label";
+        // A label with only non-Latin characters (Hebrew, Han...) has an
+        // empty slug, so it cannot back a personality either.
+        if (status === "ok" && !deriveSlug(checked.props.name ?? "")) {
+            status = "no_label";
+        }
         if (status === "ok") {
             // Relink (excludePersonalityId set): a soft-deleted holder blocks
             // too. Creation: only active holders block; a deleted holder is
@@ -243,7 +248,8 @@ export class MongoPersonalityService {
         const history = this.historyService.getHistoryParams(
             newPersonality._id,
             TargetModel.Personality,
-            this.req.user?._id,
+            // The AI path resolves this service without a request.
+            this.req?.user?._id,
             HistoryType.Create,
             { name, wikidata }
         );
@@ -262,8 +268,11 @@ export class MongoPersonalityService {
     /**
      * Finds or creates a personality for an AI identification result.
      * Returns null, and creates nothing, when the AI gives no Wikidata id,
-     * or the item is deleted, of another type, used elsewhere, or Wikidata is
-     * unavailable. The caller records the name as unmatched.
+     * or the item is deleted, of another type, or held only by a soft-deleted
+     * personality. When another request wins a race for the id, returns the
+     * personality that holds it. Throws 503 when Wikidata is unavailable, so
+     * the AI step fails before its fingerprint is stored and can be
+     * redelivered. The caller records a null result as unmatched.
      */
     async findOrCreatePersonality(personalityData: {
         name: string;
@@ -295,7 +304,14 @@ export class MongoPersonalityService {
             isDeleted: false,
         });
 
-        if (existingBySlug) {
+        // A slug match that holds a different Wikidata id is another person
+        // with a similar name: never return it for the AI's id.
+        const slugMatchIsOther =
+            !!wikidataId &&
+            !!existingBySlug?.wikidata &&
+            existingBySlug.wikidata !== wikidataId;
+
+        if (existingBySlug && !slugMatchIsOther) {
             this.logger.log(`Found existing personality by slug: ${slug}`);
             if (wikidataId && !existingBySlug.wikidata) {
                 // Relink mode: a soft-deleted holder of the id blocks too,
@@ -335,6 +351,15 @@ export class MongoPersonalityService {
             );
         } catch (error) {
             if (!isExpectedCreationFailure(error)) throw error;
+            if (isCreationConflict(error)) {
+                // The id is held. An active holder is the match; a
+                // soft-deleted one is never restored on the AI path.
+                const holder = await this.findHolderOfWikidata(
+                    wikidataId,
+                    false
+                );
+                if (holder) return holder;
+            }
             this.logger.warn(
                 `Not creating personality "${
                     personalityData.name
@@ -705,18 +730,21 @@ export class MongoPersonalityService {
         isHidden: boolean,
         description: string
     ): Promise<PersonalityDocument> {
+        // getById only checks that the personality exists and may be seen by
+        // this user: its result is the Wikidata-merged view, which must
+        // never be written back over the stored name and description.
         const personality = await this.getById(personalityId);
-
-        const newPersonality = {
-            ...personality,
-            isHidden,
-        };
+        if (!personality) {
+            throw new NotFoundException(
+                `Personality not found: ${personalityId}`
+            );
+        }
 
         const before = { isHidden: !isHidden };
         const after = isHidden ? { isHidden, description } : { isHidden };
 
         const history = this.historyService.getHistoryParams(
-            newPersonality._id,
+            personality._id,
             TargetModel.Personality,
             this.req.user?._id,
             isHidden ? HistoryType.Hide : HistoryType.Unhide,
@@ -726,8 +754,8 @@ export class MongoPersonalityService {
         await this.historyService.createHistory(history as any);
 
         const updated = await this.PersonalityModel.findByIdAndUpdate(
-            { _id: personality._id },
-            newPersonality
+            personality._id,
+            { $set: { isHidden } }
         ).exec();
         if (!updated) {
             throw new NotFoundException(

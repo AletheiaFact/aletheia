@@ -295,6 +295,49 @@ describe("MongoPersonalityService.findOrCreatePersonality", () => {
         return { service, model };
     }
 
+    it("creates without a request context (AI path resolves the service with no req)", async () => {
+        const saved: any[] = [];
+        const model: any = function (this: any, doc: any) {
+            Object.assign(this, doc, { _id: "new" });
+            this.save = async () => {
+                saved.push(this);
+                return this;
+            };
+        };
+        model.findOne = vi.fn(async () => null);
+        const history = {
+            getHistoryParams: vi.fn(() => ({})),
+            createHistory: vi.fn(async () => undefined),
+        };
+        const service = new MongoPersonalityService(
+            undefined as any,
+            model,
+            {} as any,
+            history as any,
+            {
+                checkItem: vi.fn(async () => ({
+                    status: "ok",
+                    props: { name: "Ana Silva" },
+                })),
+            } as any,
+            new UtilService()
+        );
+
+        const created = await service.findOrCreatePersonality({
+            name: "Ana S.",
+            wikidata: { id: "Q1" },
+        });
+
+        expect(created).toMatchObject({ name: "Ana Silva", wikidata: "Q1" });
+        expect(history.getHistoryParams).toHaveBeenCalledWith(
+            "new",
+            expect.anything(),
+            undefined,
+            expect.anything(),
+            expect.anything()
+        );
+    });
+
     it("returns null when the AI gives no Wikidata id", async () => {
         const { service } = makeFindService({});
 
@@ -335,7 +378,7 @@ describe("MongoPersonalityService.findOrCreatePersonality", () => {
         ).resolves.toBeNull();
     });
 
-    it("returns null when Wikidata is unavailable", async () => {
+    it("rethrows when Wikidata is unavailable", async () => {
         const { service } = makeFindService({
             checkItem: async () => {
                 throw new Error("timeout");
@@ -347,7 +390,54 @@ describe("MongoPersonalityService.findOrCreatePersonality", () => {
                 name: "Ana",
                 wikidata: { id: "Q1" },
             })
-        ).resolves.toBeNull();
+        ).rejects.toMatchObject({ status: 503 });
+    });
+
+    it("returns the active holder when it loses a race for the id", async () => {
+        const holder = { _id: "h1", wikidata: "Q1" };
+        const { service, model } = makeFindService({});
+        let wikidataLookups = 0;
+        model.findOne = vi.fn(async (filter: any) => {
+            if (filter.wikidata && filter.isDeleted === false) {
+                // First lookup (before creating) finds nothing; the holder
+                // exists by the time of the re-read.
+                wikidataLookups += 1;
+                return wikidataLookups >= 3 ? holder : null;
+            }
+            return null;
+        });
+        model.prototype.save = undefined;
+        const raced: any = function (this: any, doc: any) {
+            Object.assign(this, doc, { _id: "new" });
+            this.save = async () => {
+                throw { code: 11000 };
+            };
+        };
+        raced.findOne = model.findOne;
+        (service as any).PersonalityModel = raced;
+
+        await expect(
+            service.findOrCreatePersonality({
+                name: "Ana",
+                wikidata: { id: "Q1" },
+            })
+        ).resolves.toBe(holder);
+    });
+
+    it("does not return a slug match that holds a different Wikidata id", async () => {
+        const other = { _id: "p1", slug: "ana", wikidata: "Q9" };
+        const { service } = makeFindService({
+            bySlug: other,
+            checkItem: async () => ({ status: "ok", props: { name: "Ana" } }),
+        });
+
+        const result: any = await service.findOrCreatePersonality({
+            name: "Ana",
+            wikidata: { id: "Q1" },
+        });
+
+        expect(result).not.toBe(other);
+        expect(result.wikidata).toBe("Q1");
     });
 
     it("still reuses a personality matched by slug", async () => {
@@ -678,5 +768,51 @@ describe("MongoPersonalityService.getStored", () => {
             service.getStored("6c0e2f9e-1d2b-4c1a-9a53-0d6b6b1f0f11")
         ).rejects.toMatchObject({ status: 404 });
         expect(findOne).not.toHaveBeenCalled();
+    });
+});
+
+describe("MongoPersonalityService.hideOrUnhidePersonality", () => {
+    it("writes only isHidden, never the Wikidata-merged copy", async () => {
+        const exec = vi.fn(async () => ({ _id: "p1" }));
+        const findByIdAndUpdate = vi.fn(() => ({ exec }));
+        const service = new MongoPersonalityService(
+            { params: {}, query: {}, user: { _id: "u1" } } as any,
+            { findByIdAndUpdate } as any,
+            {} as any,
+            {
+                getHistoryParams: vi.fn(() => ({})),
+                createHistory: vi.fn(async () => undefined),
+            } as any,
+            {} as any,
+            new UtilService()
+        );
+        vi.spyOn(service, "getById").mockResolvedValue({
+            _id: "p1",
+            name: "Wikidata Name",
+            description: "Wikidata description",
+            isHidden: false,
+        } as any);
+
+        await service.hideOrUnhidePersonality("p1", true, "spam");
+
+        expect(findByIdAndUpdate).toHaveBeenCalledWith("p1", {
+            $set: { isHidden: true },
+        });
+    });
+
+    it("404s when the personality cannot be read", async () => {
+        const service = new MongoPersonalityService(
+            { params: {}, query: {} } as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            new UtilService()
+        );
+        vi.spyOn(service, "getById").mockResolvedValue(null as any);
+
+        await expect(
+            service.hideOrUnhidePersonality("p1", true, "spam")
+        ).rejects.toMatchObject({ status: 404 });
     });
 });

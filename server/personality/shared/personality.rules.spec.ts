@@ -7,6 +7,8 @@ import {
     wikidataCreationError,
     wikidataUnavailableError,
     isExpectedCreationFailure,
+    isCreationConflict,
+    isWikidataUnavailable,
     diffEditableFields,
     storedPersonalityView,
 } from "./personality.rules";
@@ -92,18 +94,45 @@ describe("wikidataCreationError", () => {
     });
 
     describe("isExpectedCreationFailure", () => {
-        it("accepts HTTP errors, duplicate keys and raw E11000", () => {
-            expect(isExpectedCreationFailure(wikidataUnavailableError())).toBe(
-                true
-            );
+        it("accepts 400 and 409 errors, duplicate keys and raw E11000", () => {
+            expect(
+                isExpectedCreationFailure(wikidataCreationError("deleted"))
+            ).toBe(true);
+            expect(
+                isExpectedCreationFailure(wikidataCreationError("in_use"))
+            ).toBe(true);
             expect(
                 isExpectedCreationFailure(new DuplicateKeyError(["wikidata"]))
             ).toBe(true);
             expect(isExpectedCreationFailure({ code: 11000 })).toBe(true);
         });
+        it("rejects 503 so the AI step can be redelivered", () => {
+            expect(isExpectedCreationFailure(wikidataUnavailableError())).toBe(
+                false
+            );
+            expect(isWikidataUnavailable(wikidataUnavailableError())).toBe(
+                true
+            );
+        });
         it("rejects anything else", () => {
             expect(isExpectedCreationFailure(new Error("boom"))).toBe(false);
             expect(isExpectedCreationFailure(null)).toBe(false);
+        });
+    });
+
+    describe("isCreationConflict", () => {
+        it("is true for 409, duplicate keys and E11000 only", () => {
+            expect(isCreationConflict(wikidataCreationError("in_use"))).toBe(
+                true
+            );
+            expect(
+                isCreationConflict(new DuplicateKeyError(["wikidata"]))
+            ).toBe(true);
+            expect(isCreationConflict({ code: 11000 })).toBe(true);
+            expect(isCreationConflict(wikidataCreationError("deleted"))).toBe(
+                false
+            );
+            expect(isCreationConflict(new Error("boom"))).toBe(false);
         });
     });
 

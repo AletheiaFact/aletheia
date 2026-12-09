@@ -65,6 +65,13 @@ const wikidataStub = {
         if (id === "Q404") return { status: "deleted", props: {} };
         // Allowed item without a label in pt or en.
         if (id === "Q405") return { status: "ok", props: {} };
+        // Label with only non-Latin characters: the slug would be empty.
+        if (id === "Q407") {
+            return {
+                status: "ok",
+                props: { name: "\u05e9\u05dc\u05d5\u05dd" },
+            };
+        }
         // Item with a name but no description.
         if (id === "Q406") {
             return { status: "ok", props: { name: `Person ${id}` } };
@@ -529,7 +536,7 @@ describe.each(backends)(
             expect(stored.wikidata).toBeNull();
         });
 
-        it("findOrCreatePersonality returns null when Wikidata is unavailable", async () => {
+        it("findOrCreatePersonality rethrows 503 when Wikidata is unavailable", async () => {
             const original = wikidataStub.checkItem;
             wikidataStub.checkItem = async () => {
                 throw new Error("down");
@@ -540,10 +547,129 @@ describe.each(backends)(
                         name: "Ada",
                         wikidata: { id: "Q12" },
                     })
-                ).resolves.toBeNull();
+                ).rejects.toMatchObject({ status: 503 });
             } finally {
                 wikidataStub.checkItem = original;
             }
+            expect(await service.count()).toBe(0);
+        });
+
+        it("findOrCreatePersonality rethrows 503 on the slug backfill path too", async () => {
+            await seedWithoutWikidata("Ada Lovelace");
+            const original = wikidataStub.checkItem;
+            wikidataStub.checkItem = async () => {
+                throw new Error("commons down");
+            };
+            try {
+                await expect(
+                    service.findOrCreatePersonality({
+                        name: "Ada Lovelace",
+                        wikidata: { id: "Q12" },
+                    })
+                ).rejects.toMatchObject({ status: 503 });
+            } finally {
+                wikidataStub.checkItem = original;
+            }
+        });
+
+        it("findOrCreatePersonality returns the active holder when it loses a race for the id", async () => {
+            const original = wikidataStub.checkItem;
+            let holder: any;
+            let raced = false;
+            wikidataStub.checkItem = async (id: string, ...rest: any[]) => {
+                const result = await original(id, ...rest);
+                if (!raced) {
+                    raced = true;
+                    // Another request creates the personality while this
+                    // one is still checking the item.
+                    holder = await service.create({ wikidata: id });
+                }
+                return result;
+            };
+            try {
+                const result = await service.findOrCreatePersonality({
+                    name: "Ada",
+                    wikidata: { id: "Q500" },
+                });
+                expect(idOf(result)).toBe(idOf(holder));
+            } finally {
+                wikidataStub.checkItem = original;
+            }
+            expect(await service.count()).toBe(1);
+        });
+
+        it("findOrCreatePersonality does not return a slug match that holds a different Wikidata id", async () => {
+            const other: any = await service.create({ wikidata: "Q1" });
+            // The AI spells the name like the Q1 personality but gives Q2.
+            const result: any = await service.findOrCreatePersonality({
+                name: other.name,
+                wikidata: { id: "Q2" },
+            });
+            expect(result.wikidata).toBe("Q2");
+            expect(idOf(result)).not.toBe(idOf(other));
+            const untouched: any = await service.getStored(idOf(other));
+            expect(untouched.wikidata).toBe("Q1");
+        });
+
+        it("create rejects a label with no Latin characters (empty slug) as no_label", async () => {
+            await expect(
+                service.create({ wikidata: "Q407" })
+            ).rejects.toMatchObject({
+                status: 400,
+                response: { reason: "no_label" },
+            });
+        });
+
+        it("update relink rejects a label with no Latin characters as no_label", async () => {
+            const a: any = await service.create({ wikidata: "Q7" });
+            await expect(
+                service.update(idOf(a), { wikidata: "Q407" })
+            ).rejects.toMatchObject({
+                status: 400,
+                response: { reason: "no_label" },
+            });
+        });
+
+        it("findOrCreatePersonality returns null for a label with no Latin characters", async () => {
+            await expect(
+                service.findOrCreatePersonality({
+                    name: "x",
+                    wikidata: { id: "Q407" },
+                })
+            ).resolves.toBeNull();
+            expect(await service.count()).toBe(0);
+        });
+
+        it("hideOrUnhidePersonality does not overwrite the stored name or description", async () => {
+            const c: any = await service.create({ wikidata: "Q10" });
+            await service.update(idOf(c), {
+                name: "Stored Name",
+                description: "Stored description",
+            });
+            const original = wikidataStub.fetchProperties;
+            // Mongo getById merges Wikidata over the stored fields.
+            wikidataStub.fetchProperties = async () => ({
+                name: "Wikidata Name",
+                description: "Wikidata description",
+                isAllowedProp: true,
+            });
+            try {
+                await service.hideOrUnhidePersonality(idOf(c), true, "spam");
+            } finally {
+                wikidataStub.fetchProperties = original;
+            }
+            const stored: any = await service.getStored(idOf(c));
+            expect(stored.name).toBe("Stored Name");
+            expect(stored.description).toBe("Stored description");
+        });
+
+        it("update and getStored answer 404 for an id that is not valid", async () => {
+            await expect(
+                service.update("not-an-id", { name: "X" })
+            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.getStored("not-an-id")).rejects.toBeInstanceOf(
+                NotFoundException
+            );
         });
 
         it("findOrCreatePersonality skips the slug backfill for a deleted item", async () => {
