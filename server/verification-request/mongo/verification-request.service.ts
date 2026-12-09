@@ -24,6 +24,7 @@ import { VerificationRequestStateMachineService } from "../state-machine/verific
 import { buildDateQuery } from "../../../src/utils/date.utils";
 import {
     BadRequestException,
+    ConflictException,
     Injectable,
     Inject,
     Logger,
@@ -573,28 +574,58 @@ export class MongoVerificationRequestService
                 );
             }
 
-            if (field === "identifiedData" && identifiedRun) {
-                // The Wikidata calls above can take a while, so merge into a
-                // fresh read taken right before the write.
-                const fresh = await this.VerificationRequestModel.findById(
-                    targetId
-                )
-                    .select("unmatchedPersonalities")
-                    .lean();
-                updateData.$set.unmatchedPersonalities = mergeAfterRun(
-                    fresh?.unmatchedPersonalities ?? [],
-                    identifiedRun.matchedNames,
-                    identifiedRun.unmatched
-                );
-            }
-
             // Use atomic update to prevent race conditions when multiple callbacks complete simultaneously
-            const updated =
-                await this.VerificationRequestModel.findByIdAndUpdate(
+            let updated;
+            if (field === "identifiedData" && identifiedRun) {
+                // The Wikidata calls above can take a while, and a person may
+                // link or dismiss a name meanwhile. Compare-and-swap: write
+                // only if the unmatched list is still the one we merged into,
+                // else reread and merge again. identifiedData itself is
+                // replaced by design.
+                const maxAttempts = 3;
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                    const fresh = await this.VerificationRequestModel.findById(
+                        targetId
+                    )
+                        .select("unmatchedPersonalities")
+                        .lean();
+                    const previous = fresh?.unmatchedPersonalities;
+                    updateData.$set.unmatchedPersonalities = mergeAfterRun(
+                        previous ?? [],
+                        identifiedRun.matchedNames,
+                        identifiedRun.unmatched
+                    );
+                    updated =
+                        await this.VerificationRequestModel.findOneAndUpdate(
+                            {
+                                _id: targetId,
+                                unmatchedPersonalities:
+                                    previous === undefined
+                                        ? { $exists: false }
+                                        : previous,
+                            },
+                            updateData,
+                            { new: true }
+                        ).exec();
+                    if (updated) break;
+                    this.logger.warn(
+                        `Unmatched names of VR ${targetId} changed during the write, retrying (${
+                            attempt + 1
+                        }/${maxAttempts})`
+                    );
+                }
+                if (!updated) {
+                    throw new ConflictException(
+                        `Unmatched names of verification request ${targetId} kept changing, try again`
+                    );
+                }
+            } else {
+                updated = await this.VerificationRequestModel.findByIdAndUpdate(
                     targetId,
                     updateData,
                     { new: true }
                 ).exec();
+            }
 
             this.logger.log(
                 `Cleared pending AI task for ${field} on VR ${targetId}`
