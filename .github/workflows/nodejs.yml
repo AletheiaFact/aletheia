@@ -131,6 +131,42 @@ jobs:
                   path: cypress/screenshots
                   retention-days: 7
 
+    # Playwright migration, milestone 1 (.specs/playwright-migration.md).
+    # Not a deploy gate yet.
+    playwright-run:
+        needs: build
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-deps
+            - uses: actions/download-artifact@v8
+              with:
+                  name: aletheia-dist
+                  path: dist
+            - run: npx playwright install --with-deps chromium
+            - name: Start the app stack
+              run: |
+                  yarn test:e2e:cy > stack.log 2>&1 &
+                  yarn wait-on -t 300000 http://127.0.0.1:3000
+              env:
+                  CI_MONGODB_URI: mongodb://127.0.0.1:35025/Aletheia
+            - run: yarn test:browser
+            - name: Show the app stack log
+              if: failure()
+              run: tail -n 200 stack.log
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: playwright-screenshots
+                  path: screenshots/
+                  retention-days: 7
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: playwright-report
+                  path: playwright-report/
+                  retention-days: 7
+
     cypress-run-component:
         runs-on: ubuntu-24.04
         steps:
