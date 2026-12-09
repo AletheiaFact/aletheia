@@ -150,7 +150,7 @@
         "md5": "^2.3.0",
         "migrate-mongo-ts": "^1.1.4",
         "moment": "^2.31.0",
-        "mongodb": "^6.8.0",
+        "mongodb": "^7.8.0",
         "mongodb-memory-server": "^10.0.0",
         "mongoose": "6.13.13",
         "mongoose-softdelete-typescript": "^0.0.3",
