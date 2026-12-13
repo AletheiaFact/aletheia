@@ -402,7 +402,7 @@ describe("MongoPersonalityService.findOrCreatePersonality", () => {
                 // First lookup (before creating) finds nothing; the holder
                 // exists by the time of the re-read.
                 wikidataLookups += 1;
-                return wikidataLookups >= 3 ? holder : null;
+                return wikidataLookups >= 2 ? holder : null;
             }
             return null;
         });
@@ -469,7 +469,7 @@ describe("MongoPersonalityService.findOrCreatePersonality", () => {
         const deleted: any = { _id: "d1", restore: vi.fn() };
         const { service, model } = makeFindService({});
         model.findOne = vi.fn(async (filter: any) =>
-            filter.isDeleted === true && filter.wikidata ? deleted : null
+            filter.isDeleted !== false && filter.wikidata ? deleted : null
         );
 
         await expect(

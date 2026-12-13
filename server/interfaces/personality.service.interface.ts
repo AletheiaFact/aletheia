@@ -26,10 +26,7 @@ export type IPersonalityService = {
         withSuggestions: boolean,
         filter?: any
     ): Promise<IPersonality[]>;
-    create(
-        personality: { wikidata: string },
-        options?: { restoreDeleted?: boolean }
-    ): Promise<IPersonality>;
+    create(personality: { wikidata: string }): Promise<IPersonality>;
     getDeletedPersonalityByWikidata(wikidata: string): Promise<any>;
     findOrCreatePersonality(personalityData: {
         name: string;

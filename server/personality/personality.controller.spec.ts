@@ -15,6 +15,11 @@ describe("PersonalityController access", () => {
     it("create needs a fact-checker", () => {
         expect(abilitiesOf("create")[0]).toBeInstanceOf(FactCheckerUserAbility);
     });
+    it("the creation page needs a fact-checker", () => {
+        expect(abilitiesOf("personalityCreateSearch")[0]).toBeInstanceOf(
+            FactCheckerUserAbility
+        );
+    });
     it("update needs an admin", () => {
         expect(abilitiesOf("update")[0]).toBeInstanceOf(AdminUserAbility);
     });

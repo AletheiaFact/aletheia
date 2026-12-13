@@ -136,6 +136,8 @@ export class PersonalityController {
             });
     }
 
+    // The page only serves to create a personality, which is staff only.
+    @FactCheckerOnly()
     @ApiTags("pages")
     @Get("personality/search")
     public async personalityCreateSearch(

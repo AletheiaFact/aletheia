@@ -192,7 +192,7 @@ export class WikidataService {
         if (!parsed.success) {
             throw new BadRequestException("Invalid Wikidata id");
         }
-        return parsed.data as WikidataParams;
+        return parsed.data;
     }
 
     /**

@@ -343,23 +343,6 @@ describe.each(backends)(
             expect((again as any).isDeleted).toBe(false);
         });
 
-        it("create restores a soft-deleted row when restoreDeleted is an empty options object", async () => {
-            const first = await service.create({ wikidata: "Q7259" });
-            await service.delete(idOf(first));
-
-            const again = await service.create({ wikidata: "Q7259" }, {});
-            expect(idOf(again)).toBe(idOf(first));
-        });
-
-        it("create with restoreDeleted false answers 409 for a soft-deleted holder", async () => {
-            const first = await service.create({ wikidata: "Q7259" });
-            await service.delete(idOf(first));
-
-            await expect(
-                service.create({ wikidata: "Q7259" }, { restoreDeleted: false })
-            ).rejects.toMatchObject({ status: 409 });
-        });
-
         it("create answers 409 when an active personality holds the item", async () => {
             await service.create({ wikidata: "Q7259" });
             await expect(
@@ -435,18 +418,41 @@ describe.each(backends)(
             expect(created.wikidata).toBe("Q11641");
         });
 
-        it("findOrCreatePersonality dedups on slug and backfills missing wikidata", async () => {
-            // Seed a row that shares the slug but has no wikidata yet.
-            const seeded = await seedWithoutWikidata("Ada Lovelace");
+        it("findOrCreatePersonality backfills the personality that has the Wikidata label's slug", async () => {
+            const seeded = await seedWithoutWikidata("Person Q7259");
             expect((seeded as any).wikidata ?? null).toBeNull();
 
+            // The AI spells the name differently: the label decides.
             const result = await service.findOrCreatePersonality({
+                name: "Ada L.",
+                wikidata: { id: "Q7259" },
+            });
+            expect(idOf(result)).toBe(idOf(seeded));
+            expect((result as any).wikidata).toBe("Q7259");
+            expect(await service.count()).toBe(1);
+        });
+
+        it("findOrCreatePersonality does not give the AI's id to a namesake the label does not match", async () => {
+            const seeded = await seedWithoutWikidata("Ada Lovelace");
+
+            const result: any = await service.findOrCreatePersonality({
                 name: "Ada Lovelace",
                 wikidata: { id: "Q7259" },
             });
-            // Same row (slug-dedup), now backfilled with the wikidata id.
-            expect(idOf(result)).toBe(idOf(seeded));
-            expect((result as any).wikidata).toBe("Q7259");
+            expect(idOf(result)).not.toBe(idOf(seeded));
+            expect(result.name).toBe("Person Q7259");
+            const untouched: any = await service.getStored(idOf(seeded));
+            expect(untouched.wikidata).toBeNull();
+        });
+
+        it("findOrCreatePersonality returns null for an unusable id when the namesake holds another one", async () => {
+            const other: any = await service.create({ wikidata: "Q1" });
+            await expect(
+                service.findOrCreatePersonality({
+                    name: other.name,
+                    wikidata: { id: "Q404" },
+                })
+            ).resolves.toBeNull();
         });
 
         it("getStored returns the stored values and what Wikidata provides", async () => {

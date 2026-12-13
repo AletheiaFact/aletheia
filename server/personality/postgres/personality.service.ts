@@ -95,7 +95,10 @@ export class PostgresPersonalityService implements IPersonalityService {
      */
     private async loadCreatableItem(
         wikidataId: string,
-        excludePersonalityId?: string
+        {
+            excludePersonalityId,
+            includeDeleted = false,
+        }: { excludePersonalityId?: string; includeDeleted?: boolean } = {}
     ) {
         let checked;
         try {
@@ -117,19 +120,20 @@ export class PostgresPersonalityService implements IPersonalityService {
             status = "no_label";
         }
         if (status === "ok") {
-            // Relink (excludePersonalityId set): a soft-deleted holder blocks
-            // too, to match Mongo, whose unique index covers deleted rows
-            // (the Postgres partial index does not). Creation: only active
-            // holders block; a deleted holder is restored by create() on the
-            // admin path.
-            const relink = excludePersonalityId !== undefined;
+            // Relink and the AI path (includeDeleted): a soft-deleted holder
+            // blocks too, to match Mongo, whose unique index covers deleted
+            // rows (the Postgres partial index does not). Admin creation:
+            // only active holders block; a deleted holder is restored by
+            // create().
             const [inUse] = await this.db
                 .select({ id: personality.id })
                 .from(personality)
                 .where(
                     and(
                         eq(personality.wikidata, wikidataId),
-                        relink ? undefined : eq(personality.isDeleted, false)
+                        includeDeleted
+                            ? undefined
+                            : eq(personality.isDeleted, false)
                     )
                 )
                 .limit(1);
@@ -204,15 +208,12 @@ export class PostgresPersonalityService implements IPersonalityService {
     }
     /**
      * Creates a personality from a Wikidata item. Name and description come
-     * from Wikidata, never from the client. On the admin path a soft-deleted
-     * personality with the same item is restored instead; the AI path passes
-     * `restoreDeleted: false` and gets a 409 so it never undoes an admin
-     * deletion. Writes no history, as for hide/unhide today.
+     * from Wikidata, never from the client. A soft-deleted personality with
+     * the same item is restored instead. The AI path does not come through
+     * here, so it never undoes an admin deletion. Writes no history, as for
+     * hide/unhide today.
      */
-    async create(
-        { wikidata }: { wikidata: string },
-        { restoreDeleted = true }: { restoreDeleted?: boolean } = {}
-    ): Promise<IPersonality> {
+    async create({ wikidata }: { wikidata: string }): Promise<IPersonality> {
         const [deleted] = await this.db
             .select()
             .from(personality)
@@ -224,7 +225,6 @@ export class PostgresPersonalityService implements IPersonalityService {
             )
             .limit(1);
         if (deleted) {
-            if (!restoreDeleted) throw wikidataCreationError("in_use");
             // Intentionally restores without a Wikidata check: reads tolerate
             // a dead item and the stored data is kept.
             try {
@@ -243,7 +243,17 @@ export class PostgresPersonalityService implements IPersonalityService {
             }
         }
 
-        const props = await this.loadCreatableItem(wikidata);
+        return this.insertFromItem(
+            wikidata,
+            await this.loadCreatableItem(wikidata)
+        );
+    }
+
+    /** Inserts a new personality from an item `loadCreatableItem` accepted. */
+    private async insertFromItem(
+        wikidata: string,
+        props: { name?: string; description?: string }
+    ): Promise<IPersonality> {
         const name = props.name as string;
         const values: PersonalityInsert = {
             name,
@@ -277,29 +287,58 @@ export class PostgresPersonalityService implements IPersonalityService {
     }
     /**
      * Finds or creates a personality for an AI identification result.
+     *
+     * With a usable Wikidata id the item decides who the person is: the slug
+     * is compared with the Wikidata label, not with the AI's spelling, and a
+     * personality that holds another id is never returned or changed.
+     *
      * Returns null, and creates nothing, when the AI gives no Wikidata id,
      * or the item is deleted, of another type, or held only by a soft-deleted
-     * personality (the AI path never restores an admin deletion). When
-     * another request wins a race for the id, returns the personality that
-     * holds it. Throws 503 when Wikidata is unavailable, so the AI step fails
-     * before its fingerprint is stored and can be redelivered. The caller
-     * records a null result as unmatched.
+     * personality (and no personality has the AI's name). When another
+     * request wins a race for the id, returns the personality that holds it.
+     * Throws 503 when Wikidata is unavailable, so the AI step fails before
+     * its fingerprint is stored and can be redelivered. The caller records a
+     * null result as unmatched.
      */
     async findOrCreatePersonality(data: {
         name: string;
         wikidata?: { id?: string; label?: string; description?: string };
     }): Promise<IPersonality | null> {
         const wikidataId = usableAiWikidataId(data.wikidata?.id);
-        if (wikidataId) {
-            const existing = await this.findActiveByWikidata(wikidataId);
-            if (existing) return this.toEntity(existing);
+        if (!wikidataId) {
+            const match = await this.findActiveBySlug(deriveSlug(data.name));
+            return match ? this.toEntity(match) : null;
         }
-        const slug = deriveSlug(data.name);
 
-        // Slug-dedup + wikidata backfill (parity with the Mongo impl): if a
-        // non-deleted personality already owns this slug, reuse it, and if it
-        // has no wikidata yet but the item is usable, backfill it.
-        const [existingBySlug] = await this.db
+        const existing = await this.findActiveByWikidata(wikidataId);
+        if (existing) return this.toEntity(existing);
+
+        let props;
+        try {
+            props = await this.loadCreatableItem(wikidataId, {
+                includeDeleted: true,
+            });
+        } catch (error) {
+            return this.resolveUnusableItem(data.name, wikidataId, error);
+        }
+
+        const namesake = await this.findActiveBySlug(
+            deriveSlug(props.name as string)
+        );
+        try {
+            if (namesake && !namesake.wikidata) {
+                return await this.attachWikidata(namesake.id, wikidataId);
+            }
+            return await this.insertFromItem(wikidataId, props);
+        } catch (error) {
+            return this.resolveUnusableItem(data.name, wikidataId, error);
+        }
+    }
+
+    private async findActiveBySlug(slug: string) {
+        // A name with no Latin characters has an empty slug: no match.
+        if (!slug) return undefined;
+        const [row] = await this.db
             .select()
             .from(personality)
             .where(
@@ -309,71 +348,49 @@ export class PostgresPersonalityService implements IPersonalityService {
                 )
             )
             .limit(1);
+        return row;
+    }
 
-        // A slug match that holds a different Wikidata id is another person
-        // with a similar name: never return it for the AI's id.
-        const slugMatchIsOther =
-            !!wikidataId &&
-            !!existingBySlug?.wikidata &&
-            existingBySlug.wikidata !== wikidataId;
-
-        if (existingBySlug && !slugMatchIsOther) {
-            if (wikidataId && !existingBySlug.wikidata) {
-                // Relink mode: a soft-deleted holder of the id blocks too,
-                // to match Mongo's unique index.
-                let usable = false;
-                try {
-                    await this.loadCreatableItem(wikidataId, existingBySlug.id);
-                    usable = true;
-                } catch (error) {
-                    if (!isExpectedCreationFailure(error)) throw error;
-                }
-                if (usable) {
-                    try {
-                        const [updated] = await this.db
-                            .update(personality)
-                            .set({
-                                wikidata: wikidataId,
-                                updatedAt: new Date(),
-                            })
-                            .where(eq(personality.id, existingBySlug.id))
-                            .returning();
-                        return this.toEntity(updated);
-                    } catch (error) {
-                        // Lost a race for the id: keep the personality as is.
-                        try {
-                            this.rethrowMapped(error);
-                        } catch (mapped) {
-                            if (!isCreationConflict(mapped)) throw mapped;
-                        }
-                    }
-                }
-            }
-            return this.toEntity(existingBySlug);
-        }
-
-        if (!wikidataId) return null;
+    private async attachWikidata(
+        id: string,
+        wikidataId: string
+    ): Promise<IPersonality> {
         try {
-            return await this.create(
-                { wikidata: wikidataId },
-                { restoreDeleted: false }
-            );
+            const [updated] = await this.db
+                .update(personality)
+                .set({ wikidata: wikidataId, updatedAt: new Date() })
+                .where(eq(personality.id, id))
+                .returning();
+            return this.toEntity(updated);
         } catch (error) {
-            if (!isExpectedCreationFailure(error)) throw error;
-            if (isCreationConflict(error)) {
-                // The id is held. An active holder is the match; a
-                // soft-deleted one is never restored on the AI path.
-                const holder = await this.findActiveByWikidata(wikidataId);
-                if (holder) return this.toEntity(holder);
-            }
-            this.logger.warn(
-                `Not creating personality "${data.name}" (${wikidataId}): ${
-                    toError(error).message
-                }`
-            );
-            return null;
+            this.rethrowMapped(error);
         }
     }
+
+    /**
+     * The AI's id cannot be used. A lost race answers the winner; otherwise
+     * a personality with the AI's name is the match, unless it holds another
+     * Wikidata id (another person). 503 and unexpected errors propagate.
+     */
+    private async resolveUnusableItem(
+        name: string,
+        wikidataId: string,
+        error: unknown
+    ): Promise<IPersonality | null> {
+        if (!isExpectedCreationFailure(error)) throw error;
+        if (isCreationConflict(error)) {
+            const holder = await this.findActiveByWikidata(wikidataId);
+            if (holder) return this.toEntity(holder);
+        }
+        this.logger.warn(
+            `Not using Wikidata item ${wikidataId} for "${name}": ${
+                toError(error).message
+            }`
+        );
+        const namesake = await this.findActiveBySlug(deriveSlug(name));
+        return namesake && !namesake.wikidata ? this.toEntity(namesake) : null;
+    }
+
     private async findActiveByWikidata(wikidataId: string) {
         const [row] = await this.db
             .select()
@@ -475,7 +492,10 @@ export class PostgresPersonalityService implements IPersonalityService {
         if (Object.keys(changes).length === 0) return this.toEntity(stored);
 
         if (changes.wikidata) {
-            await this.loadCreatableItem(changes.wikidata, id);
+            await this.loadCreatableItem(changes.wikidata, {
+                excludePersonalityId: id,
+                includeDeleted: true,
+            });
         }
 
         let row: PersonalityRow | undefined;

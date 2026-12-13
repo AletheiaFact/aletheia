@@ -589,7 +589,12 @@ export class MongoVerificationRequestService
                     )
                         .select("unmatchedPersonalities")
                         .lean();
-                    const previous = fresh?.unmatchedPersonalities;
+                    if (!fresh) {
+                        throw new BadRequestException(
+                            `Verification request ${targetId} not found after update`
+                        );
+                    }
+                    const previous = fresh.unmatchedPersonalities;
                     updateData.$set.unmatchedPersonalities = mergeAfterRun(
                         previous ?? [],
                         identifiedRun.matchedNames,
