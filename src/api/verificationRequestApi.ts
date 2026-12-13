@@ -249,7 +249,7 @@ const resolveUnmatchedPersonality = (
     t: TranslationFn
 ): Promise<ResolveUnmatchedResponse> =>
     request
-        .put(`/${id}/personalities`, body)
+        .put(`/${encodeURIComponent(id)}/personalities`, body)
         .then((response) => {
             MessageManager.showMessage(
                 "success",

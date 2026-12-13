@@ -135,7 +135,9 @@ export interface StoredPersonality {
 }
 
 const getStoredPersonality = (id: string): Promise<StoredPersonality> =>
-    request.get(`/${id}/stored`).then((response) => response.data);
+    request
+        .get(`/${encodeURIComponent(id)}/stored`)
+        .then((response) => response.data);
 
 const updatePersonality = (
     id: string,
@@ -143,7 +145,7 @@ const updatePersonality = (
     t: TranslationFn
 ) =>
     request
-        .put(`/${id}`, body)
+        .put(`/${encodeURIComponent(id)}`, body)
         .then((response) => {
             MessageManager.showMessage("success", t("personality:editSuccess"));
             return response.data;
