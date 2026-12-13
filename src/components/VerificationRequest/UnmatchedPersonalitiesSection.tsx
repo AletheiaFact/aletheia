@@ -26,7 +26,10 @@ interface Props {
     verificationRequestId: string;
     unmatched: UnmatchedName[];
     canResolve: boolean;
-    onResolved: (updated: ResolveUnmatchedResponse) => void;
+    onResolved: (
+        verificationRequestId: string,
+        updated: ResolveUnmatchedResponse
+    ) => void;
 }
 
 const UnmatchedPersonalitiesSection = ({
@@ -74,7 +77,7 @@ const UnmatchedPersonalitiesSection = ({
                     t
                 );
             closeLink();
-            onResolved(updated);
+            onResolved(verificationRequestId, updated);
         } catch {
             // The API layer already showed the error message.
         } finally {

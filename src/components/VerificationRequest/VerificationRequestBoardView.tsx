@@ -66,9 +66,16 @@ const VerificationRequestBoardView = ({ state, actions }) => {
         fetchData(newStatus);
     };
 
-    const handleRequestChange = (patch: Record<string, unknown>) => {
-        setSelectedRequest((previous) => ({ ...previous, ...patch }));
-        updateRequest(selectedRequest?._id, patch);
+    // The change may arrive after the drawer closed or another card opened, so
+    // it is applied by id and never to whatever is selected now.
+    const handleRequestChange = (
+        id: string,
+        patch: Record<string, unknown>
+    ) => {
+        setSelectedRequest((previous) =>
+            previous?._id === id ? { ...previous, ...patch } : previous
+        );
+        updateRequest(id, patch);
     };
 
     useEffect(() => {

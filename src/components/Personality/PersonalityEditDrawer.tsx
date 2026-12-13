@@ -10,14 +10,23 @@ interface Props {
     onClose: () => void;
 }
 
+const EMPTY_FORM = { name: "", description: "", wikidata: "" };
+
+// Accepts what people paste: "q42", "Q42" or an item URL. Null when the text
+// is not a Wikidata item.
+const parseWikidataId = (input: string): string | null => {
+    const match = input
+        .trim()
+        .match(
+            /^(?:https?:\/\/(?:www\.|m\.)?wikidata\.org\/(?:wiki|entity)\/)?(q\d+)(?:[?#].*)?$/i
+        );
+    return match ? match[1].toUpperCase() : null;
+};
+
 const PersonalityEditDrawer = ({ personalityId, open, onClose }: Props) => {
     const { t } = useTranslation();
     const [stored, setStored] = useState<StoredPersonality | null>(null);
-    const [form, setForm] = useState({
-        name: "",
-        description: "",
-        wikidata: "",
-    });
+    const [form, setForm] = useState(EMPTY_FORM);
     const [saving, setSaving] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [saveReason, setSaveReason] = useState<string | null>(null);
@@ -26,6 +35,7 @@ const PersonalityEditDrawer = ({ personalityId, open, onClose }: Props) => {
         if (!open) return;
         let cancelled = false;
         setStored(null);
+        setForm(EMPTY_FORM);
         setLoadFailed(false);
         setSaveReason(null);
         personalityApi
@@ -53,12 +63,15 @@ const PersonalityEditDrawer = ({ personalityId, open, onClose }: Props) => {
             : t("personality:editHintShown");
 
     const wikidataRemoved = !!stored?.wikidata && form.wikidata === "";
+    const wikidataInvalid =
+        form.wikidata !== "" && !parseWikidataId(form.wikidata);
     const canSave =
         !!stored &&
         !saving &&
         form.name.trim() !== "" &&
         form.description.trim() !== "" &&
-        !wikidataRemoved;
+        !wikidataRemoved &&
+        !wikidataInvalid;
 
     const save = async () => {
         if (!canSave) return;
@@ -154,13 +167,17 @@ const PersonalityEditDrawer = ({ personalityId, open, onClose }: Props) => {
                         setSaveReason(null);
                         setForm({
                             ...form,
-                            wikidata: e.target.value.trim(),
+                            wikidata:
+                                parseWikidataId(e.target.value) ??
+                                e.target.value.trim(),
                         });
                     }}
-                    error={wikidataRemoved || !!saveReason}
+                    error={wikidataRemoved || wikidataInvalid || !!saveReason}
                     helperText={
                         wikidataRemoved
                             ? t("personality:editWikidataCannotRemove")
+                            : wikidataInvalid
+                            ? t("personality:editWikidataInvalid")
                             : saveReason
                             ? t(`personality:editError_${saveReason}`, {
                                   defaultValue: t("personality:editError"),

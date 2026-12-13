@@ -13,6 +13,8 @@ import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { currentNameSpace } from "../../atoms/namespace";
 import { NameSpaceEnum } from "../../types/Namespace";
+import { currentUserRole } from "../../atoms/currentUser";
+import { isStaff } from "../../utils/GetUserPermission";
 import Loading from "../Loading";
 
 const PersonalityCreateSearch = ({
@@ -24,6 +26,7 @@ const PersonalityCreateSearch = ({
     const router = useRouter();
     const { t, i18n } = useTranslation();
     const [nameSpace] = useAtom(currentNameSpace);
+    const [role] = useAtom(currentUserRole);
     const dispatch = useDispatch();
 
     const { personalities, searchName } = useAppSelector((state) => {
@@ -108,9 +111,10 @@ const PersonalityCreateSearch = ({
     const personalitiesCreated = personalities.filter(
         (personality) => personality && personality._id
     );
-    const personalitiesAvailable = personalities.filter(
-        (personality) => personality && !personality._id
-    );
+    // Adding one creates a personality, which only staff can do.
+    const personalitiesAvailable = isStaff(role)
+        ? personalities.filter((personality) => personality && !personality._id)
+        : [];
 
     return (
         <Grid container style={{ gap: 15, margin: "15px 0" }}>

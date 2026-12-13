@@ -47,6 +47,7 @@
     "wikidataStatus_not_allowed_type": "Item do Wikidata: tipo não permitido",
     "wikidataStatus_unavailable": "Item do Wikidata: indisponível agora",
     "wikidataStatus_none": "Sem item do Wikidata",
+    "editWikidataInvalid": "Informe o código do item (ex.: Q76) ou o link dele no Wikidata.",
     "editWikidataCannotRemove": "O item do Wikidata não pode ser removido, só trocado",
     "editLoadError": "Não foi possível carregar a personalidade"
 }

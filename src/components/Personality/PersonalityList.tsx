@@ -11,12 +11,19 @@ import PersonalityCreateCTA from "./PersonalityCreateCTA";
 import { useAtom } from "jotai";
 import { currentNameSpace } from "../../atoms/namespace";
 import { NameSpaceEnum } from "../../types/Namespace";
+import { currentUserRole } from "../../atoms/currentUser";
+import { isStaff } from "../../utils/GetUserPermission";
 
 const PersonalityList = () => {
     const { i18n, t } = useTranslation();
     const [nameSpace] = useAtom(currentNameSpace);
-    const createPersonalityCTA = (
-        <Grid container
+    const [role] = useAtom(currentUserRole);
+    // Only staff can create personalities (POST api/personality).
+    const createPersonalityCTA = !isStaff(role) ? (
+        <></>
+    ) : (
+        <Grid
+            container
             style={{
                 flexDirection: "column",
                 alignItems: "center",

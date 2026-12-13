@@ -55,10 +55,16 @@ interface VerificationRequestDetailDrawerProps {
     open: boolean;
     onClose: () => void;
     onUpdate?: (oldStatus: string, newStatus: string) => void;
-    onRequestChange?: (patch: {
-        unmatchedPersonalities: { name: string; wikidataCandidate?: string }[];
-        identifiedData: string[];
-    }) => void;
+    onRequestChange?: (
+        id: string,
+        patch: {
+            unmatchedPersonalities: {
+                name: string;
+                wikidataCandidate?: string;
+            }[];
+            identifiedData?: string[];
+        }
+    ) => void;
 }
 
 const VerificationRequestDetailDrawer: React.FC<VerificationRequestDetailDrawerProps> =
@@ -90,6 +96,9 @@ const VerificationRequestDetailDrawer: React.FC<VerificationRequestDetailDrawerP
         });
 
         const canApprove = isStaff(role);
+        // The request on screen now, for callbacks that resolve later.
+        const currentRequestIdRef = useRef<string | undefined>();
+        currentRequestIdRef.current = open ? currentRequest?._id : undefined;
 
         useEffect(() => {
             setCurrentRequest(verificationRequest);
@@ -484,6 +493,7 @@ const VerificationRequestDetailDrawer: React.FC<VerificationRequestDetailDrawerP
                                         )}
 
                                     <UnmatchedPersonalitiesSection
+                                        key={currentRequest?._id}
                                         verificationRequestId={
                                             currentRequest?._id
                                         }
@@ -492,21 +502,27 @@ const VerificationRequestDetailDrawer: React.FC<VerificationRequestDetailDrawerP
                                             []
                                         }
                                         canResolve={canApprove}
-                                        onResolved={(updated) => {
+                                        onResolved={(id, updated) => {
                                             const patch = {
                                                 unmatchedPersonalities:
                                                     updated.unmatchedPersonalities ??
                                                     [],
-                                                identifiedData:
-                                                    updated.identifiedData ??
-                                                    currentRequest?.identifiedData ??
-                                                    [],
+                                                ...(updated.identifiedData && {
+                                                    identifiedData:
+                                                        updated.identifiedData,
+                                                }),
                                             };
+                                            onRequestChange?.(id, patch);
+                                            if (
+                                                currentRequestIdRef.current !==
+                                                id
+                                            ) {
+                                                return;
+                                            }
                                             setCurrentRequest((previous) => ({
                                                 ...previous,
                                                 ...patch,
                                             }));
-                                            onRequestChange?.(patch);
                                             retryPersonalities();
                                         }}
                                     />
