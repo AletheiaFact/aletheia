@@ -729,10 +729,16 @@ export class MongoPersonalityService {
         isHidden: boolean,
         description: string
     ): Promise<PersonalityDocument> {
-        // getById only checks that the personality exists and may be seen by
-        // this user: its result is the Wikidata-merged view, which must
-        // never be written back over the stored name and description.
-        const personality = await this.getById(personalityId);
+        // Reads the stored row, not getById: that one hides hidden rows from
+        // non-admins (so they could not be unhidden; the route already needs
+        // an admin) and returns the Wikidata-merged view, which must never be
+        // written back over the stored name and description.
+        const personality = isValidObjectId(personalityId)
+            ? await this.PersonalityModel.findOne({
+                  _id: personalityId,
+                  isDeleted: false,
+              }).lean()
+            : null;
         if (!personality) {
             throw new NotFoundException(
                 `Personality not found: ${personalityId}`

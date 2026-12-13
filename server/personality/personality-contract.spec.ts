@@ -646,6 +646,12 @@ describe.each(backends)(
             expect(await service.count()).toBe(0);
         });
 
+        it("hideOrUnhidePersonality on a missing id throws NotFoundException", async () => {
+            await expect(
+                service.hideOrUnhidePersonality(makeMissingId(), true, "spam")
+            ).rejects.toBeInstanceOf(NotFoundException);
+        });
+
         it("hideOrUnhidePersonality does not overwrite the stored name or description", async () => {
             const c: any = await service.create({ wikidata: "Q10" });
             await service.update(idOf(c), {

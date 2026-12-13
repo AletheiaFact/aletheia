@@ -772,12 +772,15 @@ describe("MongoPersonalityService.getStored", () => {
 });
 
 describe("MongoPersonalityService.hideOrUnhidePersonality", () => {
-    it("writes only isHidden, never the Wikidata-merged copy", async () => {
-        const exec = vi.fn(async () => ({ _id: "p1" }));
-        const findByIdAndUpdate = vi.fn(() => ({ exec }));
+    function makeHideService(stored: any) {
+        const findByIdAndUpdate = vi.fn(() => ({
+            exec: vi.fn(async () => ({ _id: P1 })),
+        }));
+        const findOne = vi.fn((_filter: any) => ({ lean: async () => stored }));
         const service = new MongoPersonalityService(
-            { params: {}, query: {}, user: { _id: "u1" } } as any,
-            { findByIdAndUpdate } as any,
+            // No admin role: the lookup must not depend on it, the route does.
+            { params: {}, query: {}, user: undefined } as any,
+            { findOne, findByIdAndUpdate } as any,
             {} as any,
             {
                 getHistoryParams: vi.fn(() => ({})),
@@ -786,33 +789,41 @@ describe("MongoPersonalityService.hideOrUnhidePersonality", () => {
             {} as any,
             new UtilService()
         );
-        vi.spyOn(service, "getById").mockResolvedValue({
-            _id: "p1",
-            name: "Wikidata Name",
-            description: "Wikidata description",
-            isHidden: false,
-        } as any);
+        return { service, findOne, findByIdAndUpdate };
+    }
 
-        await service.hideOrUnhidePersonality("p1", true, "spam");
+    it("writes only isHidden, never the Wikidata-merged copy", async () => {
+        const { service, findByIdAndUpdate } = makeHideService({ _id: P1 });
 
-        expect(findByIdAndUpdate).toHaveBeenCalledWith("p1", {
+        await service.hideOrUnhidePersonality(P1, true, "spam");
+
+        expect(findByIdAndUpdate).toHaveBeenCalledWith(P1, {
             $set: { isHidden: true },
         });
     });
 
-    it("404s when the personality cannot be read", async () => {
-        const service = new MongoPersonalityService(
-            { params: {}, query: {} } as any,
-            {} as any,
-            {} as any,
-            {} as any,
-            {} as any,
-            new UtilService()
-        );
-        vi.spyOn(service, "getById").mockResolvedValue(null as any);
+    it("finds a hidden personality, so it can be unhidden", async () => {
+        const { service, findOne, findByIdAndUpdate } = makeHideService({
+            _id: P1,
+            isHidden: true,
+        });
 
-        await expect(
-            service.hideOrUnhidePersonality("p1", true, "spam")
-        ).rejects.toMatchObject({ status: 404 });
+        await service.hideOrUnhidePersonality(P1, false, "");
+
+        expect(findOne).toHaveBeenCalledWith({ _id: P1, isDeleted: false });
+        expect(findByIdAndUpdate).toHaveBeenCalledWith(P1, {
+            $set: { isHidden: false },
+        });
+    });
+
+    it("404s for a missing personality or an id that is not an ObjectId", async () => {
+        const { service, findByIdAndUpdate } = makeHideService(null);
+
+        for (const id of [P1, "00000000-0000-0000-0000-000000000000"]) {
+            await expect(
+                service.hideOrUnhidePersonality(id, true, "spam")
+            ).rejects.toMatchObject({ status: 404 });
+        }
+        expect(findByIdAndUpdate).not.toHaveBeenCalled();
     });
 });

@@ -293,10 +293,7 @@ describe("PersonalityController (e2e)", () => {
                 description: "",
             });
 
-        // The unhide operation may fail with 500 if the service can't find the hidden personality
-        // This is a known limitation when using role-based filtering in getById
-        // Accept either 200 (success) or 500 (service limitation) for now
-        expect([200, 500]).toContain(response.status);
+        expect(response.status).toBe(200);
     });
 
     it("/api/personality/:id (PUT) - keeps the slug on rename", () => {
@@ -439,11 +436,9 @@ describe("PersonalityController (e2e)", () => {
      * Purpose: Validates API behavior when attempting to hide non-existent personality
      * Business Logic:
      * - Should handle hide attempts for non-existent personalities
-     * - Currently returns 500 due to null pointer error (actual API behavior)
-     * - Demonstrates need for better error handling in service layer
      *
      * Validates:
-     * - HTTP 500 response for non-existent resource (actual behavior)
+     * - HTTP 404 response for non-existent resource
      * - API error handling for missing resources
      */
     it("/api/personality/hidden/:id (PUT) - Should handle non-existent personality ID", () => {
@@ -456,7 +451,7 @@ describe("PersonalityController (e2e)", () => {
                 isHidden: true,
                 description: "Test hide description",
             })
-            .expect(500); // Service returns 500 due to null pointer error
+            .expect(404);
     });
 
     afterAll(async () => {
