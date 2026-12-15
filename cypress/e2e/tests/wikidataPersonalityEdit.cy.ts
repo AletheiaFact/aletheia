@@ -31,6 +31,8 @@ describe("Admin edits a personality", () => {
 
     it("shows the admin's text when the Wikidata item is deleted", () => {
         cy.task("wikimediaMockDeleteItem", oprahWikidataId);
+        // cy.login() opens the home page, which caches the item while valid.
+        cy.task("clearWikidataCache", oprahWikidataId);
         cy.visit(personalityUrl);
         cy.get("[data-cy=personalityEditButton]").click();
         cy.get("[data-cy=personalityEditWikidataStatus]").should(
@@ -86,18 +88,8 @@ describe("Fact-checker resolves an unmatched name", () => {
     it("links the name to an existing personality from the drawer", () => {
         cy.login();
         cy.task<string>("seedUnmatchedPersonality", "Oprah W.").then((id) => {
-            // seedUnmatchedPersonality picks a request without telling which
-            // one; read its content to find its card on the board.
-            cy.request(`/api/verification-request/${id}`)
-                .its("body.content")
-                .then((content: string) => {
-                    const snippet = content.split("\n")[0].trim().slice(0, 30);
-                    cy.visit("/verification-request");
-                    cy.contains(
-                        "[data-cy^=testVerificationRequestCardContent]",
-                        snippet
-                    ).click();
-                });
+            cy.visit("/verification-request");
+            cy.get(`[data-request-id="${id}"]`).click();
         });
 
         const row = "[data-cy=unmatchedRow][data-name='Oprah W.']";

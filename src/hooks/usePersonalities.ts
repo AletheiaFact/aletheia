@@ -82,11 +82,11 @@ export const usePersonalities = ({
     );
 
     const retry = useCallback(() => {
-        fetchPersonalities(true);
+        void fetchPersonalities(true);
     }, [fetchPersonalities]);
 
     useEffect(() => {
-        fetchPersonalities();
+        void fetchPersonalities();
 
         return () => {
             if (abortControllerRef.current) {

@@ -200,6 +200,7 @@ const VerificationRequestBoardView = ({ state, actions }) => {
                                         (request, index) => (
                                             <Card
                                                 key={request._id}
+                                                data-request-id={request._id}
                                                 sx={{
                                                     cursor: "pointer",
                                                     transition: "all 0.2s",

@@ -1,6 +1,6 @@
 import { Grid } from "@mui/material";
 import { useTranslation } from "next-i18next";
-import React from "react";
+import React, { useMemo } from "react";
 
 import api from "../../api/personality";
 import BaseList from "../List/BaseList";
@@ -18,6 +18,9 @@ const PersonalityList = () => {
     const { i18n, t } = useTranslation();
     const [nameSpace] = useAtom(currentNameSpace);
     const [role] = useAtom(currentUserRole);
+    // BaseList fetches again whenever this object changes, so a new one on
+    // each render would reload the list (and replace its buttons) for nothing.
+    const filter = useMemo(() => ({ i18n, nameSpace }), [i18n, nameSpace]);
     // Only staff can create personalities (POST api/personality).
     const createPersonalityCTA = !isStaff(role) ? (
         <></>
@@ -47,10 +50,7 @@ const PersonalityList = () => {
             />
             <BaseList
                 apiCall={api.getPersonalities}
-                filter={{
-                    i18n,
-                    nameSpace,
-                }}
+                filter={filter}
                 style={{ paddingTop: 10 }}
                 emptyFallback={createPersonalityCTA}
                 renderItem={(p) =>
