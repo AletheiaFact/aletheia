@@ -30,59 +30,63 @@ export const usePersonalities = ({
     const abortControllerRef = useRef<AbortController | null>(null);
     const currentRequestIdRef = useRef<string | undefined>();
 
-    const fetchPersonalities = useCallback(async () => {
-        if (!requestId || !isOpen || !hasIdentifiedData) {
-            setPersonalities([]);
-            setIsLoading(false);
-            setError(null);
-            return;
-        }
-
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-
-        abortControllerRef.current = new AbortController();
-        currentRequestIdRef.current = requestId;
-
-        setPersonalities([]);
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            const personalitiesData =
-                await verificationRequestApi.getPersonalitiesWithWikidata(
-                    requestId,
-                    language
-                );
-
-            if (currentRequestIdRef.current === requestId) {
-                setPersonalities(personalitiesData);
-                setError(null);
-            }
-        } catch (err) {
-            if (
-                currentRequestIdRef.current === requestId &&
-                err instanceof Error &&
-                err.name !== "AbortError"
-            ) {
-                console.error("Error fetching personalities:", err);
-                setError(err);
+    const fetchPersonalities = useCallback(
+        async (noCache = false) => {
+            if (!requestId || !isOpen || !hasIdentifiedData) {
                 setPersonalities([]);
-            }
-        } finally {
-            if (currentRequestIdRef.current === requestId) {
                 setIsLoading(false);
+                setError(null);
+                return;
             }
-        }
-    }, [requestId, isOpen, hasIdentifiedData, language]);
+
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+            }
+
+            abortControllerRef.current = new AbortController();
+            currentRequestIdRef.current = requestId;
+
+            setPersonalities([]);
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const personalitiesData =
+                    await verificationRequestApi.getPersonalitiesWithWikidata(
+                        requestId,
+                        language,
+                        noCache
+                    );
+
+                if (currentRequestIdRef.current === requestId) {
+                    setPersonalities(personalitiesData);
+                    setError(null);
+                }
+            } catch (err) {
+                if (
+                    currentRequestIdRef.current === requestId &&
+                    err instanceof Error &&
+                    err.name !== "AbortError"
+                ) {
+                    console.error("Error fetching personalities:", err);
+                    setError(err);
+                    setPersonalities([]);
+                }
+            } finally {
+                if (currentRequestIdRef.current === requestId) {
+                    setIsLoading(false);
+                }
+            }
+        },
+        [requestId, isOpen, hasIdentifiedData, language]
+    );
 
     const retry = useCallback(() => {
-        fetchPersonalities();
+        void fetchPersonalities(true);
     }, [fetchPersonalities]);
 
     useEffect(() => {
-        fetchPersonalities();
+        void fetchPersonalities();
 
         return () => {
             if (abortControllerRef.current) {

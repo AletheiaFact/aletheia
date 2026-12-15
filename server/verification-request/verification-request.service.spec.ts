@@ -195,4 +195,102 @@ describe("MongoVerificationRequestService (Unit)", () => {
             );
         });
     });
+
+    describe("updateFieldByAiTask (identifiedData unmatched names)", () => {
+        const targetId = "507f1f77bcf86cd799439011";
+        const params = { targetId, field: "identifiedData" };
+        const entry = (name: string) => ({
+            name,
+            wikidataId: "Q1",
+            addedAt: new Date("2026-01-01"),
+        });
+        let findOneAndUpdate: any;
+        let freshReads: any[];
+
+        beforeEach(() => {
+            freshReads = [];
+            (mockVerificationRequestModel as any).findById = vi.fn(() => {
+                const query: any = Promise.resolve({
+                    id: targetId,
+                    stateFingerprints: new Map(),
+                });
+                query.select = () => ({
+                    lean: async () => freshReads.shift(),
+                });
+                return query;
+            });
+            findOneAndUpdate = vi.fn();
+            (mockVerificationRequestModel as any).findOneAndUpdate =
+                findOneAndUpdate;
+            vi.spyOn(service as any, "trackStateTransition").mockResolvedValue(
+                undefined
+            );
+            vi.spyOn(service as any, "updateProgress").mockResolvedValue(
+                undefined
+            );
+            vi.spyOn(
+                service as any,
+                "revalidateAndRunMissingStatesWithParallel"
+            ).mockResolvedValue(undefined);
+        });
+
+        it("writes with a filter on the unmatched list it read", async () => {
+            const read = [entry("Ana")];
+            freshReads.push({ unmatchedPersonalities: read });
+            findOneAndUpdate.mockReturnValue({
+                exec: vi.fn().mockResolvedValue({ id: targetId }),
+            });
+
+            await service.updateFieldByAiTask(params, { personalities: [] });
+
+            expect(findOneAndUpdate).toHaveBeenCalledTimes(1);
+            expect(findOneAndUpdate.mock.calls[0][0]).toEqual({
+                _id: targetId,
+                unmatchedPersonalities: read,
+            });
+        });
+
+        it("rereads and retries when a concurrent write changed the list", async () => {
+            const first = [entry("Ana")];
+            const second = [entry("Ana"), entry("Bia")];
+            freshReads.push(
+                { unmatchedPersonalities: first },
+                { unmatchedPersonalities: second }
+            );
+            findOneAndUpdate
+                .mockReturnValueOnce({
+                    exec: vi.fn().mockResolvedValue(null),
+                })
+                .mockReturnValueOnce({
+                    exec: vi.fn().mockResolvedValue({ id: targetId }),
+                });
+
+            await service.updateFieldByAiTask(params, { personalities: [] });
+
+            expect(findOneAndUpdate).toHaveBeenCalledTimes(2);
+            expect(
+                findOneAndUpdate.mock.calls[0][0].unmatchedPersonalities
+            ).toBe(first);
+            expect(
+                findOneAndUpdate.mock.calls[1][0].unmatchedPersonalities
+            ).toBe(second);
+        });
+
+        it("fails after 3 lost attempts without storing the fingerprint", async () => {
+            for (let i = 0; i < 3; i++) {
+                freshReads.push({ unmatchedPersonalities: [entry("Ana")] });
+            }
+            findOneAndUpdate.mockReturnValue({
+                exec: vi.fn().mockResolvedValue(null),
+            });
+            vi.spyOn(service as any, "handleStateError").mockResolvedValue(
+                undefined
+            );
+
+            await expect(
+                service.updateFieldByAiTask(params, { personalities: [] })
+            ).rejects.toThrow();
+            expect(findOneAndUpdate).toHaveBeenCalledTimes(3);
+        });
+    });
 });

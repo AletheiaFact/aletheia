@@ -1,5 +1,10 @@
 import { Model } from "mongoose";
-import { Injectable, Logger, Optional } from "@nestjs/common";
+import {
+    BadRequestException,
+    Injectable,
+    Logger,
+    Optional,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectModel } from "@nestjs/mongoose";
 import { z } from "zod";
@@ -92,6 +97,7 @@ export interface WikidataProperties {
     name?: string;
     description?: string;
     isAllowedProp?: boolean;
+    isMissing?: boolean;
     image?: string;
     wikipedia?: string;
     avatar?: string;
@@ -145,9 +151,7 @@ export class WikidataService {
     async fetchProperties(
         params: WikidataParamsInput
     ): Promise<WikidataProperties> {
-        const validatedParams = WikidataParamsSchema.parse(
-            params
-        ) as WikidataParams;
+        const validatedParams = this.parseParams(params);
 
         const wikidataCache = await this.wikidataCache
             .findOne({
@@ -165,13 +169,96 @@ export class WikidataService {
                     wikidataId: validatedParams.wikidataId,
                     language: validatedParams.language,
                 },
-                { $setOnInsert: { ...validatedParams, props } },
+                {
+                    $setOnInsert: {
+                        ...validatedParams,
+                        props: this.withoutEmptyKeys(props),
+                    },
+                },
                 { upsert: true }
             );
             return props;
         }
 
-        return wikidataCache.props as WikidataProperties;
+        return this.withoutEmptyKeys(wikidataCache.props as WikidataProperties);
+    }
+
+    /**
+     * Validates the id and language. An invalid id is a caller error (400);
+     * callers already validate ids, so this only replaces a type cast.
+     */
+    private parseParams(input: WikidataParamsInput): WikidataParams {
+        const parsed = WikidataParamsSchema.safeParse(input);
+        if (!parsed.success) {
+            throw new BadRequestException("Invalid Wikidata id");
+        }
+        return parsed.data;
+    }
+
+    /**
+     * Drops undefined and null keys. The Mongo driver stores undefined as
+     * null in the Mixed `props` path, and a null read back from the cache
+     * would overwrite the stored name or description when merged.
+     */
+    private withoutEmptyKeys(props: WikidataProperties): WikidataProperties {
+        return Object.fromEntries(
+            Object.entries(props ?? {}).filter(
+                ([, value]) => value !== undefined && value !== null
+            )
+        ) as unknown as WikidataProperties;
+    }
+
+    /**
+     * Whether a Wikidata item can back a personality: "ok" (exists, allowed
+     * type), "deleted" or "not_allowed_type". Throws when Wikidata gives no
+     * usable answer, so a caller never treats "unknown" as "ok".
+     *
+     * Callers must validate the id format (Q followed by digits) first: an
+     * invalid id makes WikidataParamsSchema throw a ZodError (a 500).
+     * Creation and relink pass `{ fresh: true }` so they never rely on a
+     * cached answer (an item cached as ok and deleted since must be refused).
+     */
+    async checkItem(
+        wikidataId: string,
+        language: string = "pt",
+        options: { fresh?: boolean } = {}
+    ): Promise<{
+        status: "ok" | "deleted" | "not_allowed_type";
+        props: WikidataProperties;
+    }> {
+        let props: WikidataProperties;
+        if (options.fresh) {
+            // Fetch first: a failed request throws and leaves the cache as it
+            // was. On success this language's entry is replaced, and the other
+            // languages are dropped so none keeps an older answer.
+            const params = this.parseParams({ wikidataId, language });
+            props = await this.requestProperties(params);
+            await this.wikidataCache.findOneAndUpdate(
+                { wikidataId: params.wikidataId, language: params.language },
+                { $set: { ...params, props: this.withoutEmptyKeys(props) } },
+                { upsert: true }
+            );
+            await this.wikidataCache
+                .deleteMany({
+                    wikidataId: params.wikidataId,
+                    language: { $ne: params.language },
+                })
+                .exec();
+        } else {
+            props = await this.fetchProperties({ wikidataId, language });
+        }
+        if (props.isMissing) {
+            return { status: "deleted", props };
+        }
+        if (props.isAllowedProp !== true) {
+            return { status: "not_allowed_type", props };
+        }
+        return { status: "ok", props };
+    }
+
+    /** Drops every cached language of an item, so the next read refetches. */
+    async clearCache(wikidataId: string): Promise<void> {
+        await this.wikidataCache.deleteMany({ wikidataId }).exec();
     }
 
     /**
@@ -251,10 +338,14 @@ export class WikidataService {
             avatar: undefined,
             twitterAccounts: [],
         };
-        // A deleted item comes back as { id, missing: "" }: there is nothing
-        // to extract, and no reason to hide a personality we already have.
-        if (!wikidata || wikidata.missing !== undefined) {
+        if (!wikidata) {
             return wikidataProps;
+        }
+        // A deleted item comes back as { id, missing: "" }: there is nothing
+        // to extract. The flag lets creation refuse it (checkItem); reads keep
+        // showing the stored personality.
+        if (wikidata.missing !== undefined) {
+            return { ...wikidataProps, isMissing: true };
         }
 
         // Get label for the personality name
