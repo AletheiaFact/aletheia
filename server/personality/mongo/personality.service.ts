@@ -13,14 +13,13 @@ import {
     deriveSlug,
     extractClaimWithTextSummary,
     wikidataCreationError,
-    wikidataUnavailableError,
     isExpectedCreationFailure,
     isCreationConflict,
     diffEditableFields,
     storedPersonalityView,
-    WikidataCreationStatus,
     usableAiWikidataId,
 } from "../shared/personality.rules";
+import { fetchUsableItem } from "../shared/usable-wikidata-item";
 import { Personality, PersonalityDocument } from "./schemas/personality.schema";
 import { WikidataService } from "../../wikidata/wikidata.service";
 import { UtilService } from "../../util";
@@ -86,40 +85,22 @@ export class MongoPersonalityService {
             includeDeleted = false,
         }: { excludePersonalityId?: string; includeDeleted?: boolean } = {}
     ) {
-        let checked;
-        try {
-            checked = await this.wikidata.checkItem(wikidataId, "pt", {
-                fresh: true,
-            });
-        } catch (error) {
-            this.logger.error(
-                `Wikidata check failed for ${wikidataId}: ${
-                    toError(error).message
-                }`
-            );
-            throw wikidataUnavailableError();
+        const props = await fetchUsableItem(
+            this.wikidata,
+            wikidataId,
+            this.logger
+        );
+        // Relink and the AI path (includeDeleted): a soft-deleted holder
+        // blocks too. Admin creation: only active holders block; a
+        // deleted holder is restored by create().
+        const inUse = await this.findHolderOfWikidata(
+            wikidataId,
+            includeDeleted
+        );
+        if (inUse && String(inUse._id) !== excludePersonalityId) {
+            throw wikidataCreationError("in_use");
         }
-        let status: WikidataCreationStatus = checked.status;
-        // A label with only non-Latin characters (Hebrew, Han...) has an
-        // empty slug, so it cannot back a personality either.
-        if (status === "ok" && !deriveSlug(checked.props.name ?? "")) {
-            status = "no_label";
-        }
-        if (status === "ok") {
-            // Relink and the AI path (includeDeleted): a soft-deleted holder
-            // blocks too. Admin creation: only active holders block; a
-            // deleted holder is restored by create().
-            const inUse = await this.findHolderOfWikidata(
-                wikidataId,
-                includeDeleted
-            );
-            if (inUse && String(inUse._id) !== excludePersonalityId) {
-                status = "in_use";
-            }
-        }
-        const error = wikidataCreationError(status);
-        if (error) throw error;
-        return checked.props;
+        return props;
     }
 
     async getWikidataEntities(regex: string, language: string) {

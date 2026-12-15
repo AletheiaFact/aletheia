@@ -22,14 +22,13 @@ import {
     defaultDescription,
     extractClaimWithTextSummary,
     wikidataCreationError,
-    wikidataUnavailableError,
     isExpectedCreationFailure,
     isCreationConflict,
     diffEditableFields,
     storedPersonalityView,
     usableAiWikidataId,
 } from "../shared/personality.rules";
-import type { WikidataCreationStatus } from "../shared/personality.rules";
+import { fetchUsableItem } from "../shared/usable-wikidata-item";
 import { personality } from "./schema/personality.schema";
 import type {
     PersonalityInsert,
@@ -100,48 +99,32 @@ export class PostgresPersonalityService implements IPersonalityService {
             includeDeleted = false,
         }: { excludePersonalityId?: string; includeDeleted?: boolean } = {}
     ) {
-        let checked;
-        try {
-            checked = await this.wikidata.checkItem(wikidataId, "pt", {
-                fresh: true,
-            });
-        } catch (error) {
-            this.logger.error(
-                `Wikidata check failed for ${wikidataId}: ${
-                    toError(error).message
-                }`
-            );
-            throw wikidataUnavailableError();
-        }
-        let status: WikidataCreationStatus = checked.status;
-        // A label with only non-Latin characters (Hebrew, Han...) has an
-        // empty slug, so it cannot back a personality either.
-        if (status === "ok" && !deriveSlug(checked.props.name ?? "")) {
-            status = "no_label";
-        }
-        if (status === "ok") {
-            // Relink and the AI path (includeDeleted): a soft-deleted holder
-            // blocks too, to match Mongo, whose unique index covers deleted
-            // rows (the Postgres partial index does not). Admin creation:
-            // only active holders block; a deleted holder is restored by
-            // create().
-            const [inUse] = await this.db
-                .select({ id: personality.id })
-                .from(personality)
-                .where(
-                    and(
-                        eq(personality.wikidata, wikidataId),
-                        includeDeleted
-                            ? undefined
-                            : eq(personality.isDeleted, false)
-                    )
+        const props = await fetchUsableItem(
+            this.wikidata,
+            wikidataId,
+            this.logger
+        );
+        // Relink and the AI path (includeDeleted): a soft-deleted holder
+        // blocks too, to match Mongo, whose unique index covers deleted
+        // rows (the Postgres partial index does not). Admin creation:
+        // only active holders block; a deleted holder is restored by
+        // create().
+        const [inUse] = await this.db
+            .select({ id: personality.id })
+            .from(personality)
+            .where(
+                and(
+                    eq(personality.wikidata, wikidataId),
+                    includeDeleted
+                        ? undefined
+                        : eq(personality.isDeleted, false)
                 )
-                .limit(1);
-            if (inUse && inUse.id !== excludePersonalityId) status = "in_use";
+            )
+            .limit(1);
+        if (inUse && inUse.id !== excludePersonalityId) {
+            throw wikidataCreationError("in_use");
         }
-        const error = wikidataCreationError(status);
-        if (error) throw error;
-        return checked.props;
+        return props;
     }
 
     async getWikidataEntities(regex: string, language: string): Promise<any> {
