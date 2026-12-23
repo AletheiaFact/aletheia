@@ -9,9 +9,8 @@
     "selection": {
         "title": "Como as afirmações são selecionadas",
         "criteria": "O nosso <0>Código de Conduta</0> define os critérios para escolher o que checar: a relevância pública de quem falou, o interesse público do assunto e o impacto da fala na opinião pública, incluindo o destaque dado a ela pela imprensa. Falas com destaque nacional têm preferência.",
-        "channels": "O que checamos chega à plataforma por quatro caminhos. Checadores cadastram falas que encontram ao acompanhar o debate público. Leitores enviam ao nosso assistente de mensagens conteúdos que querem ver checados, e o assistente os registra como denúncias (pedidos de verificação). Checadores também podem registrar denúncias pelo site. E, entre 25 de outubro de 2025 e 4 de dezembro de 2025, um sistema de monitoramento automatizado registrou denúncias sem que alguém as enviasse; até 23 de dezembro de 2026, não havia registrado nenhuma outra.",
+        "channels": "Nos doze meses até 23 de dezembro de 2026, todas as checagens que publicamos partiram de falas cadastradas diretamente na plataforma por checadores, que acompanham o debate público; nenhuma partiu de uma denúncia (pedido de verificação). As denúncias são um registro à parte e chegaram à plataforma por três caminhos: mensagens de leitores ao nosso assistente de mensagens, registros feitos por checadores no site e um sistema de monitoramento automatizado, que registrou denúncias sem que alguém as enviasse entre 25 de outubro de 2025 e 4 de dezembro de 2025 e, desde então, não registrou nenhuma.",
         "monitoringPending": "[[NEEDS: se o monitoramento automatizado voltará a funcionar, from the product team]]",
-        "triage": "Cada denúncia passa por uma triagem automatizada que sugere as pessoas mencionadas, os tópicos, a área de impacto e um nível de severidade. Essas sugestões apenas organizam a fila: uma pessoa da equipe decide se a denúncia vira uma afirmação a ser checada ou é recusada.",
         "pending": "[[NEEDS: como a equipe editorial decide quais afirmações elegíveis são checadas primeiro e como mantém a seleção equilibrada entre partidos e todo o espectro político, from the editorial team]]"
     },
     "research": {
@@ -23,7 +22,7 @@
         "summary": "um resumo da conclusão;",
         "sources": "ao menos uma fonte.",
         "sourceTypes": "O <0>Manual de Checagem</0> agrupa as fontes em quatro tipos (teóricas ou conceituais, autoridades no assunto, acadêmicas e documentais) e trata os bancos de dados abertos como o caminho usual para afirmações com números. Para imagens e vídeos, ele propõe cinco perguntas: proveniência, fonte, data, localização e motivação.",
-        "reply": "Segundo o <0>Código de Conduta</0>, depois que uma fala é checada e classificada, a pessoa checada recebe um pedido de posição oficial pelos seus canais oficiais de comunicação, com tempo hábil para responder.",
+        "reply": "O <0>Código de Conduta</0> prevê que, depois que uma fala é checada e classificada, seja enviado à pessoa checada um pedido de posição oficial pelos seus canais oficiais de comunicação, com tempo hábil para responder.",
         "replyPending": "[[NEEDS: como o pedido de posicionamento e a resposta recebida são registrados e exibidos na checagem publicada, from the editorial team]]",
         "replyOrderPending": "[[NEEDS: a decisão, a ser tomada antes da publicação desta página, sobre se a pessoa checada é consultada sobre a fonte do que disse antes da classificação (política de fontes proposta, regra 9) ou apenas depois dela (Código de Conduta), from the board]]",
         "published": "A checagem publicada mostra o resumo, as perguntas, o relatório da verificação, o método e as fontes, para que os leitores possam conferir o trabalho por conta própria."
@@ -40,7 +39,7 @@
         "crossCheckPending": "[[NEEDS: em quais casos, se houver, uma checagem pode ser publicada sem cross-checking, from the editorial team]]",
         "volunteers": "Segundo o nosso <0>Código de Conduta</0>, os revisores da AletheiaFact.org são voluntários.",
         "paidPending": "[[NEEDS: se alguma pessoa que escreve, cruza ou revisa checagens recebe remuneração, bolsa ou auxílio de estágio, from the board]]",
-        "history": "A plataforma registra cada etapa da checagem (atribuição, relatório, publicação) em um histórico com data e autor, que pode ser consultado por membros logados."
+        "history": "A plataforma registra cada etapa da checagem (atribuição, relatório, publicação) em um histórico com data e autor, que só pode ser consultado por quem está logado na plataforma."
     },
     "ratings": {
         "title": "Como a classificação é escolhida e o que cada uma significa",
@@ -68,19 +67,19 @@
     },
     "ai": {
         "title": "Uso de inteligência artificial",
-        "support": "A plataforma usa modelos de IA como ferramentas de apoio: eles fazem a triagem das denúncias, resumem conteúdos e alimentam um assistente que os checadores podem consultar durante a pesquisa. O monitoramento automatizado descrito acima é apresentado na nossa página Sobre como um sistema de monitoramento com IA em desenvolvimento.",
+        "support": "O código aberto da plataforma inclui recursos de IA pensados como ferramentas de apoio: uma triagem das denúncias, que sugere as pessoas mencionadas, os tópicos, a área de impacto e um nível de severidade; resumos de conteúdos; e um assistente que os checadores podem consultar durante a pesquisa.",
+        "productionPending": "[[NEEDS: quais desses recursos estão ligados em produção hoje, from the product team]]",
         "agents": "No nosso site em produção, um agente de IA pode entrar em uma conta de usuário por uma interface programática e fazer o trabalho de um checador, de um cross-checker ou de um revisor, inclusive publicar, com os mesmos papéis e campos obrigatórios de uma pessoa. As nossas instruções públicas para esses agentes exigem a aprovação de uma pessoa antes do envio de um relatório; não exigem essa aprovação antes de um agente fazer o cross-checking ou, com uma conta de revisor, publicar. A plataforma não identifica as contas operadas por agentes, e a checagem publicada não informa se houve uso de IA.",
         "pending": "[[NEEDS: se checagens escritas, cruzadas ou revisadas por agentes de IA são publicadas na AletheiaFact.org e como essas checagens são identificadas, from the editorial team]]"
     },
     "sendClaim": {
         "title": "Envie uma afirmação para checagem",
-        "assistant": "Para pedir uma checagem, envie o conteúdo ao nosso assistente virtual em um aplicativo de mensagens. O assistente pede o conteúdo e o contexto que você tiver e registra uma denúncia na plataforma.",
         "channelsPending": "[[NEEDS: o número de WhatsApp e a conta de Instagram em que o assistente de verificação atende hoje, from the product team]]",
         "requests": "A lista de denúncias é pública: veja a <0>lista de denúncias</0>. Cada registro mostra o canal pelo qual chegou. A maior parte das denúncias registradas foi criada pelo monitoramento automatizado, e não enviada por leitores.",
-        "email": "Você também pode nos escrever:"
+        "email": "Para pedir uma checagem, escreva para:"
     },
     "corrections": {
         "title": "Correções",
-        "link": "Se você encontrar um erro em uma checagem publicada, consulte a nossa <0>política de correções</0>."
+        "link": "Se você encontrar um erro em uma checagem publicada, veja <0>como as correções funcionam hoje</0>."
     }
 }

@@ -18,7 +18,12 @@ const LANGUAGES = ["pt", "en"] as const;
 const locale = (language: string, namespace: string) =>
     JSON.parse(
         readFileSync(
-            join(process.cwd(), "public/locales", language, `${namespace}.json`),
+            join(
+                process.cwd(),
+                "public/locales",
+                language,
+                `${namespace}.json`
+            ),
             "utf8"
         )
     );
@@ -61,7 +66,6 @@ const WIDGET_KEYS: [string, string][] = [
         "taxId",
         "address",
         "founded",
-        "statute",
         "structure",
         "board",
         "editorialControl",
@@ -101,7 +105,8 @@ describe("institutional pages", () => {
 
     describe.each(pages)("%s", (_page, content) => {
         const bundles = LANGUAGES.map(
-            (language) => [language, locale(language, content.namespace)] as const
+            (language) =>
+                [language, locale(language, content.namespace)] as const
         );
 
         it.each(bundles)("has every string it reads in %s", (_lang, bundle) => {
@@ -183,6 +188,112 @@ describe("institutional pages", () => {
                 typeof lookup(locale(language, namespace), key) !== "string"
         );
         expect(missing).toEqual([]);
+    });
+});
+
+describe("corrections page", () => {
+    it.each([
+        [
+            "pt",
+            "Como as correções funcionam hoje",
+            "Correções",
+            "ainda não adotou uma política de correções",
+            "A política ainda não foi adotada, e a composição do comitê não está publicada.",
+        ],
+        [
+            "en",
+            "How corrections work today",
+            "Corrections",
+            "has not yet adopted a corrections policy",
+            "The policy has not been adopted yet, and the composition of the committee is not published.",
+        ],
+    ])(
+        "describes current behaviour and says no policy is adopted in %s",
+        (language, title, footerLabel, notAdopted, notPublished) => {
+            const page = locale(language, "correctionsPolicy");
+            expect(page.title).toBe(title);
+            expect(page.lead).toContain(notAdopted);
+            expect(page.commitment.codeOfConduct).toContain(notPublished);
+            // The footer link and the methodology link do not call it a policy
+            expect(
+                lookup(
+                    locale(language, "footer"),
+                    "sections.institutional.links.corrections"
+                )
+            ).toBe(footerLabel);
+            expect(locale(language, "methodology").corrections.link).toContain(
+                `<0>${title.charAt(0).toLowerCase()}${title.slice(1)}</0>`
+            );
+        }
+    );
+});
+
+describe("methodology page", () => {
+    it("no longer shows the triage and messaging-assistant paragraphs", () => {
+        const keys = contentKeys(institutionalContent.methodology);
+        expect(keys).not.toContain("selection.triage");
+        expect(keys).not.toContain("sendClaim.assistant");
+        for (const language of LANGUAGES) {
+            const bundle = locale(language, "methodology");
+            expect(lookup(bundle, "selection.triage")).toBeUndefined();
+            expect(lookup(bundle, "sendClaim.assistant")).toBeUndefined();
+        }
+    });
+
+    it.each([
+        ["pt", "O <0>Código de Conduta</0> prevê que", "escreva para:"],
+        ["en", "The <0>Code of Conduct</0> provides that", "write to:"],
+    ])(
+        "states the right of reply as what the Code of Conduct provides in %s",
+        (language, provides, writeTo) => {
+            const bundle = locale(language, "methodology");
+            expect(bundle.research.reply.startsWith(provides)).toBe(true);
+            expect(bundle.sendClaim.email.endsWith(writeTo)).toBe(true);
+        }
+    );
+
+    it("asks which AI features run in production in both languages", () => {
+        expect(contentKeys(institutionalContent.methodology)).toContain(
+            "ai.productionPending"
+        );
+    });
+});
+
+describe("funding page", () => {
+    it("has no row that links the legal-register file", () => {
+        const widgets = readFileSync(
+            join(
+                process.cwd(),
+                "src/components/Institutional/TransparencyWidgets.tsx"
+            ),
+            "utf8"
+        );
+        expect(widgets).not.toMatch(/statute/i);
+        for (const language of LANGUAGES) {
+            expect(
+                lookup(
+                    locale(language, "fundingTransparency"),
+                    "labels.statute"
+                )
+            ).toBeUndefined();
+        }
+    });
+
+    it.each([
+        [
+            "pt",
+            "nenhuma foi publicada para nenhum exercício",
+            "as nossas ainda não estão publicadas",
+        ],
+        [
+            "en",
+            "none has been published for any year",
+            "ours are not published yet",
+        ],
+    ])("says no accounts are published in %s", (language, table, sources) => {
+        const bundle = locale(language, "fundingTransparency");
+        expect(bundle.funding.table).toContain(table);
+        expect(bundle.independence.verdicts).toContain(sources);
     });
 });
 

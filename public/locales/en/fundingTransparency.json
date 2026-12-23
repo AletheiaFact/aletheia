@@ -13,13 +13,13 @@
     "funding": {
         "title": "Funding sources",
         "donations": "The only fundraising on record is this site's request for donations and a crowdfunding campaign launched in 2026 on the Catarse platform for the “Meu Candidato” project. What either raised, which entity received the crowdfunding money, and whether there was any other income will be stated here when the accounts for each year are ready. The site carries no advertising and has no subscriptions.",
-        "table": "For each financial year, we list every source of income, the amount received and its share of the year's income. Totals and shares are calculated from the amounts.",
+        "table": "For each financial year, this page will list every source of income, the amount received and its share of the year's income, once accounts exist; none has been published for any year. Totals and shares will be calculated from the amounts.",
         "incomePending": "[[NEEDS: the income of each financial year since 2022, by source, with amounts, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: the result of the 2026 \"Meu Candidato\" crowdfunding campaign (amount received and in which entity's name), from the treasurer]]"
     },
     "independence": {
         "title": "Independence from funders",
-        "verdicts": "Funders have no influence over our fact-checks, their conclusions or their ratings. This is a commitment of our <0>Code of Conduct</0>, which also requires every funding source to be public.",
+        "verdicts": "Funders have no influence over our fact-checks, their conclusions or their ratings. This is a commitment of our <0>Code of Conduct</0>, which also requires every funding source to be public; ours are not published yet (see “Funding sources” above).",
         "logos": "No funder's name or logo appears on a fact-check."
     },
     "licences": {
@@ -41,7 +41,6 @@
         "taxId": "Tax registration",
         "address": "Registered address",
         "founded": "Founded on",
-        "statute": "Statute",
         "structure": "Governing bodies",
         "board": "Board members",
         "editorialControl": "Editorial control",

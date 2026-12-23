@@ -1,6 +1,6 @@
 {
-    "title": "Corrections policy",
-    "lead": "What happens when a fact-check published on AletheiaFact.org is questioned or found to be wrong, and how to ask for a correction.",
+    "title": "How corrections work today",
+    "lead": "AletheiaFact.org has not yet adopted a corrections policy; a proposal has been drafted for its Executive Board to consider. This page describes what happens today when a published fact-check is questioned or found to be wrong, and how to ask for a correction.",
     "request": {
         "title": "How to request a correction",
         "how": "If you believe a published fact-check contains an error in the facts, the sources, the rating or the transcription of the statement, write to us. Anyone can ask, including the person whose statement was checked. Please include:",
@@ -12,17 +12,17 @@
         "deadlinePending": "[[NEEDS: the deadlines for acknowledging and answering a correction request, from the board]]"
     },
     "commitment": {
-        "title": "Our commitment",
-        "codeOfConduct": "Our <0>Code of Conduct</0> commits AletheiaFact.org to an open and honest corrections policy: corrections are made transparently and the most up-to-date version is the one available to the public. When an error by our reviewers is confirmed, the check is assessed by a responsible committee, which issues an opinion to the community.",
+        "title": "What the Code of Conduct provides",
+        "codeOfConduct": "Our <0>Code of Conduct</0> provides for the publication of correction policies, for transparency in corrections and for the most up-to-date version to be available to the public. It also provides that, when an error by our reviewers is found, the check is to be assessed by a responsible committee, which is to issue an opinion to the community. The policy has not been adopted yet, and the composition of the committee is not published.",
         "committeePending": "[[NEEDS: who sits on the committee that assesses correction requests, how it decides and where its opinions are published, from the board]]"
     },
     "today": {
         "title": "What the platform does today",
         "final": "Publication is the final step of the review workflow: once a fact-check is published, the platform has no function for editing its report. Administrators can take the following actions:",
-        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A hidden fact-check leaves the site's public lists. A reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden; a logged-in reader who is not an administrator sees the notice “This report is hidden”, with the reason if one was entered. The report stays readable at the address of the sentence. The fact-check can be restored later.",
-        "delete": "Delete a fact-check. It no longer appears on the site, and its record is kept in the database.",
+        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden; a logged-in reader who is not an administrator sees the notice “This report is hidden”, with the reason if one was entered. The report stays readable at the address of the sentence. The fact-check can be restored later.",
+        "delete": "Delete a fact-check. It no longer appears on the site, nothing is shown in its place to anyone, and its record is kept in the database.",
         "claimText": "Correct the text of a claim, for example a transcription error. The fact-checks of its sentences are kept, and a sentence with a published fact-check cannot be removed. The corrected text appears in the published fact-checks, with no notice to anyone.",
-        "history": "Each of these actions is recorded in the platform's history with its date and author, like every step of a check. The history can be consulted by logged-in members.",
+        "history": "Each of these actions is recorded in the platform's history with its date and author, like every step of a check. The history can be read only after logging in to the platform; a reader who is not logged in has no page that shows the history of a check.",
         "gap": "The platform does not yet publish a corrected version of a report with a correction notice on the same page, nor a public list of corrections.",
         "markingPending": "[[NEEDS: how a correction is marked on the corrected fact-check and where the list of corrections is published, from the board and the product team]]"
     },

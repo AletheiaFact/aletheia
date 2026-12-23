@@ -8,10 +8,9 @@
     },
     "selection": {
         "title": "How claims are selected",
-        "criteria": "Our <0>Code of Conduct</0> sets the criteria for choosing what to check: the public relevance of the person who spoke, whether the subject is of public interest, and the impact of the statement on public opinion, including the prominence the press gave to it. Statements with national reach take preference.",
-        "channels": "What we check reaches the platform by four routes. Fact-checkers register statements they find while following public debate. Readers send content they want checked to our messaging assistant, which records it as a verification request. Fact-checkers can also record verification requests on the site. And between 25 October 2025 and 4 December 2025 an automated monitoring system recorded verification requests without anyone sending them; as of 23 December 2026 it had recorded none since.",
+        "criteria": "Our <0>Code of Conduct</0> sets the criteria for choosing what to check: the public relevance of the person who spoke, whether the subject is of public interest, and the impact of the statement on public opinion, including the prominence the press gave to it. Statements with national prominence take preference.",
+        "channels": "In the twelve months to 23 December 2026, every fact-check we published began as a statement registered directly on the platform by fact-checkers, who follow public debate; none began as a verification request. Verification requests are a separate record, and they have reached the platform by three routes: messages from readers to our messaging assistant, entries made by fact-checkers on the site, and an automated monitoring system that recorded requests without anyone sending them between 25 October 2025 and 4 December 2025 and has recorded none since.",
         "monitoringPending": "[[NEEDS: whether the automated monitoring will run again, from the product team]]",
-        "triage": "Each verification request goes through an automated triage that suggests the people mentioned, the topics, the area of impact and a severity level. These suggestions only organise the queue: a member of the team decides whether a request becomes a claim to be checked or is declined.",
         "pending": "[[NEEDS: how the editorial team decides which eligible claims are checked first and how it keeps the selection balanced across parties and the political spectrum, from the editorial team]]"
     },
     "research": {
@@ -23,7 +22,7 @@
         "summary": "a summary of the conclusion;",
         "sources": "at least one source.",
         "sourceTypes": "The <0>Fact-checking Manual</0> groups sources into four types (theoretical or conceptual, authorities on the subject, academic and documentary) and treats open databases as the usual path for claims about numbers. For images and videos it asks five questions: provenance, source, date, location and motivation.",
-        "reply": "Under the <0>Code of Conduct</0>, once a statement has been checked and rated, the person checked is asked for an official position through their official channels and given time to respond.",
+        "reply": "The <0>Code of Conduct</0> provides that, once a statement has been checked and rated, a request for an official position is to be sent to the person checked through their official channels, with time to respond.",
         "replyPending": "[[NEEDS: how the request for a position and the answer received are recorded and shown in the published check, from the editorial team]]",
         "replyOrderPending": "[[NEEDS: the decision, to be taken before this page is published, on whether the person checked is asked for the source of the claim before the rating (proposed sources policy, rule 9) or only for a position after it (Code of Conduct), from the board]]",
         "published": "A published check shows the summary, the questions, the verification report, the method and the sources, so that readers can verify the work themselves."
@@ -40,7 +39,7 @@
         "crossCheckPending": "[[NEEDS: in which cases, if any, a check may be published without cross-checking, from the editorial team]]",
         "volunteers": "According to our <0>Code of Conduct</0>, AletheiaFact.org's reviewers are volunteers.",
         "paidPending": "[[NEEDS: whether anyone who writes, cross-checks or reviews fact-checks receives pay, a scholarship or an internship stipend, from the board]]",
-        "history": "The platform records each step of a check (assignment, report, publication) in a history with its date and author, which logged-in members can consult."
+        "history": "The platform records each step of a check (assignment, report, publication) in a history with its date and author, which can be read only after logging in to the platform."
     },
     "ratings": {
         "title": "How a rating is chosen and what each rating means",
@@ -52,7 +51,7 @@
     "definitions": {
         "not-fact": "Subjective information, opinions or value judgements: not information with a theoretical basis.",
         "trustworthy": "The information and data mentioned are correct and indisputable.",
-        "trustworthy-but": "The information and data are correct, but context or detail is missing, or correct information is given loosely, without care to cite sources.",
+        "trustworthy-but": "The information and data are correct, but context or better detail is missing; the correct information was given loosely, without care to cite the sources.",
         "arguable": "The fact-checkers reached different opinions and there was no consensus at the end of the process.",
         "misleading": "Information and data are manipulated with the intention of producing an effect of truth. The information may even be correct, but it is intentionally manipulated, using half-truths.",
         "false": "The information and data do not match reality: they are wrong.",
@@ -68,19 +67,19 @@
     },
     "ai": {
         "title": "Use of artificial intelligence",
-        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research. The automated monitoring described above is presented on our About page as an AI-powered monitoring system in development.",
+        "support": "The platform's open-source code includes AI features meant as support tools: a triage of verification requests, which suggests the people mentioned, the topics, the area of impact and a severity level; summaries of content; and an assistant that fact-checkers can consult while they research.",
+        "productionPending": "[[NEEDS: which of these features are switched on in production today, from the product team]]",
         "agents": "On our production site, an AI agent can sign in to a user account through a programmatic interface and do the work of a fact-checker, a cross-checker or a reviewer, including publishing, with the same roles and required fields as a person. Our public instructions for such agents require a person's approval before a report is submitted; they require none before an agent cross-checks a report or, with a reviewer account, publishes it. The platform does not mark accounts operated by agents, and a published fact-check does not say whether AI was used.",
         "pending": "[[NEEDS: whether checks written, cross-checked or reviewed by AI agents are published on AletheiaFact.org and how such checks are labelled, from the editorial team]]"
     },
     "sendClaim": {
         "title": "Send us a claim to check",
-        "assistant": "To ask for a check, send the content to our virtual assistant on a messaging app. The assistant asks for the content and any context you have, and records a verification request on the platform.",
         "channelsPending": "[[NEEDS: the WhatsApp number and the Instagram account on which the verification assistant is answering today, from the product team]]",
         "requests": "The list of verification requests is public: see the <0>list of verification requests</0>. Each entry shows the channel it came by. Most of the requests on record were created by the automated monitoring, not sent by readers.",
-        "email": "You can also write to us:"
+        "email": "To ask for a check, write to:"
     },
     "corrections": {
         "title": "Corrections",
-        "link": "If you find an error in a published check, see our <0>corrections policy</0>."
+        "link": "If you find an error in a published check, see <0>how corrections work today</0>."
     }
 }

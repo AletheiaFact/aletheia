@@ -72,7 +72,6 @@ export const institutionalContent: Record<
                     paragraph("selection.criteria", [CODE_OF_CONDUCT]),
                     paragraph("selection.channels"),
                     paragraph("selection.monitoringPending"),
-                    paragraph("selection.triage"),
                     paragraph("selection.pending"),
                 ],
             },
@@ -134,6 +133,7 @@ export const institutionalContent: Record<
                 id: "ai",
                 blocks: [
                     paragraph("ai.support"),
+                    paragraph("ai.productionPending"),
                     paragraph("ai.agents"),
                     paragraph("ai.pending"),
                 ],
@@ -141,7 +141,6 @@ export const institutionalContent: Record<
             {
                 id: "sendClaim",
                 blocks: [
-                    paragraph("sendClaim.assistant"),
                     paragraph("sendClaim.channelsPending"),
                     paragraph("sendClaim.requests", ["/verification-request"]),
                     paragraph("sendClaim.email"),

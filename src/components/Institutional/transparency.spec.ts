@@ -76,6 +76,17 @@ describe("transparency data file", () => {
         expect(issuesOf(transparencyData)).toEqual([]);
     });
 
+    it("states the governing bodies as what the statute provides", () => {
+        const { structure } =
+            parseTransparencyData(transparencyData).governance;
+        expect(structure?.pt.startsWith("o estatuto prevê dois órgãos: ")).toBe(
+            true
+        );
+        expect(
+            structure?.en.startsWith("the statute provides for two bodies: ")
+        ).toBe(true);
+    });
+
     it("accepts a filled file", () => {
         expect(issuesOf(filled)).toEqual([]);
     });

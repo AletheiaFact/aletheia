@@ -53,18 +53,6 @@ export const LegalIdentity = () => {
                 label={label("founded")}
                 value={foundedOn && formatLongDate(foundedOn, locale)}
             />
-            <Fact
-                label={label("statute")}
-                value={
-                    <a
-                        href={t("footer:sections.institutional.links.statuteUrl")}
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        {t("footer:sections.contact.statuteCta")}
-                    </a>
-                }
-            />
         </dl>
     );
 };

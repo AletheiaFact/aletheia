@@ -13,13 +13,13 @@
     "funding": {
         "title": "Fontes de financiamento",
         "donations": "As únicas formas de arrecadação registradas são o pedido de doações deste site e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Quanto cada uma arrecadou, qual entidade recebeu os recursos do financiamento coletivo e a existência de qualquer outra receita serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
-        "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores.",
+        "table": "Para cada exercício, esta página listará todas as fontes de receita, o valor recebido e a sua participação na receita do ano, quando houver contas; nenhuma foi publicada para nenhum exercício. Totais e participações serão calculados a partir dos valores.",
         "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), from the treasurer]]"
     },
     "independence": {
         "title": "Independência em relação aos financiadores",
-        "verdicts": "Os financiadores não têm qualquer influência sobre as nossas checagens, as suas conclusões ou as suas classificações. Esse é um compromisso do nosso <0>Código de Conduta</0>, que também exige que todas as fontes de financiamento sejam públicas.",
+        "verdicts": "Os financiadores não têm qualquer influência sobre as nossas checagens, as suas conclusões ou as suas classificações. Esse é um compromisso do nosso <0>Código de Conduta</0>, que também exige que todas as fontes de financiamento sejam públicas; as nossas ainda não estão publicadas (veja “Fontes de financiamento”, acima).",
         "logos": "Nenhum nome ou logotipo de financiador aparece em uma checagem."
     },
     "licences": {
@@ -41,7 +41,6 @@
         "taxId": "Registro",
         "address": "Endereço da sede",
         "founded": "Data de fundação",
-        "statute": "Estatuto",
         "structure": "Órgãos de governança",
         "board": "Membros da diretoria",
         "editorialControl": "Controle editorial",
