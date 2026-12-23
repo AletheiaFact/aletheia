@@ -14,6 +14,7 @@ import { ViewService } from "./view.service";
 import { CaptchaService } from "../captcha/captcha.service";
 import { Public } from "../auth/decorators/auth.decorator";
 import { ApiTags } from "@nestjs/swagger";
+import type { InstitutionalPageId } from "../../lib/institutional-pages";
 
 @Controller("/")
 export class ViewController {
@@ -30,6 +31,21 @@ export class ViewController {
             res,
             parsedUrl.pathname ?? "/",
             parsedUrl.query
+        );
+    }
+
+    private async renderInstitutionalPage(
+        req: Request,
+        res: Response,
+        page: InstitutionalPageId
+    ) {
+        const parsedUrl = parse(req.url, true);
+        const queryObject = Object.assign(parsedUrl.query, { page });
+        await this.viewService.render(
+            req,
+            res,
+            "/institutional-page",
+            queryObject
         );
     }
 
@@ -138,6 +154,36 @@ export class ViewController {
             "/code-of-conduct-page",
             parsedUrl.query
         );
+    }
+
+    @Public()
+    @ApiTags("pages")
+    @Get("methodology")
+    @Header("Cache-Control", "max-age=86400")
+    public async methodologyPage(@Req() req: Request, @Res() res: Response) {
+        await this.renderInstitutionalPage(req, res, "methodology");
+    }
+
+    @Public()
+    @ApiTags("pages")
+    @Get("corrections-policy")
+    @Header("Cache-Control", "max-age=86400")
+    public async correctionsPolicyPage(
+        @Req() req: Request,
+        @Res() res: Response
+    ) {
+        await this.renderInstitutionalPage(req, res, "corrections-policy");
+    }
+
+    @Public()
+    @ApiTags("pages")
+    @Get("funding-transparency")
+    @Header("Cache-Control", "max-age=86400")
+    public async fundingTransparencyPage(
+        @Req() req: Request,
+        @Res() res: Response
+    ) {
+        await this.renderInstitutionalPage(req, res, "funding-transparency");
     }
 
     /**

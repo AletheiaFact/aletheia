@@ -13,6 +13,10 @@ import FooterContactColumn from "./FooterContactColumn";
 import { useFooterData } from "../hooks/useFooterData";
 import localConfig from "../../../../config/localConfig";
 import { getSiteFeatures } from "../../../utils/siteFeatures";
+import { INSTITUTIONAL_PAGES } from "../../../../lib/institutional-pages";
+
+// Pages about the AletheiaFact organisation, hidden with the about page
+const organizationPaths = ["/about", ...Object.values(INSTITUTIONAL_PAGES)];
 
 const FooterMainContent = () => {
     const { t, isMobile, namespacePrefix, statuteUrl } = useFooterData();
@@ -53,6 +57,21 @@ const FooterMainContent = () => {
             label: t("footer:sections.institutional.links.awards"),
             href: "/about#awards-section",
             dataCy: "testFooterLinkInstitutionalAwards",
+        },
+        {
+            label: t("footer:sections.institutional.links.methodology"),
+            href: INSTITUTIONAL_PAGES.methodology,
+            dataCy: "testFooterLinkInstitutionalMethodology",
+        },
+        {
+            label: t("footer:sections.institutional.links.corrections"),
+            href: INSTITUTIONAL_PAGES["corrections-policy"],
+            dataCy: "testFooterLinkInstitutionalCorrections",
+        },
+        {
+            label: t("footer:sections.institutional.links.funding"),
+            href: INSTITUTIONAL_PAGES["funding-transparency"],
+            dataCy: "testFooterLinkInstitutionalFunding",
         },
     ];
 
@@ -125,7 +144,10 @@ const FooterMainContent = () => {
                     ...section,
                     links: section.links.filter(
                         (link) =>
-                            showAboutPage || !link.href.startsWith("/about")
+                            showAboutPage ||
+                            !organizationPaths.some((path) =>
+                                link.href.startsWith(path)
+                            )
                     ),
                 }))
                 .filter((section) => section.links.length > 0)

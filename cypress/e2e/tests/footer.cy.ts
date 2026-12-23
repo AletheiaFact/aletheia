@@ -80,6 +80,18 @@ describe("Footer Navigation", () => {
         cy.visit("/");
         cy.get("footer").scrollIntoView();
         expectInternalNavigation(locators.footer.INSTITUTIONAL_AWARDS, "/about#awards-section");
+
+        cy.visit("/");
+        cy.get("footer").scrollIntoView();
+        expectInternalNavigation(locators.footer.INSTITUTIONAL_METHODOLOGY, "/methodology");
+
+        cy.visit("/");
+        cy.get("footer").scrollIntoView();
+        expectInternalNavigation(locators.footer.INSTITUTIONAL_CORRECTIONS, "/corrections-policy");
+
+        cy.visit("/");
+        cy.get("footer").scrollIntoView();
+        expectInternalNavigation(locators.footer.INSTITUTIONAL_FUNDING, "/funding-transparency");
     });
 
     it.only("validates community links", () => {

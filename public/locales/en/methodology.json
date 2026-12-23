@@ -1,0 +1,82 @@
+{
+    "title": "Methodology",
+    "lead": "How AletheiaFact.org selects, researches, reviews and rates the statements it checks, as implemented in our open-source platform and set out in our Fact-checking Manual.",
+    "scope": {
+        "title": "What we check",
+        "claims": "AletheiaFact.org checks statements one sentence at a time. A claim enters the platform as a speech by a public figure, a debate, an image or a piece of content with no identified author, always with its date and at least one link to where it was said or published. Each sentence of a claim, or the image, can then receive its own fact-check.",
+        "notCheckable": "Opinions, value judgements and other subjective statements cannot be checked as facts. A sentence of that kind receives the rating our scale reserves for statements that are not facts, with an explanation. When a sentence mixes an opinion with a verifiable fact, we check the fact and say in the report which part is opinion."
+    },
+    "selection": {
+        "title": "How claims are selected",
+        "criteria": "Our <0>Code of Conduct</0> sets the criteria for choosing what to check: the public relevance of the person who spoke, whether the subject is of public interest, and the impact of the statement on public opinion, including the prominence the press gave to it. Statements with national reach take preference.",
+        "channels": "Claims reach the platform in two ways. Fact-checkers register statements they find while following public debate. Readers send content they want checked, which is recorded as a verification request; fact-checkers can also record requests on the site.",
+        "triage": "Each verification request goes through an automated triage that suggests the people mentioned, the topics, the area of impact and a severity level. These suggestions only organise the queue: a member of the team decides whether a request becomes a claim to be checked or is declined.",
+        "pending": "[[NEEDS: how the editorial team decides which eligible claims are checked first and how it keeps the selection balanced across parties and the political spectrum, from the editorial team]]"
+    },
+    "research": {
+        "title": "How a check is researched and sourced",
+        "report": "The fact-checker assigned to a sentence fills in a structured report. The platform does not accept the report as finished, or allow it to be published, until it contains the items below. For a sentence that is an opinion rather than a fact, it requires only the rating and the source.",
+        "questions": "the questions the check must answer;",
+        "findings": "the verification report, with what was found;",
+        "method": "how the check was done, so that anyone can repeat it;",
+        "summary": "a summary of the conclusion;",
+        "sources": "at least one source.",
+        "sourceTypes": "The <0>Fact-checking Manual</0> groups sources into four types (theoretical or conceptual, authorities on the subject, academic and documentary) and treats open databases as the usual path for claims about numbers. For images and videos it asks five questions: provenance, source, date, location and motivation.",
+        "reply": "Under the <0>Code of Conduct</0>, once a statement has been checked and rated, the person checked is asked for an official position through their official channels and given time to respond.",
+        "replyPending": "[[NEEDS: how the request for a position and the answer received are recorded and shown in the published check, from the editorial team]]",
+        "published": "A published check shows the summary, the questions, the verification report, the method and the sources, so that readers can verify the work themselves."
+    },
+    "review": {
+        "title": "Who reviews a check",
+        "workflow": "Before publication, a check moves through a workflow built into the platform: assignment, report, cross-checking and review. Three roles take part:",
+        "factChecker": "Fact-checker: researches the sentence, writes the report and proposes the rating. A check can have more than one author.",
+        "crossChecker": "Cross-checker: a second fact-checker, who cannot be one of the authors, examines the report and records a rating and a comment of their own. If the ratings differ, the report goes back to the authors.",
+        "reviewer": "Reviewer: a member with the reviewer or administrator role, who cannot be one of the authors, reads the finished report and either publishes it or returns it with a comment on what must change.",
+        "publication": "The server accepts a publication only from the reviewer assigned to the report or from an administrator.",
+        "crossCheckChoice": "The Fact-checking Manual requires cross-checking by another fact-checker. On the platform, the authors of a report choose whether it goes to a cross-checker or directly to a reviewer.",
+        "crossCheckPending": "[[NEEDS: in which cases, if any, a check may be published without cross-checking, from the editorial team]]",
+        "volunteers": "According to our <0>Code of Conduct</0>, AletheiaFact.org's reviewers are volunteers.",
+        "paidPending": "[[NEEDS: whether anyone who writes, cross-checks or reviews fact-checks receives pay, a scholarship or an internship stipend, from the board]]",
+        "history": "The platform records each step of a check (assignment, report, publication) in a history with its date and author, which logged-in members can consult."
+    },
+    "ratings": {
+        "title": "How a rating is chosen and what each rating means",
+        "choice": "The rating follows the evidence gathered in the report. The authors propose it, the cross-checker rates the report independently, and the reviewer publishes the check or returns it.",
+        "scale": "The ratings of our scale, as defined in the <0>Fact-checking Manual</0>, are:",
+        "otherScales": "Partner projects that publish on the platform can use a scale of their own, built from some of these ratings with their own wording. One such scale exists today (RNCD Debate). A check keeps the scale it was rated on, and its rating is shown in that scale's wording."
+    },
+    "definitions": {
+        "not-fact": "Subjective information, opinions or value judgements: not information with a theoretical basis.",
+        "trustworthy": "The information and data mentioned are correct and indisputable.",
+        "trustworthy-but": "The information and data are correct, but context or detail is missing, or correct information is given loosely, without care to cite sources.",
+        "arguable": "The fact-checkers reached different opinions and there was no consensus at the end of the process.",
+        "misleading": "Information and data are manipulated with the intention of producing an effect of truth. The information may even be correct, but it is intentionally manipulated, using half-truths.",
+        "false": "The information and data do not match reality: they are wrong.",
+        "unsustainable": "No source or database supports the information: even with access to the database, the information cannot be found.",
+        "exaggerated": "The information or data mentioned are distorted by 10% or more, strengthening an argument in favour of the context or of the speaker. Example: 100 people died and 110 was said.",
+        "unverifiable": "No investigative trail can be followed: there are no records, databases or information that can be checked."
+    },
+    "nonPartisanship": {
+        "title": "Non-partisanship",
+        "commitment": "Our <0>Code of Conduct</0> commits the project to check facts with the same standard for everyone, without concentrating on any part of the political spectrum. The evidence dictates the conclusions, and AletheiaFact.org does not defend or take political positions on the issues it checks.",
+        "sameStandard": "The workflow, the report structure and the rating definitions do not depend on who made the claim. Two things vary for other reasons, described above: the authors of a report can send it to a reviewer without a cross-check, and partner projects can use a scale of their own.",
+        "pending": "[[NEEDS: the rules on party membership, candidacy and public political advocacy for fact-checkers, reviewers and board members, and how conflicts of interest are declared, from the board]]"
+    },
+    "ai": {
+        "title": "Use of artificial intelligence",
+        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research.",
+        "agents": "On our production site, an AI agent can sign in to a user account through a programmatic interface and do the work of a fact-checker, a cross-checker or a reviewer, including publishing, with the same roles and required fields as a person. Our public instructions for such agents require a person's approval before a report is submitted; they require none before an agent cross-checks a report or, with a reviewer account, publishes it. The platform does not mark accounts operated by agents, and a published fact-check does not say whether AI was used.",
+        "pending": "[[NEEDS: whether checks written, cross-checked or reviewed by AI agents are published on AletheiaFact.org and how such checks are labelled, from the editorial team]]"
+    },
+    "sendClaim": {
+        "title": "Send us a claim to check",
+        "assistant": "To ask for a check, send the content to our virtual assistant on a messaging app. The assistant asks for the content and any context you have, and records a verification request on the platform.",
+        "channelsPending": "[[NEEDS: the WhatsApp number and the Instagram account on which the verification assistant is answering today, from the product team]]",
+        "requests": "The requests received are public: see the <0>list of verification requests</0>.",
+        "email": "You can also write to us:"
+    },
+    "corrections": {
+        "title": "Corrections",
+        "link": "If you find an error in a published check, see our <0>corrections policy</0>."
+    }
+}

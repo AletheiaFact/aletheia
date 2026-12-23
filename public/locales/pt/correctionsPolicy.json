@@ -1,0 +1,33 @@
+{
+    "title": "Política de correções",
+    "lead": "O que acontece quando uma checagem publicada na AletheiaFact.org é questionada ou está errada, e como pedir uma correção.",
+    "request": {
+        "title": "Como pedir uma correção",
+        "how": "Se você acredita que uma checagem publicada contém um erro nos fatos, nas fontes, na classificação ou na transcrição da fala, escreva para nós. Qualquer pessoa pode pedir, inclusive a pessoa cuja fala foi checada. Inclua, por favor:",
+        "address": "o endereço (URL) da checagem;",
+        "error": "o que você considera errado;",
+        "evidence": "as evidências que sustentam a correção, com links.",
+        "button": "Pedir uma correção",
+        "subject": "Pedido de correção",
+        "deadlinePending": "[[NEEDS: os prazos para confirmar o recebimento e responder a um pedido de correção, from the board]]"
+    },
+    "commitment": {
+        "title": "Nosso compromisso",
+        "codeOfConduct": "O nosso <0>Código de Conduta</0> compromete a AletheiaFact.org com uma política de correção aberta e honesta: as correções são feitas com transparência e a versão mais atualizada é a que fica disponível ao público. Quando um erro dos nossos revisores é confirmado, a verificação é avaliada por um comitê responsável, que emite um parecer à comunidade.",
+        "committeePending": "[[NEEDS: quem compõe o comitê que avalia os pedidos de correção, como ele decide e onde os seus pareceres são publicados, from the board]]"
+    },
+    "today": {
+        "title": "O que a plataforma faz hoje",
+        "final": "A publicação é a etapa final do fluxo de revisão: depois de publicada, a checagem não tem, na plataforma, uma função para editar o relatório. Os administradores podem tomar as seguintes ações:",
+        "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. A checagem oculta sai das listas públicas: quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada. Ela pode ser restaurada depois.",
+        "delete": "Excluir uma checagem. Ela deixa de aparecer no site, e o seu registro é mantido no banco de dados.",
+        "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida.",
+        "history": "Cada uma dessas ações é registrada no histórico da plataforma com data e autor, como toda etapa de uma checagem. O histórico pode ser consultado por membros logados.",
+        "gap": "A plataforma ainda não publica uma versão corrigida do relatório com um aviso de correção na mesma página, nem uma lista pública de correções.",
+        "markingPending": "[[NEEDS: como uma correção é sinalizada na checagem corrigida e onde a lista de correções é publicada, from the board and the product team]]"
+    },
+    "escalation": {
+        "title": "Se você discordar da resposta",
+        "pending": "[[NEEDS: a quem o solicitante pode recorrer quando discorda da decisão sobre um pedido de correção, from the board]]"
+    }
+}
