@@ -2,7 +2,7 @@
  * Input rows, as loosely as they arrive. Ids and dates may be mongoose /
  * BSON objects, plain strings or Extended JSON; normalize.ts reads them.
  * Only the fields listed here are ever read, so an export can project to
- * exactly these.
+ * exactly these (dashboard/README.md has the commands).
  */
 
 export interface ReviewDataInput {
