@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     ForbiddenException,
     Inject,
     Injectable,
@@ -7,7 +8,13 @@ import {
     Logger,
     UnauthorizedException,
 } from "@nestjs/common";
-import { ClientSession, Model, Types, UpdateWriteOpResult } from "mongoose";
+import {
+    ClientSession,
+    isValidObjectId,
+    Model,
+    Types,
+    UpdateWriteOpResult,
+} from "mongoose";
 import { ReviewTask, ReviewTaskDocument } from "./schemas/review-task.schema";
 import { InjectModel } from "@nestjs/mongoose";
 import { targetIdFilter } from "../common/target-id-filter";
@@ -22,6 +29,7 @@ import { buildDateQuery } from "../../src/utils/date.utils";
 import { Roles } from "../auth/ability/ability.factory";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { isNameSpaceAdmin, isNameSpaceStaff, isSelf } from "../auth/viewer";
+import { mayWorkOnTask } from "./public-review-task";
 import { ImageService } from "../claim/types/image/image.service";
 import {
     ContentModelEnum,
@@ -32,6 +40,7 @@ import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { CommentService } from "./comment/comment.service";
 import { CommentEnum } from "./comment/schema/comment.schema";
 import { User } from "../users/schemas/user.schema";
+import { UsersService } from "../users/users.service";
 import { Image } from "../claim/types/image/schemas/image.schema";
 import type { ISentence } from "../interfaces/claim-content.interface";
 import { Source } from "../source/mongo/schemas/source.schema";
@@ -95,7 +104,8 @@ export class ReviewTaskService {
         private imageService: ImageService,
         private editorParseService: EditorParseService,
         private commentService: CommentService,
-        private featureFlagService: FeatureFlagService
+        private featureFlagService: FeatureFlagService,
+        private usersService: UsersService
     ) {
         this.fieldMap = {
             assigned: "machine.context.reviewData.usersId",
@@ -126,14 +136,40 @@ export class ReviewTaskService {
         return query;
     }
 
+    /**
+     * Staff list every task of their name space; other accounts list the
+     * tasks they take part in.
+     */
+    private _visibleTasksMatch(nameSpace: string): Record<string, any> {
+        if (isNameSpaceStaff(this.req, nameSpace || NameSpaceEnum.Main)) {
+            return {};
+        }
+        const userId = this.req.user?._id;
+        if (!userId) return { _id: { $in: [] } };
+
+        const self = new Types.ObjectId(userId);
+        return {
+            $and: [
+                {
+                    $or: Object.values(this.fieldMap).map((path) => ({
+                        [path]: self,
+                    })),
+                },
+            ],
+        };
+    }
+
     async listAll(query: IListAllQuery): Promise<IReviewTask[]> {
         const pipeline = buildListPipeline(
-            this.getQueryObject(
-                query.value,
-                query.filterUser,
-                query.startDate,
-                query.endDate
-            ),
+            {
+                ...this.getQueryObject(
+                    query.value,
+                    query.filterUser,
+                    query.startDate,
+                    query.endDate
+                ),
+                ...this._visibleTasksMatch(query.nameSpace),
+            },
             query.value,
             query.nameSpace,
             query.reviewTaskType
@@ -330,6 +366,7 @@ export class ReviewTaskService {
             reviewTask?.machine?.context?.reviewData?.reviewerId,
             reviewTask?.nameSpace ?? reviewTaskBody.nameSpace
         );
+        await this._assertChosenPeopleHaveRole(reviewTaskBody, reviewTask);
 
         const methodologySwitch = reviewTask
             ? this._applyMethodologySwitch(reviewTask, reviewTaskBody)
@@ -360,6 +397,7 @@ export class ReviewTaskService {
                 new Types.ObjectId(reviewDataBody.crossCheckerId) || "";
         }
 
+        await this._keepOwnComments(reviewDataBody, reviewTask);
         if (reviewDataBody.reviewComments) {
             void this.commentService.updateManyComments(
                 reviewDataBody.reviewComments
@@ -485,6 +523,32 @@ export class ReviewTaskService {
         "reviewerId",
     ] as const;
 
+    private static readonly COMMENT_FIELDS = [
+        "reviewComments",
+        "crossCheckingComments",
+    ] as const;
+
+    /** A save carries only comments that belong to the task it saves. */
+    private async _keepOwnComments(
+        reviewData: Record<string, any>,
+        reviewTask: ReviewTaskDocument | null
+    ) {
+        const stored = reviewTask?.machine?.context?.reviewData;
+        const linked = ReviewTaskService.COMMENT_FIELDS.flatMap(
+            (field) => stored?.[field] ?? []
+        );
+        for (const field of ReviewTaskService.COMMENT_FIELDS) {
+            if (!Array.isArray(reviewData[field])) continue;
+            reviewData[field] = reviewTask
+                ? await this.commentService.keepCommentsOf(
+                      reviewTask._id,
+                      linked,
+                      reviewData[field]
+                  )
+                : [];
+        }
+    }
+
     /**
      * Saves the open form without a step in the workflow: the state and the
      * people of the task stay as they are stored.
@@ -501,6 +565,12 @@ export class ReviewTaskService {
             delete reviewData[field];
             if (stored?.[field] !== undefined) {
                 reviewData[field] = stored[field];
+            }
+        }
+        await this._keepOwnComments(reviewData, reviewTask);
+        for (const field of ReviewTaskService.COMMENT_FIELDS) {
+            if (reviewData[field]) {
+                reviewData[field] = this._returnObjectId(reviewData[field]);
             }
         }
         return this.update(
@@ -762,12 +832,10 @@ export class ReviewTaskService {
         endDate?: string
     ): Promise<number> {
         try {
-            const query: any = this.getQueryObject(
-                value,
-                filterUser,
-                startDate,
-                endDate
-            );
+            const query: any = {
+                ...this.getQueryObject(value, filterUser, startDate, endDate),
+                ...this._visibleTasksMatch(nameSpace),
+            };
 
             const pipeline = buildNotDeletedCountPipeline(
                 query,
@@ -866,21 +934,8 @@ export class ReviewTaskService {
         };
     }
 
-    /**
-     * Work on a task is for fact-checkers and above in its name space, and
-     * for the people the task is assigned to whatever their role is now.
-     */
     private _assertMayWorkOn(task: { nameSpace?: string; machine?: Machine }) {
-        const reviewData = task.machine?.context?.reviewData;
-        const participants = [
-            ...(reviewData?.usersId ?? []),
-            reviewData?.crossCheckerId,
-            reviewData?.reviewerId,
-        ];
-        if (
-            !isNameSpaceStaff(this.req, task.nameSpace || NameSpaceEnum.Main) &&
-            !participants.some((id) => isSelf(this.req, id))
-        ) {
+        if (!mayWorkOnTask(this.req, task)) {
             throw new ForbiddenException(
                 "This user does not have permission to work on this review"
             );
@@ -901,6 +956,43 @@ export class ReviewTaskService {
             throw new ForbiddenException(
                 "The reviewer has to be another person"
             );
+        }
+    }
+
+    // The roles the form leaves out of each list of people
+    private static readonly ROLES_NOT_OFFERED: Record<string, Roles[]> = {
+        crossCheckerId: [Roles.Regular],
+        reviewerId: [Roles.Regular, Roles.FactChecker],
+    };
+
+    /** A newly chosen cross-checker or reviewer has a role the form offers. */
+    private async _assertChosenPeopleHaveRole(
+        reviewTaskBody: CreateReviewTaskDTO,
+        reviewTask: ReviewTaskDocument | null
+    ) {
+        const reviewData: Record<string, any> =
+            reviewTaskBody.machine.context.reviewData;
+        const nameSpace =
+            (reviewTask ?? reviewTaskBody).nameSpace || NameSpaceEnum.Main;
+        const stored: Record<string, any> | undefined =
+            reviewTask?.machine?.context?.reviewData;
+        for (const [field, notOffered] of Object.entries(
+            ReviewTaskService.ROLES_NOT_OFFERED
+        )) {
+            const id = reviewData[field];
+            if (!id || String(id) === String(stored?.[field])) continue;
+
+            const user = isValidObjectId(id)
+                ? await this.usersService.getById(id).catch(() => null)
+                : null;
+            const role = (user?.role as Record<string, Roles> | undefined)?.[
+                nameSpace
+            ];
+            if (!role || notOffered.includes(role)) {
+                throw new BadRequestException(
+                    `The ${field} does not have the role for this step`
+                );
+            }
         }
     }
 
