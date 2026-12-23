@@ -1,5 +1,5 @@
-import { MongoMemoryServer } from "mongodb-memory-server";
-import mongoose, { Connection, Model, Types } from "mongoose";
+import { MongoMemoryReplSet, MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { Connection, Model, Schema, Types } from "mongoose";
 import type { ISoftDeletedModel } from "mongoose-softdelete-typescript";
 import {
     Personality,
@@ -68,13 +68,39 @@ import {
 } from "../claim/types/image/mongo/schemas/image.schema";
 import {
     Debate,
+    DebateDocument,
     DebateSchema,
 } from "../claim/types/debate/mongo/schemas/debate.schema";
+import {
+    User,
+    UserDocument,
+    UserSchema,
+} from "../users/mongo/schemas/user.schema";
+import {
+    NameSpace,
+    NameSpaceDocument,
+    NameSpaceSchema,
+} from "../auth/name-space/mongo/schemas/name-space.schema";
 import {
     Report,
     ReportDocument,
     ReportSchema,
 } from "../report/mongo/schemas/report.schema";
+import {
+    History,
+    HistoryDocument,
+    HistorySchema,
+} from "../history/mongo/schemas/history.schema";
+import {
+    StateEvent,
+    StateEventDocument,
+    StateEventSchema,
+} from "../state-event/mongo/schemas/state-event.schema";
+import {
+    WikidataCache,
+    WikidataCacheDocument,
+    WikidataCacheSchema,
+} from "../wikidata/mongo/schemas/wikidata.schema";
 
 /**
  * In-process MongoDB for contract tests (the Mongo counterpart of
@@ -87,7 +113,7 @@ import {
 type PersonalityModelType = ISoftDeletedModel<PersonalityDocument> &
     Model<PersonalityDocument>;
 
-let server: MongoMemoryServer | null = null;
+let server: MongoMemoryServer | MongoMemoryReplSet | null = null;
 let connection: Connection | null = null;
 let personalityModel: PersonalityModelType | null = null;
 let sourceModel: Model<SourceDocument> | null = null;
@@ -96,6 +122,14 @@ let badgeModel: Model<BadgeDocument> | null = null;
 let groupModel: Model<GroupDocument> | null = null;
 let verificationRequestModel: Model<VerificationRequestDocument> | null = null;
 let claimModels: ClaimModels | null = null;
+let accountModels: AccountModels | null = null;
+
+export type AccountModels = {
+    user: Model<UserDocument>;
+    nameSpace: Model<NameSpaceDocument>;
+    badge: Model<BadgeDocument>;
+    image: Model<ImageDocument>;
+};
 
 export type ClaimModels = {
     claim: ISoftDeletedModel<ClaimDocument> & Model<ClaimDocument>;
@@ -106,16 +140,41 @@ export type ClaimModels = {
     unattributed: Model<UnattributedDocument>;
     report: Model<ReportDocument>;
     image: Model<ImageDocument>;
+    debate: Model<DebateDocument>;
 };
 
-/** One MongoMemoryServer + connection per worker, shared by every module. */
-async function getTestConnection(): Promise<Connection> {
+/**
+ * Boots the worker's MongoDB as a single-node replica set, which
+ * transactions need. Call it before anything else opens the connection.
+ */
+export async function startTestReplicaSet(): Promise<void> {
+    if (server instanceof MongoMemoryReplSet) return;
+    if (server) throw new Error("The test MongoDB already runs standalone");
+    server = await MongoMemoryReplSet.create({
+        replSet: { count: 1, storageEngine: "wiredTiger" },
+    });
+}
+
+/** One MongoDB server + connection per worker, shared by every module. */
+export async function getTestConnection(): Promise<Connection> {
     if (connection) return connection;
-    server = await MongoMemoryServer.create();
+    server = server ?? (await MongoMemoryServer.create());
     connection = await mongoose
         .createConnection(server.getUri("contract-tests"))
         .asPromise();
     return connection;
+}
+
+/** Any other model on the shared connection, with its indexes built. */
+export async function getTestModel<T>(
+    name: string,
+    schema: Schema<any>
+): Promise<Model<T>> {
+    const connection = await getTestConnection();
+    const model = (connection.models[name] ??
+        connection.model(name, schema)) as unknown as Model<T>;
+    await model.init();
+    return model;
 }
 
 function ensureClaimModel(connection: Connection) {
@@ -156,8 +215,37 @@ export async function getTestClaimModels(): Promise<ClaimModels> {
         ),
         report: connection.model<ReportDocument>(Report.name, ReportSchema),
         image: connection.models.Image as Model<ImageDocument>,
+        debate: connection.models.Debate as Model<DebateDocument>,
     };
     return claimModels;
+}
+
+/** Users with everything they are read with: badge, image, namespace. */
+export async function getTestAccountModels(): Promise<AccountModels> {
+    if (accountModels) return accountModels;
+    const connection = await getTestConnection();
+    if (!connection.models.Image) connection.model(Image.name, ImageSchema);
+    accountModels = {
+        user: connection.model<UserDocument>(User.name, UserSchema),
+        nameSpace: connection.model<NameSpaceDocument>(
+            NameSpace.name,
+            NameSpaceSchema
+        ),
+        badge: await getTestBadgeModel(),
+        image: connection.models.Image as Model<ImageDocument>,
+    };
+    // The unique email and oryId indexes must exist before the specs run.
+    await accountModels.user.init();
+    return accountModels;
+}
+
+export async function resetTestAccounts(): Promise<void> {
+    if (!accountModels) return;
+    await Promise.all(
+        Object.values(accountModels).map((model) =>
+            (model as Model<any>).deleteMany({})
+        )
+    );
 }
 
 export async function resetTestClaims(): Promise<void> {
@@ -239,6 +327,18 @@ export async function getTestVerificationRequestModel(): Promise<
     return verificationRequestModel;
 }
 
+export const getTestHistoryModel = () =>
+    getTestModel<HistoryDocument>(History.name, HistorySchema);
+
+export const getTestStateEventModel = () =>
+    getTestModel<StateEventDocument>(StateEvent.name, StateEventSchema);
+
+export const getTestWikidataCacheModel = () =>
+    getTestModel<WikidataCacheDocument>(
+        WikidataCache.name,
+        WikidataCacheSchema
+    );
+
 /** Remove every personality between tests (soft-deleted rows included). */
 export async function resetTestPersonalities(): Promise<void> {
     if (!personalityModel) return;
@@ -283,6 +383,7 @@ export async function stopTestMongo(): Promise<void> {
     groupModel = null;
     verificationRequestModel = null;
     claimModels = null;
+    accountModels = null;
     server = null;
 }
 

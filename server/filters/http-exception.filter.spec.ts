@@ -57,6 +57,34 @@ describe("AllExceptionsFilter", () => {
             expect(mockResponse.redirect).not.toHaveBeenCalled();
         });
 
+        it("answers 400 when a malformed id reached a uuid column", () => {
+            const driverError = Object.assign(
+                new Error('invalid input syntax for type uuid: "x"'),
+                { code: "22P02" }
+            );
+
+            filter.catch(
+                Object.assign(new Error("Failed query"), {
+                    cause: driverError,
+                }),
+                mockHost as any
+            );
+
+            expect(mockResponse.status).toHaveBeenCalledWith(400);
+        });
+
+        it("keeps other invalid input (22P02) a 500", () => {
+            filter.catch(
+                Object.assign(
+                    new Error('invalid input syntax for type integer: "x"'),
+                    { code: "22P02" }
+                ),
+                mockHost as any
+            );
+
+            expect(mockResponse.status).toHaveBeenCalledWith(500);
+        });
+
         it("should return sanitized message for API 500 errors", () => {
             mockRequest.originalUrl = "/api/test";
 

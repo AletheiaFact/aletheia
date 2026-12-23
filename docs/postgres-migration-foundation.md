@@ -180,6 +180,8 @@ Structure notes for the remaining ports: the modules stay static with the `dbCon
 
 ### Known divergences (documented, intentional)
 
+Phases 2b to 9 are in [postgres-divergences.md](./postgres-divergences.md).
+
 | Behavior | Mongo (authoritative, untouched) | Postgres | Why |
 |---|---|---|---|
 | `getById` on missing/deleted id | resolves `null` (callers then 500) | throws `NotFoundException` (404) | contract normalized as "no usable entity"; PG keeps the better 404 |
