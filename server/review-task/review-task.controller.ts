@@ -27,7 +27,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { Public } from "../auth/decorators/auth.decorator";
 import type { BaseRequest } from "../types";
-import { toPublicReviewTask } from "./public-review-task";
+import { toVisibleReviewTask } from "./public-review-task";
 import { ReviewTaskDocument } from "./schemas/review-task.schema";
 import { UpdateWriteOpResult } from "mongoose";
 
@@ -112,8 +112,11 @@ export class ReviewTaskController {
     @ApiTags("review-task")
     @Get("api/reviewtask/:id")
     @Header("Cache-Control", "private, no-cache")
-    async getById(@Param("id") id: string) {
-        return this.reviewTaskService.getById(id);
+    async getById(@Param("id") id: string, @Req() req: BaseRequest) {
+        return toVisibleReviewTask(
+            await this.reviewTaskService.getById(id),
+            req
+        );
     }
 
     @ApiTags("review-task")
@@ -164,10 +167,8 @@ export class ReviewTaskController {
         const reviewTask = await this.reviewTaskService.getReviewTaskByDataHash(
             data_hash
         );
-        if (!req.user) return toPublicReviewTask(reviewTask);
-
-        res.setHeader("Cache-Control", "private, no-cache");
-        return reviewTask;
+        if (req.user) res.setHeader("Cache-Control", "private, no-cache");
+        return toVisibleReviewTask(reviewTask, req);
     }
 
     @ApiTags("review-task")
@@ -175,10 +176,12 @@ export class ReviewTaskController {
     @Header("Cache-Control", "private, no-cache")
     async getEditorContentByDataHash(
         @Param("data_hash") data_hash: string,
-        @Query() query: { reportModel: string; reviewTaskType: string }
+        @Query() query: { reportModel: string; reviewTaskType: string },
+        @Req() req: BaseRequest
     ) {
-        const reviewTask = await this.reviewTaskService.getReviewTaskByDataHash(
-            data_hash
+        const reviewTask = toVisibleReviewTask(
+            await this.reviewTaskService.getReviewTaskByDataHash(data_hash),
+            req
         );
 
         return this.reviewTaskService.getEditorContentObject(

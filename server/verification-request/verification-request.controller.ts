@@ -22,7 +22,7 @@ import { ConfigService } from "@nestjs/config";
 import { toResponseVerificationRequest } from "./shared/verification-request.rules";
 import { ViewService } from "../view/view.service";
 import type { Response } from "express";
-import { toPublicReviewTask } from "../review-task/public-review-task";
+import { toVisibleReviewTask } from "../review-task/public-review-task";
 import { varyBySession } from "../common/response-cache";
 import { ReviewTaskService } from "../review-task/review-task.service";
 import {
@@ -456,7 +456,7 @@ export class VerificationRequestController {
 
         varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
-            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
+            reviewTask: toVisibleReviewTask(reviewTask, req),
             recommendations: recommendations.map(toResponseVerificationRequest),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),

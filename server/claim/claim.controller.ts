@@ -46,7 +46,7 @@ import type {
 } from "./dto/claim.dto";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { CaptchaService } from "../captcha/captcha.service";
-import { toPublicReviewTask } from "../review-task/public-review-task";
+import { toVisibleReviewTask } from "../review-task/public-review-task";
 import { varyBySession } from "../common/response-cache";
 import {
     toVisibleContent,
@@ -424,7 +424,7 @@ export class ClaimController {
                 req,
                 async () => storedReview
             ),
-            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
+            reviewTask: toVisibleReviewTask(reviewTask, req),
             claimReview,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
