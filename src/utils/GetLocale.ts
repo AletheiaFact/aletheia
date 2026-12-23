@@ -1,5 +1,12 @@
-const parser = require("accept-language-parser");
+import { DEFAULT_LOCALE, isSiteLocale } from "../../lib/locales";
 
-export const GetLocale = (req, locale, locales) => {
-    return req.cookies.default_language || parser.pick(locales, req.language) || locale || "pt";
-}
+/**
+ * The language to render a page in. GetLanguageMiddleware already resolved it
+ * from the URL prefix, the visitor's cookie and the default, in that order.
+ */
+export const GetLocale = (req, locale?, _locales?) => {
+    if (isSiteLocale(req?.language)) {
+        return req.language;
+    }
+    return isSiteLocale(locale) ? locale : DEFAULT_LOCALE;
+};

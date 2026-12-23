@@ -8,6 +8,7 @@ import loadConfig from "./configLoader";
 import * as dotenv from "dotenv";
 import { WinstonLogger } from "./winstonLogger";
 import { AllExceptionsFilter } from "./filters/http-exception.filter";
+import { localePrefixMiddleware } from "./middleware/locale-prefix.middleware";
 const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
 dotenv.config();
@@ -87,6 +88,7 @@ async function initApp() {
     // FIXME: not working but we need to enable in the future
     // app.use(helmet());
     app.use(cookieParser());
+    app.use(localePrefixMiddleware);
     app.useStaticAssets(join(__dirname, "..", "public"), {
         setHeaders: (res: any) => {
             res.setHeader(

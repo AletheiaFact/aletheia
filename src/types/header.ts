@@ -1,3 +1,4 @@
+import type { SiteLocale } from "../../lib/locales";
 import { TFunction } from "next-i18next";
 import { Dispatch, ReactNode, SetStateAction } from "react";
 import { NameSpaceEnum } from "./Namespace";
@@ -69,6 +70,6 @@ export interface UseHeaderDataReturn {
         handleClose: () => void;
         setAnchorEl: Dispatch<SetStateAction<HTMLElement | null>>;
         onLogout: () => Promise<void>;
-        changeLanguage: (newLanguage: string) => void;
+        changeLanguage: (newLanguage: SiteLocale) => void;
     };
 }

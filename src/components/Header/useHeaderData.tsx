@@ -25,13 +25,17 @@ import BalanceOutlinedIcon from "@mui/icons-material/BalanceOutlined";
 import { isAdmin, isStaff } from "../../utils/GetUserPermission";
 import localConfig from "../../../config/localConfig";
 import { getSiteFeatures } from "../../utils/siteFeatures";
-import { Cookies } from "react-cookie-consent";
 import ReactCountryFlag from "react-country-flag";
 import { UseHeaderDataReturn } from "../../types/header";
 import userApi from "../../api/userApi";
+import {
+    localizePath,
+    SiteLocale,
+    splitLocalePrefix,
+} from "../../../lib/locales";
 
 export const useHeaderData = (): UseHeaderDataReturn => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const router = useRouter();
 
     const [nameSpace] = useAtom(currentNameSpace);
@@ -42,15 +46,21 @@ export const useHeaderData = (): UseHeaderDataReturn => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [role] = useAtom(currentUserRole);
     const [isLoading, setIsLoading] = useState(false);
-    const [language, setLanguageState] = useState(
-        Cookies.get("default_language") || "pt"
-    );
+    const language = i18n.language;
 
-    const changeLanguage = (newLanguage: string) => {
+    // The language of a page is part of its URL. The cookie is for the pages
+    // the visitor opens next through links without a prefix.
+    const changeLanguage = (newLanguage: SiteLocale) => {
         if (language !== newLanguage) {
             document.cookie = `default_language=${newLanguage}; path=/`;
-            setLanguageState(newLanguage);
-            window.location.reload();
+            const { pathname, search, hash } = window.location;
+            const { url } = splitLocalePrefix(pathname);
+            const target = localizePath(url, newLanguage) + search + hash;
+            if (target === pathname + search + hash) {
+                window.location.reload();
+            } else {
+                window.location.assign(target);
+            }
         }
     };
 
