@@ -12,7 +12,13 @@ export function getClaimContent(claim: any) {
     ) {
         return claim.content[0].content;
     }
-    return claim.content[0];
+    const [content] = claim.content;
+    if (claim.contentModel === ContentModelEnum.Debate && content) {
+        // The turns have their own route; a claim shows only its content.
+        const { transcriptTurns: _turns, ...debate } = content;
+        return debate;
+    }
+    return content;
 }
 
 export function transformContentObject(

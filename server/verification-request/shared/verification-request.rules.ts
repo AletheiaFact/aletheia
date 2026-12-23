@@ -194,3 +194,22 @@ export function stalePendingTaskFields(
         (field) => statesExecuted.includes(field) || age > timeoutMs
     );
 }
+
+const INTERNAL_FIELDS = ["email", "auditLog"];
+
+/**
+ * A verification request as pages and lists send it: the same JSON without the
+ * fields only the server works with, also on the members of its group.
+ */
+export function toResponseVerificationRequest(verificationRequest: any): any {
+    if (!verificationRequest) return verificationRequest;
+    const json = JSON.parse(JSON.stringify(verificationRequest));
+    const members = Array.isArray(json.group?.content)
+        ? json.group.content
+        : [];
+    for (const item of [json, ...members]) {
+        if (!item || typeof item !== "object") continue;
+        for (const field of INTERNAL_FIELDS) delete item[field];
+    }
+    return json;
+}

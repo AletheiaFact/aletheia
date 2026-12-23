@@ -19,6 +19,7 @@ import type {
 import type { BaseRequest } from "../types";
 import { parse } from "url";
 import { ConfigService } from "@nestjs/config";
+import { toResponseVerificationRequest } from "./shared/verification-request.rules";
 import { ViewService } from "../view/view.service";
 import type { Response } from "express";
 import { ReviewTaskService } from "../review-task/review-task.service";
@@ -131,7 +132,9 @@ export class VerificationRequestController {
         const totalPages = Math.ceil(totalVerificationRequests / pageSize);
 
         return {
-            verificationRequests,
+            verificationRequests: verificationRequests.map(
+                toResponseVerificationRequest
+            ),
             totalVerificationRequests,
             totalPages,
             page,
@@ -163,12 +166,16 @@ export class VerificationRequestController {
         getVerificationRequest: SearchVerificationRequestsQueryDto
     ) {
         if (getVerificationRequest.sourceUrl) {
-            return this.verificationRequestService.findBySourceUrl(
+            const found = await this.verificationRequestService.findBySourceUrl(
                 getVerificationRequest.sourceUrl,
                 { pageSize: getVerificationRequest.pageSize }
             );
+            return found.map(toResponseVerificationRequest);
         }
-        return this.verificationRequestService.findAll(getVerificationRequest);
+        const found = await this.verificationRequestService.findAll(
+            getVerificationRequest
+        );
+        return found.map(toResponseVerificationRequest);
     }
 
     @ApiTags("verification-request")
@@ -178,7 +185,9 @@ export class VerificationRequestController {
         @ZodParam("id", VerificationRequestIdParam)
         verificationRequestId: string
     ) {
-        return this.verificationRequestService.getById(verificationRequestId);
+        return toResponseVerificationRequest(
+            await this.verificationRequestService.getById(verificationRequestId)
+        );
     }
 
     /**
@@ -445,13 +454,14 @@ export class VerificationRequestController {
 
         const queryObject = Object.assign(parsedUrl.query, {
             reviewTask,
-            recommendations,
+            recommendations: recommendations.map(toResponseVerificationRequest),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             hideDescriptions: {},
             websocketUrl: this.configService.get<string>("websocketUrl"),
             nameSpace: req.params.namespace,
-            verificationRequest,
+            verificationRequest:
+                toResponseVerificationRequest(verificationRequest),
         });
         await this.viewService.render(
             req,
