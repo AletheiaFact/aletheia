@@ -68,8 +68,8 @@ const ClaimReviewForm = ({
         return null;
     }
 
-    // If user can't see editor and is not logged in, show info banner with login
-    if (canShowEditor === false && !isLoggedIn) {
+    // Who can't see the editor gets the info banner, with login if needed
+    if (canShowEditor === false && (!isLoggedIn || permissions.isPublicView)) {
         return (
             <Grid
                 container
@@ -81,7 +81,7 @@ const ClaimReviewForm = ({
             >
                 <Grid item xs={componentStyle.span}>
                     <FactCheckingInfo />
-                    <LoginButton />
+                    {!isLoggedIn && <LoginButton />}
                 </Grid>
             </Grid>
         );
