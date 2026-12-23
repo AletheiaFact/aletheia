@@ -85,6 +85,19 @@ describe("transparency data file", () => {
         expect(
             structure?.en.startsWith("the statute provides for two bodies: ")
         ).toBe(true);
+        // Pay is stated as what the statute forbids, with its article
+        expect(
+            structure?.pt.endsWith(
+                "; o estatuto proíbe qualquer remuneração aos seus integrantes (Art. 10, I)"
+            )
+        ).toBe(true);
+        expect(
+            structure?.en.endsWith(
+                "; the statute forbids any pay to its members (Art. 10, I)"
+            )
+        ).toBe(true);
+        expect(structure?.pt).not.toContain("não remunerada");
+        expect(structure?.en).not.toContain("unpaid");
     });
 
     it("accepts a filled file", () => {

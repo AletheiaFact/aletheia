@@ -3,7 +3,7 @@
     "lead": "Who maintains AletheiaFact.org, how it is governed, where its money comes from and how it stays independent of its funders.",
     "identity": {
         "title": "Legal identity",
-        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The platform does not charge readers or contributors. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
+        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
         "paidPending": "[[NEEDS: whether anyone is paid by the organisation or through an agreement with it (employee, contractor, intern stipend, scholarship), and how many people, from the board]]"
     },
     "governance": {
@@ -19,8 +19,12 @@
     },
     "independence": {
         "title": "Independence from funders",
-        "verdicts": "Funders have no influence over our fact-checks, their conclusions or their ratings. This is a commitment of our <0>Code of Conduct</0>, which also requires every funding source to be public; ours are not published yet (see “Funding sources” above).",
-        "logos": "No funder's name or logo appears on a fact-check."
+        "verdicts": "Our <0>Code of Conduct</0> states that funders have no influence over fact-checks and reports, and commits us to transparency about every source of funding. Our funding sources are not published yet (see “Funding sources” above), and no statement on how that independence is ensured has been adopted yet."
+    },
+    "partnerships": {
+        "title": "Partnerships",
+        "list": "The institutions we have partnerships with are named on our <0>About page</0>. What each partnership consists of will be stated here.",
+        "pending": "[[NEEDS: what each partnership consists of and whether it involves money or in-kind support, from the board]]"
     },
     "licences": {
         "title": "Licences",
@@ -29,7 +33,8 @@
     },
     "donate": {
         "title": "How to donate",
-        "how": "You can donate online or by PIX."
+        "how": "Donations are received through our <0>donation page</0>. Who holds the account that receives them and how donations are recorded will be published here with the accounts.",
+        "holderPending": "[[NEEDS: who holds the account that receives donations and how they are recorded, from the treasurer]]"
     },
     "contact": {
         "title": "Contact",
@@ -39,7 +44,6 @@
         "legalName": "Legal name",
         "legalForm": "Legal form",
         "taxId": "Tax registration",
-        "address": "Registered address",
         "founded": "Founded on",
         "structure": "Governing bodies",
         "board": "Board members",

@@ -1,14 +1,13 @@
 {
     "title": "How corrections work today",
-    "lead": "AletheiaFact.org has not yet adopted a corrections policy; a proposal has been drafted for its Executive Board to consider. This page describes what happens today when a published fact-check is questioned or found to be wrong, and how to ask for a correction.",
+    "lead": "AletheiaFact.org has not yet adopted a corrections policy; a proposal has been drafted for the Executive Board to be elected. This page describes what happens today when a published fact-check is questioned or found to be wrong, and will give way to the policy once one is adopted.",
     "request": {
         "title": "How to request a correction",
-        "how": "If you believe a published fact-check contains an error in the facts, the sources, the rating or the transcription of the statement, write to us. Anyone can ask, including the person whose statement was checked. Please include:",
+        "how": "The platform has no dedicated channel for correction requests yet. The site's only contact address is the one below; who reads it, and how soon a request is answered, has not been published yet. Anyone can write, including the person whose statement was checked. A request about an error in the facts, the sources, the rating or the transcription of the statement should give:",
         "address": "the address (URL) of the fact-check;",
         "error": "what you consider wrong;",
         "evidence": "the evidence that supports the correction, with links.",
-        "button": "Request a correction",
-        "subject": "Correction request",
+        "readerPending": "[[NEEDS: who reads the contact address and answers correction requests, from the board]]",
         "deadlinePending": "[[NEEDS: the deadlines for acknowledging and answering a correction request, from the board]]"
     },
     "commitment": {
@@ -19,7 +18,7 @@
     "today": {
         "title": "What the platform does today",
         "final": "Publication is the final step of the review workflow: once a fact-check is published, the platform has no function for editing its report. Administrators can take the following actions:",
-        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden; a logged-in reader who is not an administrator sees the notice “This report is hidden”, with the reason if one was entered. The report stays readable at the address of the sentence. The fact-check can be restored later.",
+        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden; a logged-in reader who is not an administrator sees the notice “This report is hidden”, with the reason if one was entered; the notice is not shown to administrators. The report stays readable at the address of the sentence. The fact-check can be restored later.",
         "delete": "Delete a fact-check. It leaves the site's lists, and its record is kept in the database.",
         "claimText": "Correct the text of a claim, for example a transcription error. The fact-checks of its sentences are kept, and a sentence with a published fact-check cannot be removed. The corrected text appears in the published fact-checks, with no notice to anyone.",
         "history": "Each of these actions is recorded in the platform's history with its date and author, like every step of a check. The history can be read only after logging in to the platform; a reader who is not logged in has no page that shows the history of a check.",

@@ -1,8 +1,6 @@
 import { useTranslation } from "next-i18next";
 import React from "react";
 import { toMethodologyLanguage } from "../../../lib/classification-methodology";
-import AletheiaButton, { ButtonType } from "../AletheiaButton";
-import DonationCard from "../DonationCard";
 import ToBePublished from "./ToBePublished";
 import { transparencyData } from "./transparency.data";
 import {
@@ -48,7 +46,6 @@ export const LegalIdentity = () => {
                 label={label("taxId")}
                 value={t("footer:legalRegistration")}
             />
-            <Fact label={label("address")} value={t("footer:adressStreet")} />
             <Fact
                 label={label("founded")}
                 value={foundedOn && formatLongDate(foundedOn, locale)}
@@ -215,23 +212,5 @@ export const FundingByYear = () => {
                 </p>
             )}
         </>
-    );
-};
-
-export const Donate = () => {
-    const { t } = useLabels();
-    return (
-        <div className="institutional-donate">
-            <AletheiaButton
-                type={ButtonType.primary}
-                href={t("home:donateUrlButton")}
-                target="_blank"
-                rel="noreferrer"
-                data-cy="testTransparencyDonateButton"
-            >
-                {t("home:donateButton")}
-            </AletheiaButton>
-            <DonationCard />
-        </div>
     );
 };

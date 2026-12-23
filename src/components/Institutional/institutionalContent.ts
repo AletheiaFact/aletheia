@@ -13,11 +13,9 @@ export const InstitutionalPagePropsSchema = z.object({
 export type InstitutionalWidgetId =
     | "classificationScale"
     | "contactEmail"
-    | "correctionRequest"
     | "legalIdentity"
     | "governance"
-    | "fundingByYear"
-    | "donate";
+    | "fundingByYear";
 
 // `key` and `keys` are locale keys inside the page's namespace. `links` are
 // the hrefs of the <0>, <1>… tags of the paragraph, in order.
@@ -42,6 +40,9 @@ const CODE_OF_CONDUCT = "/code-of-conduct";
 const MANUAL =
     "https://aletheiafact-supportive-materials.s3.amazonaws.com/Manual+de+Checagem.pdf";
 const REPOSITORY = "https://github.com/AletheiaFact/aletheia";
+const ABOUT = "/about";
+// The same address as home:donateUrlButton
+export const DONATION_PAGE = "https://donate.aletheiafact.org/";
 
 const paragraph = (key: string, links?: string[]): InstitutionalBlock => ({
     type: "paragraph",
@@ -64,8 +65,13 @@ export const institutionalContent: Record<
     methodology: {
         namespace: "methodology",
         sections: [
-            { id: "scope", blocks: [paragraph("scope.claims"),
-                    paragraph("scope.notCheckable")] },
+            {
+                id: "scope",
+                blocks: [
+                    paragraph("scope.claims"),
+                    paragraph("scope.notCheckable"),
+                ],
+            },
             {
                 id: "selection",
                 blocks: [
@@ -104,11 +110,21 @@ export const institutionalContent: Record<
                     ),
                     paragraph("review.publication"),
                     paragraph("review.separation"),
-                    paragraph("review.crossCheckChoice"),
                     paragraph("review.crossCheckPending"),
                     paragraph("review.volunteers", [CODE_OF_CONDUCT]),
                     paragraph("review.paidPending"),
                     paragraph("review.history"),
+                ],
+            },
+            {
+                id: "differences",
+                blocks: [
+                    paragraph("differences.intro"),
+                    list(
+                        "differences.crossCheck",
+                        "differences.record",
+                        "differences.requests"
+                    ),
                 ],
             },
             {
@@ -145,6 +161,7 @@ export const institutionalContent: Record<
                     paragraph("sendClaim.requests", ["/verification-request"]),
                     paragraph("sendClaim.email"),
                     widget("contactEmail"),
+                    paragraph("sendClaim.contactPending"),
                 ],
             },
             {
@@ -164,8 +181,13 @@ export const institutionalContent: Record<
                 id: "request",
                 blocks: [
                     paragraph("request.how"),
-                    list("request.address", "request.error", "request.evidence"),
-                    widget("correctionRequest"),
+                    list(
+                        "request.address",
+                        "request.error",
+                        "request.evidence"
+                    ),
+                    widget("contactEmail"),
+                    paragraph("request.readerPending"),
                     paragraph("request.deadlinePending"),
                 ],
             },
@@ -222,9 +244,13 @@ export const institutionalContent: Record<
             },
             {
                 id: "independence",
+                blocks: [paragraph("independence.verdicts", [CODE_OF_CONDUCT])],
+            },
+            {
+                id: "partnerships",
                 blocks: [
-                    paragraph("independence.verdicts", [CODE_OF_CONDUCT]),
-                    paragraph("independence.logos"),
+                    paragraph("partnerships.list", [ABOUT]),
+                    paragraph("partnerships.pending"),
                 ],
             },
             {
@@ -241,11 +267,17 @@ export const institutionalContent: Record<
             },
             {
                 id: "donate",
-                blocks: [paragraph("donate.how"), widget("donate")],
+                blocks: [
+                    paragraph("donate.how", [DONATION_PAGE]),
+                    paragraph("donate.holderPending"),
+                ],
             },
             {
                 id: "contact",
-                blocks: [paragraph("contact.questions"), widget("contactEmail")],
+                blocks: [
+                    paragraph("contact.questions"),
+                    widget("contactEmail"),
+                ],
             },
         ],
     },
@@ -272,12 +304,17 @@ export type TextSegment =
     | { type: "pending"; what: string; from?: string };
 
 const PENDING_MARKER = /\[\[NEEDS:\s*([\s\S]+?)\]\]/g;
-const FROM_SEPARATOR = ", from ";
+// The last clause of a marker names who supplies the text: ", from the
+// board" in English, ", da diretoria" (de, da, do, das, dos) in Portuguese.
+// Only the clause after the last comma counts, so the same words earlier in
+// the marker stay part of `what`.
+const SUPPLIER_CLAUSE =
+    /^([\s\S]+), (?:from (?=\S)|(?=d(?:e|a|o|as|os) \S))([^,]+)$/;
 
 /**
  * Splits a locale string on its `[[NEEDS: what, from whom]]` markers: text
  * the organisation has not decided or supplied yet. The page shows `what` as
- * "to be published" and never the marker itself.
+ * "to be published" and never the marker itself, nor who supplies it.
  */
 export function splitPending(text: string): TextSegment[] {
     const segments: TextSegment[] = [];
@@ -290,15 +327,15 @@ export function splitPending(text: string): TextSegment[] {
             });
         }
         const body = match[1].trim();
-        const separator = body.lastIndexOf(FROM_SEPARATOR);
+        const supplier = SUPPLIER_CLAUSE.exec(body);
         segments.push(
-            separator === -1
-                ? { type: "pending", what: body }
-                : {
+            supplier
+                ? {
                       type: "pending",
-                      what: body.slice(0, separator).trim(),
-                      from: body.slice(separator + FROM_SEPARATOR.length).trim(),
+                      what: supplier[1].trim(),
+                      from: supplier[2].trim(),
                   }
+                : { type: "pending", what: body }
         );
         cursor = match.index + match[0].length;
     }

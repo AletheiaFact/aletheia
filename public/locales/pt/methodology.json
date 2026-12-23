@@ -1,17 +1,17 @@
 {
     "title": "Metodologia",
-    "lead": "Como a AletheiaFact.org seleciona, pesquisa, revisa e classifica as afirmações que checa, conforme implementado na nossa plataforma de código aberto e descrito no nosso Manual de Checagem.",
+    "lead": "Esta página descreve o método previsto no nosso Manual de Checagem e no nosso Código de Conduta para selecionar, pesquisar, revisar e classificar afirmações, e o que a nossa plataforma de código aberto faz. Ela lista os pontos em que a plataforma difere do Manual.",
     "scope": {
         "title": "O que checamos",
-        "claims": "A AletheiaFact.org checa afirmações uma frase por vez. Uma afirmação entra na plataforma como discurso de uma personalidade pública, debate, imagem ou conteúdo sem autoria identificada, sempre com a data e ao menos um link para onde foi dita ou publicada. Cada frase da afirmação, ou a imagem, pode então receber a sua própria checagem.",
-        "notCheckable": "Opiniões, juízos de valor e outras afirmações subjetivas não podem ser checados como fatos. Uma frase desse tipo recebe a classificação que a nossa escala reserva para o que não é fato, com uma explicação. Quando uma frase mistura opinião e um fato verificável, checamos o fato e indicamos no relatório qual parte é opinião."
+        "claims": "A AletheiaFact.org checa afirmações uma frase por vez. Uma afirmação entra na plataforma como discurso de uma personalidade pública, debate, imagem ou conteúdo sem autoria identificada. A plataforma exige uma data e ao menos um link de fonte no cadastro de uma afirmação. Cada frase da afirmação, ou a imagem, pode então receber a sua própria checagem.",
+        "notCheckable": "O Manual de Checagem prevê uma classificação para o que não pode ser checado como fato: “Não é fato”, definida como informações subjetivas, opiniões ou juízo de valor (veja a escala abaixo)."
     },
     "selection": {
         "title": "Como as afirmações são selecionadas",
         "criteria": "O nosso <0>Código de Conduta</0> define os critérios para escolher o que checar: a relevância pública de quem falou, o interesse público do assunto e o impacto da fala na opinião pública, incluindo o destaque dado a ela pela imprensa. Falas com destaque nacional têm preferência.",
-        "channels": "Nos doze meses até 23 de dezembro de 2026, todas as checagens que publicamos partiram de falas cadastradas diretamente na plataforma por checadores, que acompanham o debate público; nenhuma partiu de uma denúncia (pedido de verificação). As denúncias são um registro à parte e chegaram à plataforma por três caminhos: mensagens de leitores ao nosso assistente de mensagens, registros feitos por checadores no site e um sistema de monitoramento automatizado, que registrou denúncias sem que alguém as enviasse entre 25 de outubro de 2025 e 4 de dezembro de 2025 e, desde então, não registrou nenhuma.",
-        "monitoringPending": "[[NEEDS: se o monitoramento automatizado voltará a funcionar, from the product team]]",
-        "pending": "[[NEEDS: como a equipe editorial decide quais afirmações elegíveis são checadas primeiro e como mantém a seleção equilibrada entre partidos e todo o espectro político, from the editorial team]]"
+        "channels": "Nos doze meses até 23 de dezembro de 2026, nenhuma das checagens que publicamos partiu de uma denúncia (pedido de verificação). As denúncias são um registro à parte. Cada uma traz um de três canais: o nosso assistente de mensagens, o formulário do site e um sistema de monitoramento automatizado, que registrou denúncias sem que alguém as enviasse entre 25 de outubro de 2025 e 4 de dezembro de 2025 e, desde então, não registrou nenhuma.",
+        "monitoringPending": "[[NEEDS: se o monitoramento automatizado voltará a funcionar, da equipe de produto]]",
+        "pending": "[[NEEDS: como a equipe editorial decide quais afirmações elegíveis são checadas primeiro e como mantém a seleção equilibrada entre partidos e todo o espectro político, da equipe editorial]]"
     },
     "research": {
         "title": "Como uma checagem é pesquisada e quais fontes usa",
@@ -23,8 +23,8 @@
         "sources": "ao menos uma fonte.",
         "sourceTypes": "O <0>Manual de Checagem</0> agrupa as fontes em quatro tipos (teóricas ou conceituais, autoridades no assunto, acadêmicas e documentais) e trata os bancos de dados abertos como o caminho usual para afirmações com números. Para imagens e vídeos, ele propõe cinco perguntas: proveniência, fonte, data, localização e motivação.",
         "reply": "O <0>Código de Conduta</0> prevê que, depois que uma fala é checada e classificada, seja enviado à pessoa checada um pedido de posição oficial pelos seus canais oficiais de comunicação, com tempo hábil para responder.",
-        "replyPending": "[[NEEDS: como o pedido de posicionamento e a resposta recebida são registrados e exibidos na checagem publicada, from the editorial team]]",
-        "replyOrderPending": "[[NEEDS: a decisão, a ser tomada antes da publicação desta página, sobre se a pessoa checada é consultada sobre a fonte do que disse antes da classificação (política de fontes proposta, regra 9) ou apenas depois dela (Código de Conduta), from the board]]",
+        "replyPending": "[[NEEDS: como o pedido de posicionamento e a resposta recebida são registrados e exibidos na checagem publicada, da equipe editorial]]",
+        "replyOrderPending": "[[NEEDS: a decisão, a ser tomada antes da publicação desta página, sobre se a pessoa checada é consultada sobre a fonte do que disse antes da classificação (política de fontes proposta, regra 9) ou apenas depois dela (Código de Conduta), da diretoria]]",
         "published": "A checagem publicada mostra o resumo, as perguntas, o relatório da verificação, o método e as fontes, para que os leitores possam conferir o trabalho por conta própria."
     },
     "review": {
@@ -35,17 +35,23 @@
         "reviewer": "Revisor: um membro com papel de revisor ou de administrador lê o relatório concluído e o publica ou o devolve com um comentário sobre o que precisa mudar.",
         "publication": "O servidor só aceita a publicação feita pelo revisor atribuído ao relatório ou por um administrador.",
         "separation": "No site, o formulário não permite escolher um autor como cross-checker ou revisor do próprio relatório, e nada mais é imposto: o servidor do site não repete essa verificação, e a mesma conta pode ser cross-checker e revisora de um relatório. A interface usada por agentes de IA é mais restrita: não entrega uma tarefa a um de seus autores para o cross-checking, nem a um autor ou ao cross-checker da tarefa para a revisão. Nos dois caminhos, um administrador pode publicar qualquer relatório, inclusive um de sua autoria.",
-        "crossCheckChoice": "O Manual de Checagem exige o cross-checking por outro checador. Na plataforma, os autores do relatório escolhem se ele segue para um cross-checker ou diretamente para um revisor.",
-        "crossCheckPending": "[[NEEDS: em quais casos, se houver, uma checagem pode ser publicada sem cross-checking, from the editorial team]]",
+        "crossCheckPending": "[[NEEDS: em quais casos, se houver, uma checagem pode ser publicada sem cross-checking, da equipe editorial]]",
         "volunteers": "Segundo o nosso <0>Código de Conduta</0>, os revisores da AletheiaFact.org são voluntários.",
-        "paidPending": "[[NEEDS: se alguma pessoa que escreve, cruza ou revisa checagens recebe remuneração, bolsa ou auxílio de estágio, from the board]]",
+        "paidPending": "[[NEEDS: se alguma pessoa que escreve, cruza ou revisa checagens recebe remuneração, bolsa ou auxílio de estágio, da diretoria]]",
         "history": "A plataforma registra cada etapa da checagem (atribuição, relatório, publicação) em um histórico com data e autor, que só pode ser consultado por quem está logado na plataforma."
+    },
+    "differences": {
+        "title": "Onde a plataforma difere do Manual",
+        "intro": "O Manual de Checagem e a plataforma diferem hoje em três pontos:",
+        "crossCheck": "Cross-checking. O Manual exige o cross-checking por outro checador. Na plataforma, os autores do relatório escolhem se ele segue para um cross-checker ou diretamente para um revisor.",
+        "record": "Registro da pesquisa. O Manual descreve um registro da pesquisa feito em um documento de texto, fora da plataforma, e diz que ele pode ser feito diretamente nela. Na plataforma, a pesquisa é registrada no relatório estruturado descrito acima.",
+        "requests": "Sugestões do público. O Manual descreve um formulário para sugestões do público. Hoje os pedidos são registrados como denúncias, pelos canais indicados em “Envie uma afirmação para checagem”."
     },
     "ratings": {
         "title": "Como a classificação é escolhida e o que cada uma significa",
-        "choice": "A classificação segue as evidências reunidas no relatório. Os autores a propõem; quando há cross-checking, o cross-checker registra a sua própria classificação; e o revisor publica a checagem ou a devolve.",
+        "choice": "Os autores do relatório propõem a classificação; quando há cross-checking, o cross-checker registra a sua própria classificação; e o revisor publica a checagem ou a devolve.",
         "scale": "As classificações da nossa escala, conforme definidas no <0>Manual de Checagem</0>, são:",
-        "misleadingPending": "[[NEEDS: a decisão, a ser tomada antes da publicação desta página, sobre se a classificação “Enganoso” mantém uma definição baseada na intenção de quem falou, que a política de fontes proposta (regra 12) não permite afirmar sem evidência, from the board]]",
+        "misleadingPending": "[[NEEDS: a decisão, a ser tomada antes da publicação desta página, sobre se a classificação “Enganoso” mantém uma definição baseada na intenção de quem falou, que a política de fontes proposta (regra 12) não permite afirmar sem evidência, da diretoria]]",
         "otherScales": "Projetos parceiros que publicam na plataforma podem usar uma escala própria, formada por parte dessas classificações com redação própria. Hoje existe uma escala desse tipo, chamada RNCD Debate no código-fonte público da plataforma. A checagem mantém a escala em que foi classificada, e a sua classificação é exibida com a redação dessa escala."
     },
     "definitions": {
@@ -61,25 +67,26 @@
     },
     "nonPartisanship": {
         "title": "Apartidarismo",
-        "commitment": "O nosso <0>Código de Conduta</0> compromete o projeto a verificar fatos sempre com o mesmo padrão de checagem, sem concentrar a verificação em qualquer parte do espectro político. As evidências ditam as conclusões, e a AletheiaFact.org não defende nem assume posições políticas sobre as questões verificadas.",
+        "commitment": "O nosso <0>Código de Conduta</0> compromete o projeto a verificar fatos sempre com o mesmo padrão de checagem, sem concentrar a verificação em qualquer parte do espectro político. O Código diz que as evidências ditam as conclusões e que a AletheiaFact.org não defende nem assume posições políticas sobre as questões verificadas.",
         "sameStandard": "O fluxo de trabalho, a estrutura do relatório e as definições de classificação não dependem de quem fez a afirmação. Duas coisas variam por outros motivos, descritos acima: os autores do relatório podem enviá-lo ao revisor sem cross-checking, e projetos parceiros podem usar uma escala própria.",
-        "pending": "[[NEEDS: as regras sobre filiação partidária, candidatura e militância política pública de checadores, revisores e membros da diretoria, e como conflitos de interesse são declarados, from the board]]"
+        "pending": "[[NEEDS: as regras sobre filiação partidária, candidatura e militância política pública de checadores, revisores e membros da diretoria, e como conflitos de interesse são declarados, da diretoria]]"
     },
     "ai": {
         "title": "Uso de inteligência artificial",
         "support": "O código aberto da plataforma inclui recursos de IA pensados como ferramentas de apoio: uma triagem das denúncias, que sugere as pessoas mencionadas, os tópicos, a área de impacto e um nível de severidade; resumos de conteúdos; e um assistente que os checadores podem consultar durante a pesquisa.",
-        "productionPending": "[[NEEDS: quais desses recursos estão ligados em produção hoje, from the product team]]",
+        "productionPending": "[[NEEDS: quais desses recursos estão ligados em produção hoje, da equipe de produto]]",
         "agents": "No nosso site em produção, um agente de IA pode entrar em uma conta de usuário por uma interface programática e fazer o trabalho de um checador, de um cross-checker ou de um revisor, inclusive publicar, com os mesmos papéis e campos obrigatórios de uma pessoa. As nossas instruções públicas para esses agentes exigem a aprovação de uma pessoa antes do envio de um relatório; não exigem essa aprovação antes de um agente fazer o cross-checking ou, com uma conta de revisor, publicar. A plataforma não identifica as contas operadas por agentes, e a checagem publicada não informa se houve uso de IA.",
-        "pending": "[[NEEDS: se checagens escritas, cruzadas ou revisadas por agentes de IA são publicadas na AletheiaFact.org e como essas checagens são identificadas, from the editorial team]]"
+        "pending": "[[NEEDS: se checagens escritas, cruzadas ou revisadas por agentes de IA são publicadas na AletheiaFact.org e como essas checagens são identificadas, da equipe editorial]]"
     },
     "sendClaim": {
         "title": "Envie uma afirmação para checagem",
-        "channelsPending": "[[NEEDS: o número de WhatsApp e a conta de Instagram em que o assistente de verificação atende hoje, from the product team]]",
-        "requests": "A lista de denúncias é pública: veja a <0>lista de denúncias</0>. Cada registro mostra o canal pelo qual chegou. A maior parte das denúncias registradas foi criada pelo monitoramento automatizado, e não enviada por leitores.",
-        "email": "Para pedir uma checagem, escreva para:"
+        "channelsPending": "[[NEEDS: o número de WhatsApp e a conta de Instagram em que o assistente de verificação atende hoje, da equipe de produto]]",
+        "requests": "A lista de denúncias é pública: veja a <0>lista de denúncias</0>. Cada registro mostra o canal pelo qual chegou. As denúncias criadas pelo monitoramento automatizado aparecem com esse canal.",
+        "email": "O endereço de contato do site é:",
+        "contactPending": "[[NEEDS: quem lê o endereço de contato e responde aos pedidos de checagem, da diretoria]]"
     },
     "corrections": {
         "title": "Correções",
-        "link": "Se você encontrar um erro em uma checagem publicada, veja <0>como as correções funcionam hoje</0>."
+        "link": "Ainda não adotamos uma política de correções. Se você encontrar um erro em uma checagem publicada, veja <0>como as correções funcionam hoje</0>: a página descreve o que a plataforma faz hoje e dará lugar à política quando ela for adotada."
     }
 }

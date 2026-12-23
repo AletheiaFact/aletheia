@@ -3,8 +3,8 @@
     "lead": "Quem mantém a AletheiaFact.org, como ela é governada, de onde vem o seu dinheiro e como ela se mantém independente dos seus financiadores.",
     "identity": {
         "title": "Identidade jurídica",
-        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. A plataforma não cobra de leitores nem de colaboradores. O estatuto proíbe qualquer remuneração aos integrantes dos órgãos administrativos da entidade (Art. 10, I).",
-        "paidPending": "[[NEEDS: se alguma pessoa é remunerada pela organização ou por meio de acordo com ela (empregado, prestador de serviço, auxílio de estágio, bolsa), e quantas, from the board]]"
+        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. O estatuto proíbe qualquer remuneração aos integrantes dos órgãos administrativos da entidade (Art. 10, I).",
+        "paidPending": "[[NEEDS: se alguma pessoa é remunerada pela organização ou por meio de acordo com ela (empregado, prestador de serviço, auxílio de estágio, bolsa), e quantas, da diretoria]]"
     },
     "governance": {
         "title": "Governança e estrutura organizacional",
@@ -14,13 +14,17 @@
         "title": "Fontes de financiamento",
         "donations": "As únicas formas de arrecadação registradas são o pedido de doações deste site e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Quanto cada uma arrecadou, qual entidade recebeu os recursos do financiamento coletivo e a existência de qualquer outra receita serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
         "table": "Para cada exercício, esta página listará todas as fontes de receita, o valor recebido e a sua participação na receita do ano, quando houver contas; nenhuma foi publicada para nenhum exercício. Totais e participações serão calculados a partir dos valores.",
-        "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, from the treasurer]]",
-        "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), from the treasurer]]"
+        "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, da tesouraria]]",
+        "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), da tesouraria]]"
     },
     "independence": {
         "title": "Independência em relação aos financiadores",
-        "verdicts": "Os financiadores não têm qualquer influência sobre as nossas checagens, as suas conclusões ou as suas classificações. Esse é um compromisso do nosso <0>Código de Conduta</0>, que também exige que todas as fontes de financiamento sejam públicas; as nossas ainda não estão publicadas (veja “Fontes de financiamento”, acima).",
-        "logos": "Nenhum nome ou logotipo de financiador aparece em uma checagem."
+        "verdicts": "O nosso <0>Código de Conduta</0> afirma que os financiadores não têm qualquer influência sobre as verificações de fatos e os relatórios, e nos compromete com a transparência de todas as fontes de financiamento. As nossas fontes de financiamento ainda não estão publicadas (veja “Fontes de financiamento”, acima), e ainda não foi adotada uma declaração sobre como essa independência é garantida."
+    },
+    "partnerships": {
+        "title": "Parcerias",
+        "list": "As instituições com as quais temos parcerias estão indicadas na nossa página <0>Sobre</0>. Em que consiste cada parceria será informado aqui.",
+        "pending": "[[NEEDS: em que consiste cada parceria e se ela envolve dinheiro ou apoio em bens e serviços, da diretoria]]"
     },
     "licences": {
         "title": "Licenças",
@@ -29,7 +33,8 @@
     },
     "donate": {
         "title": "Como doar",
-        "how": "Você pode doar online ou por PIX."
+        "how": "As doações são recebidas pela nossa <0>página de doações</0>. Quem é o titular da conta que as recebe e como as doações são registradas será publicado aqui junto com as contas.",
+        "holderPending": "[[NEEDS: quem é o titular da conta que recebe as doações e como elas são registradas, da tesouraria]]"
     },
     "contact": {
         "title": "Contato",
@@ -39,7 +44,6 @@
         "legalName": "Razão social",
         "legalForm": "Natureza jurídica",
         "taxId": "Registro",
-        "address": "Endereço da sede",
         "founded": "Data de fundação",
         "structure": "Órgãos de governança",
         "board": "Membros da diretoria",
