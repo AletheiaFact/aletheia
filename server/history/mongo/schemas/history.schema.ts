@@ -2,31 +2,11 @@ import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import * as mongoose from "mongoose";
 import { User } from "../../../users/mongo/schemas/user.schema";
 import { M2M } from "../../../entities/m2m.entity";
+import { HistoryType, TargetModel } from "../../types/history.enums";
 
 export type HistoryDocument = History & mongoose.Document;
 
-export enum TargetModel {
-    Claim = "Claim",
-    Debate = "Debate",
-    Personality = "Personality",
-    ClaimReview = "ClaimReview",
-    ReviewTask = "ReviewTask",
-    Image = "Image",
-    Source = "Source",
-    VerificationRequest = "VerificationRequest",
-}
-
-export enum HistoryType {
-    Create = "create",
-    Update = "update",
-    Delete = "delete",
-    Hide = "hide",
-    Unhide = "unhide",
-    Draft = "draft",
-    Reported = "reported",
-    Assigned = "assigned",
-    Published = "published",
-}
+export { HistoryType, TargetModel };
 
 export type Details = {
     after: any;
