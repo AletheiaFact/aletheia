@@ -10,7 +10,11 @@ export class JsonBodyMiddleware implements NestMiddleware {
         next: () => any
     ) {
         if (!req["disableBodyParser"]) {
-            bodyParser.json()(req, res, next);
+            // The default (100kb) is less than one long speech.
+            const limit = req.originalUrl.startsWith("/api/congress/")
+                ? "5mb"
+                : "100kb";
+            bodyParser.json({ limit })(req, res, next);
         } else {
             next();
         }

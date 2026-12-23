@@ -12,6 +12,7 @@ import { ContentModelEnum } from "../../../types/enums";
 import type { IImageService } from "../../../interfaces/image.service.interface";
 import { DebateService } from "../../types/debate/debate.service";
 import { UtilService } from "../../../util";
+import { parserInput } from "../../shared/speech-content";
 import { IFindAllOptions } from "../../../interfaces/personality.interface";
 import type { ClaimContentRef } from "../../../interfaces/claim-revision.service.interface";
 
@@ -198,7 +199,7 @@ export class MongoClaimRevisionService {
             case ContentModelEnum.Speech:
                 return (
                     await this.parserService.parse(
-                        claim.content,
+                        parserInput(claim),
                         claimRevisionId
                     )
                 )._id;
@@ -215,7 +216,7 @@ export class MongoClaimRevisionService {
             case ContentModelEnum.Unattributed:
                 return (
                     await this.parserService.parse(
-                        claim.content,
+                        parserInput(claim),
                         claimRevisionId,
                         null,
                         claim.contentModel

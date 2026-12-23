@@ -1,7 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
-import { ReportModelEnum, ReviewTaskTypeEnum } from "../types/enums";
+import {
+    ReportModelEnum,
+    ReviewTaskTypeEnum,
+    TaskOriginEnum,
+} from "../types/enums";
 import type { Machine } from "./dto/create-review-task.dto";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
 import { ReviewTask, ReviewTaskDocument } from "./schemas/review-task.schema";
@@ -90,6 +94,7 @@ export class ReviewTaskQueueService {
         nameSpace: string;
         target: string;
         machine: Machine;
+        origin?: TaskOriginEnum;
     }): Promise<boolean> {
         const result = await this.ReviewTaskModel.updateOne(
             { data_hash: reviewTask.data_hash },

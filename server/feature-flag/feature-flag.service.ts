@@ -76,4 +76,12 @@ export class FeatureFlagService {
             ? this.unleash.isEnabled("enable_classification_methodology")
             : false;
     }
+
+    isEnableCongressPages() {
+        const config = this.configService.get<string>("feature_flag");
+
+        return config
+            ? this.unleash.isEnabled("enable_congress_pages")
+            : false;
+    }
 }

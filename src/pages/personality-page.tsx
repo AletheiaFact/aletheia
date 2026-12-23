@@ -25,6 +25,7 @@ const PersonalityPage: NextPage<{
     captcha: CaptchaClientConfig;
     hideDescriptions: object;
     nameSpace: NameSpaceEnum;
+    enableCongressPages: boolean;
 }> = ({
     personality,
     href,
@@ -33,6 +34,7 @@ const PersonalityPage: NextPage<{
     captcha,
     hideDescriptions,
     nameSpace,
+    enableCongressPages,
 }) => {
     const [role] = useAtom(currentUserRole);
     const dispatch = useDispatch();
@@ -69,6 +71,7 @@ const PersonalityPage: NextPage<{
                 personality={personality}
                 href={href}
                 personalities={personalities}
+                enableCongressPages={enableCongressPages}
             />
             <AffixButton personalitySlug={personality.slug} />
         </>
@@ -92,6 +95,7 @@ export async function getServerSideProps({ query, locale, locales, req }) {
             href: req.protocol + "://" + req.get("host") + req.originalUrl,
             sitekey: query.sitekey,
             captcha: query.captcha,
+            enableCongressPages: Boolean(query.enableCongressPages),
         },
     };
 }

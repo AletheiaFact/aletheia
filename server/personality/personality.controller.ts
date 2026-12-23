@@ -26,6 +26,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
 import { CaptchaService } from "../captcha/captcha.service";
 import { HistoryService } from "../history/history.service";
+import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
 import { toError } from "../util/error-handling";
 import { DuplicateKeyError } from "../database/errors";
@@ -39,7 +40,8 @@ export class PersonalityController {
         private viewService: ViewService,
         private configService: ConfigService,
         private captchaService: CaptchaService,
-        private historyService: HistoryService
+        private historyService: HistoryService,
+        private featureFlagService: FeatureFlagService
     ) {}
 
     @Public()
@@ -208,6 +210,8 @@ export class PersonalityController {
             personality,
             personalities,
             hideDescriptions,
+            enableCongressPages:
+                this.featureFlagService.isEnableCongressPages(),
             nameSpace: req.params.namespace,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),

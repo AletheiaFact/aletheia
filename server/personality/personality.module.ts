@@ -17,6 +17,7 @@ import { ViewModule } from "../view/view.module";
 import { ConfigModule } from "@nestjs/config";
 import { CaptchaModule } from "../captcha/captcha.module";
 import { AbilityModule } from "../auth/ability/ability.module";
+import { FeatureFlagModule } from "../feature-flag/feature-flag.module";
 import { personalityServiceProvider } from "./personality.provider";
 import dbConfig from "../config/db.config";
 
@@ -54,6 +55,7 @@ export class PersonalityModule {
                 ConfigModule,
                 AbilityModule,
                 CaptchaModule,
+                FeatureFlagModule,
             ],
             providers: [...providers, UtilService, WinstonLogger],
             controllers: [PersonalityController],

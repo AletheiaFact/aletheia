@@ -54,6 +54,7 @@ export class ReviewTaskController {
             nameSpace = NameSpaceEnum.Main,
             startDate,
             endDate,
+            origin,
         } = getTasksDTO;
         return Promise.all([
             this.reviewTaskService.listAll({
@@ -70,6 +71,7 @@ export class ReviewTaskController {
                 reviewTaskType,
                 startDate,
                 endDate,
+                origin,
             }),
             this.reviewTaskService.countReviewTasksNotDeleted(
                 value,
@@ -81,7 +83,8 @@ export class ReviewTaskController {
                 nameSpace,
                 reviewTaskType,
                 startDate,
-                endDate
+                endDate,
+                origin
             ),
         ]).then(([tasks, totalTasks]) => {
             const totalPages = Math.ceil(totalTasks / pageSize);

@@ -71,6 +71,7 @@ NestJS modular architecture. All modules registered in `server/app.module.ts`.
 **AI & Automation**:
 - `ai-task/` — AI task processing
 - `automated-fact-checking/` — Automated fact-checking pipeline
+- `congress/` — Plenary speeches of the Câmara and Senado: members, speeches and drafted checks filed in the review queue (`origin: "automated_monitoring"`), sent by an external worker over M2M
 - `copilot/` — AI assistant (chat service)
 - `summarization/` — Content summarization
 
@@ -172,6 +173,7 @@ Active flags:
 - `enable_reviewers_update_report` — Allow reviewers to update reports
 - `enable_view_report_preview` — Report preview feature
 - `enable_instagram_chatbot` — Verification request chatbot on Instagram DMs (off = Instagram messages are ignored; WhatsApp unaffected)
+- `enable_congress_pages` — Public congress pages and reads (`/congresso`, `GET api/congress/*`); off = 404. The pipeline's writes are guarded by auth, not by this flag
 - `enable_classification_methodology` — Methodology picker on new fact-checking tasks (off = new tasks use `aletheia`; reviews that already have a methodology are still shown with it)
 
 ## Rate Limiting

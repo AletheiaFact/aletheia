@@ -25,6 +25,7 @@ import {
     ContentModelEnum,
     ReportModelEnum,
     ReviewTaskTypeEnum,
+    TaskOriginEnum,
 } from "../types/enums";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { CommentService } from "./comment/comment.service";
@@ -39,6 +40,7 @@ import {
     resolveMethodologySwitch,
     resolveNewTaskMethodology,
 } from "./classification-methodology.rules";
+import { keptQueuedDraft, withoutDraft } from "./queued-draft.rules";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
 import {
     methodologySwitchReset,
@@ -59,6 +61,7 @@ interface IListAllQuery {
     order: string | number;
     startDate?: string;
     endDate?: string;
+    origin?: TaskOriginEnum;
 }
 
 interface IPostProcess {
@@ -106,9 +109,11 @@ export class ReviewTaskService {
         value: string,
         filterUser: Record<string, boolean | string>,
         startDate?: string,
-        endDate?: string
+        endDate?: string,
+        origin?: TaskOriginEnum
     ): Record<string, any> {
         const query = getQueryMatchForMachineValue(value);
+        if (origin) query.origin = origin;
 
         const dateQuery = buildDateQuery(startDate, endDate);
         if (dateQuery) query.createdAt = dateQuery;
@@ -130,7 +135,8 @@ export class ReviewTaskService {
                 query.value,
                 query.filterUser,
                 query.startDate,
-                query.endDate
+                query.endDate,
+                query.origin
             ),
             query.value,
             query.nameSpace,
@@ -317,6 +323,11 @@ export class ReviewTaskService {
             reviewTaskBody.data_hash
         );
 
+        // Before the methodology switch, which may clear the kept label.
+        Object.assign(
+            reviewDataBody,
+            keptQueuedDraft(reviewTask?.machine, reviewDataBody)
+        );
         const methodologySwitch = reviewTask
             ? this._applyMethodologySwitch(reviewTask, reviewTaskBody)
             : undefined;
@@ -699,6 +710,18 @@ export class ReviewTaskService {
                 reviewTask.machine.context.reviewData.reviewerId =
                     reviewerUser._id;
             }
+
+            // This feeds public pages. A draft written by a pipeline is not
+            // shown to visitors before a person publishes the review.
+            if (
+                reviewTask.origin &&
+                !this.req.user &&
+                reviewTask.machine.value !== "published"
+            ) {
+                reviewTask.machine.context.reviewData = withoutDraft(
+                    reviewTask.machine.context.reviewData
+                );
+            }
         }
 
         return reviewTask;
@@ -714,14 +737,16 @@ export class ReviewTaskService {
         nameSpace: string,
         reviewTaskType: ReviewTaskTypeEnum,
         startDate?: string,
-        endDate?: string
+        endDate?: string,
+        origin?: TaskOriginEnum
     ): Promise<number> {
         try {
             const query: any = this.getQueryObject(
                 value,
                 filterUser,
                 startDate,
-                endDate
+                endDate,
+                origin
             );
 
             const pipeline = buildNotDeletedCountPipeline(

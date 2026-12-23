@@ -67,6 +67,7 @@ import { TokenIdentityModule } from "./auth/token-identity.module";
 import { CallbackDispatcherModule } from "./callback-dispatcher/callback-dispatcher.module";
 import { AiTaskModule } from "./ai-task/ai-task.module";
 import { CommitteeInterestModule } from "./committee-interest/committee-interest.module";
+import { CongressModule } from "./congress/congress.module";
 import { TrackingModule } from "./tracking/tracking.module";
 import { EventsModule } from "./events/event.module";
 import { OrganizationModule } from "./organization/organization.module";
@@ -178,6 +179,7 @@ export class AppModule implements NestModule {
                 GroupModule.register(),
                 AiTaskModule,
                 CommitteeInterestModule,
+                CongressModule.register(),
                 ...(options?.mcp?.enabled ? [McpModule] : []),
                 HomeModule, // Home module must be the last imported module because it contains the root endpoint, may causing some endpoints to be confused as namespace parameters
             ],

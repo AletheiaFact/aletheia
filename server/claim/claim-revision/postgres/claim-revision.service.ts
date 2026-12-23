@@ -24,6 +24,7 @@ import { isInvalidUuidError } from "../../../database/postgres/invalid-uuid";
 import { orderedBy } from "../../../database/postgres/ordered-by";
 import { ContentModelEnum } from "../../../types/enums";
 import { ParserService } from "../../parser/parser.service";
+import { parserInput } from "../../shared/speech-content";
 import { claimRevision } from "./schema/claim-revision.schema";
 import type { ClaimRevisionRow } from "./schema/claim-revision.schema";
 import { claim } from "../../postgres/schema/claim.schema";
@@ -233,7 +234,7 @@ export class PostgresClaimRevisionService implements IClaimRevisionService {
             case ContentModelEnum.Speech:
             case ContentModelEnum.Unattributed: {
                 const content = await this.parserService.parse(
-                    input.content,
+                    parserInput(input),
                     revisionId,
                     null,
                     input.contentModel

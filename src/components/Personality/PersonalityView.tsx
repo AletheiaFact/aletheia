@@ -2,6 +2,7 @@ import Grid from "@mui/material/Grid"
 import { useTranslation } from "next-i18next";
 
 import ClaimList from "../Claim/ClaimList";
+import CongressSection from "../Congress/CongressSection";
 import Loading from "../Loading";
 import MetricsOverview from "../Metrics/MetricsOverview";
 import Seo from "../Seo";
@@ -9,7 +10,12 @@ import MorePersonalities from "./MorePersonalities";
 import PersonalityCard from "./PersonalityCard";
 import { Typography } from "@mui/material";
 
-const PersonalityView = ({ personality, href, personalities }) => {
+const PersonalityView = ({
+    personality,
+    href,
+    personalities,
+    enableCongressPages = false,
+}) => {
     const { t } = useTranslation();
     if (!personality) {
         return <Loading />;
@@ -31,6 +37,10 @@ const PersonalityView = ({ personality, href, personalities }) => {
                     <PersonalityCard personality={personality} header={true} />
                 </Grid>
             </Grid>
+
+            {enableCongressPages && (
+                <CongressSection personalityId={personality._id} />
+            )}
 
             <Grid container justifyContent="center" style={{ marginTop: "64px" }}>
                 <Grid item sm={11} md={7} lg={6}>

@@ -1,7 +1,11 @@
 import * as mongoose from "mongoose";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import type { Machine } from "../dto/create-review-task.dto";
-import { ReportModelEnum, ReviewTaskTypeEnum } from "../../types/enums";
+import {
+    ReportModelEnum,
+    ReviewTaskTypeEnum,
+    TaskOriginEnum,
+} from "../../types/enums";
 import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
 import { METHODOLOGY_IDS } from "../../../lib/classification-methodology";
 
@@ -41,6 +45,10 @@ export class ReviewTask {
         enum: [...METHODOLOGY_IDS],
     })
     classificationMethodology?: string;
+
+    // Set only when a pipeline, not a person, put the task in the queue.
+    @Prop({ type: String, required: false, enum: Object.values(TaskOriginEnum) })
+    origin?: TaskOriginEnum;
 
     @Prop({ default: NameSpaceEnum.Main, required: true })
     nameSpace: string;

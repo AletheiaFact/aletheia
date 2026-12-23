@@ -17,6 +17,11 @@ enum ReviewTaskTypeEnum {
     VerificationRequest = "VerificationRequest",
 }
 
+/** Who put a review task in the queue, when it was not a person. */
+enum TaskOriginEnum {
+    AutomatedMonitoring = "automated_monitoring",
+}
+
 enum Environments {
     WATCH_DEV = "watch-dev",
     DEVELOPMENT = "development",
@@ -31,4 +36,4 @@ enum EventsStatus {
     ALL = "all"
 }
 
-export { ContentModelEnum, Environments, ReportModelEnum, ReviewTaskTypeEnum, EventsStatus };
+export { ContentModelEnum, Environments, ReportModelEnum, ReviewTaskTypeEnum, TaskOriginEnum, EventsStatus };

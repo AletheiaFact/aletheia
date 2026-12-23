@@ -19,5 +19,7 @@
     "createVerificationRequestTitle": "Create verification request",
     "createVerificationRequestDescription": "Create verification requests to AletheiaFact.org",
     "createEventTitle": "Create event",
-    "createEventDescription": "Create event to AletheiaFact.org"
+    "createEventDescription": "Create event to AletheiaFact.org",
+    "congressTitle": "National Congress",
+    "congressDescription": "See Brazil's sitting deputies and senators and their checked plenary statements on AletheiaFact.org"
 }

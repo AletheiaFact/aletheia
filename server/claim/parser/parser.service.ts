@@ -13,6 +13,11 @@ const nlp = require("compromise");
 nlp.extend(require("compromise-sentences"));
 nlp.extend(require("compromise-paragraphs"));
 
+interface SegmentedText {
+    text: string;
+    paragraphs: { hashInput: unknown; getSentences: () => string[] }[];
+}
+
 @Injectable()
 export class ParserService {
     constructor(
@@ -28,8 +33,13 @@ export class ParserService {
     sentenceSequence: number;
     nlpOptions: object = { trim: true };
 
+    /**
+     * Parses a claim's content into paragraphs and sentences and stores them.
+     * `content` is free text, split here, or paragraphs of sentences that the
+     * caller already split: those are stored as given.
+     */
     async parse(
-        content: string,
+        content: string | string[][],
         claimRevisionId: string | object,
         personality: string | null = null,
         contentModel = ContentModelEnum.Speech,
@@ -40,18 +50,18 @@ export class ParserService {
         this.paragraphSequence = 0;
         this.sentenceSequence = 0;
         const result: Promise<any>[] = [];
-        const nlpContent = nlp(content);
-        const paragraphs = nlpContent.paragraphs();
-        const text = nlpContent.text(this.nlpOptions);
+        const { text, paragraphs } = Array.isArray(content)
+            ? this.readSegments(content)
+            : this.segment(content);
 
-        paragraphs.forEach((paragraph: any) => {
+        paragraphs.forEach(({ hashInput, getSentences }) => {
             const paragraphId = this.createParagraphId();
-            const sentences = this.postProcessSentences(paragraph.sentences());
+            const sentences = getSentences();
 
             const paragraphDataHash = this.hashService.computeParagraphHash(
                 this.paragraphSequence,
                 text,
-                paragraph
+                hashInput
             );
 
             if (sentences && sentences.length) {
@@ -91,6 +101,30 @@ export class ParserService {
                 });
             }
         );
+    }
+
+    private segment(content: string): SegmentedText {
+        const nlpContent = nlp(content);
+        const paragraphs: SegmentedText["paragraphs"] = [];
+        nlpContent.paragraphs().forEach((paragraph: any) => {
+            paragraphs.push({
+                hashInput: paragraph,
+                getSentences: () =>
+                    this.postProcessSentences(paragraph.sentences()),
+            });
+        });
+        return { text: nlpContent.text(this.nlpOptions), paragraphs };
+    }
+
+    private readSegments(content: string[][]): SegmentedText {
+        const paragraphs = content.map((sentences) => ({
+            hashInput: sentences.join(" "),
+            getSentences: () => sentences,
+        }));
+        return {
+            text: paragraphs.map(({ hashInput }) => hashInput).join("\n\n"),
+            paragraphs,
+        };
     }
 
     postProcessSentences(sentences: any) {

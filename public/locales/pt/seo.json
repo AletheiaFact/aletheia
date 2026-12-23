@@ -19,5 +19,7 @@
     "createVerificationRequestTitle": "Adicione uma denúncia",
     "createVerificationRequestDescription": "Adiciona uma denúncia na AletheiaFact.org",
     "createEventTitle": "Adicione um evento",
-    "createEventDescription": "Adicione um evento na AletheiaFact.org"
+    "createEventDescription": "Adicione um evento na AletheiaFact.org",
+    "congressTitle": "Congresso Nacional",
+    "congressDescription": "Veja deputados e senadores em exercício e suas declarações em plenário checadas na AletheiaFact.org"
 }

@@ -5,7 +5,7 @@ import {
     pageSizeQuery,
     queryBoolean,
 } from "../../../lib/schemas";
-import { ReviewTaskTypeEnum } from "../../types/enums";
+import { ReviewTaskTypeEnum, TaskOriginEnum } from "../../types/enums";
 
 export const GET_TASKS_MAX_PAGE_SIZE = 100;
 
@@ -29,5 +29,9 @@ export const GetTasksQuerySchema = z.strictObject({
     endDate: isoDateTime
         .optional()
         .meta({ description: "Only tasks created on or before this day" }),
+    origin: z
+        .enum(TaskOriginEnum)
+        .optional()
+        .meta({ description: "Only tasks this pipeline put in the queue" }),
 });
 export type GetTasksQueryDto = z.output<typeof GetTasksQuerySchema>;
