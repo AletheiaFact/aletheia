@@ -396,6 +396,12 @@ export class ReviewTaskService {
                     `initialState="${reviewTaskBody.machine?.value}", ` +
                     `user=${this.req.user?._id}`
             );
+            this._assertCanPublish(
+                reviewTaskBody.machine?.value,
+                reviewTaskBody.reportModel,
+                reviewTaskBody.nameSpace,
+                reviewTaskBody.data_hash
+            );
             const newReviewTask = new this.ReviewTaskModel(reviewTaskBody);
             void newReviewTask.save();
             void this.effects.recordHistory(newReviewTask);
@@ -437,7 +443,8 @@ export class ReviewTaskService {
             nameSpace,
             machine!,
             data_hash,
-            reportModel
+            reportModel,
+            reviewTask.machine?.context?.reviewData?.reviewerId
         );
 
         if (history) {
@@ -811,35 +818,59 @@ export class ReviewTaskService {
         };
     }
 
+    private _assertCanPublish(
+        value: string | undefined,
+        reportModel: string | undefined,
+        nameSpace: string,
+        data_hash: string,
+        storedReviewerId?: unknown
+    ) {
+        if (value !== "published" || reportModel === ReportModelEnum.Request) {
+            return;
+        }
+        const loggedInUser = this.req.user;
+        const role = (loggedInUser.role as Record<string, Roles>)[nameSpace];
+        const isStoredReviewer =
+            storedReviewerId != null &&
+            String(storedReviewerId) === String(loggedInUser._id);
+        if (
+            role !== Roles.Admin &&
+            role !== Roles.SuperAdmin &&
+            !isStoredReviewer
+        ) {
+            this.logger.warn(
+                `[ReviewTask] Publish denied for data_hash=${data_hash}: ` +
+                    `user=${loggedInUser._id} role="${role}" ` +
+                    `is not the stored reviewer (${storedReviewerId}) and not admin`
+            );
+            throw new ForbiddenException(
+                "This user does not have permission to publish the report"
+            );
+        }
+    }
+
     private _publishReviewTask(
         reviewTaskMachine: any,
         nameSpace: string,
         machine: Machine,
         data_hash: string,
-        reportModel: string
+        reportModel: string,
+        storedReviewerId?: unknown
     ) {
         const loggedInUser = this.req.user;
-        const userRole = loggedInUser.role as Record<string, Roles>;
+
+        this._assertCanPublish(
+            reviewTaskMachine.machine.value,
+            reportModel,
+            nameSpace,
+            data_hash,
+            storedReviewerId
+        );
 
         if (
             reviewTaskMachine.machine.value === "published" &&
             reportModel !== ReportModelEnum.Request
         ) {
-            if (
-                userRole[nameSpace] !== Roles.Admin &&
-                userRole[nameSpace] !== Roles.SuperAdmin &&
-                loggedInUser._id !==
-                    machine.context.reviewData.reviewerId.toString()
-            ) {
-                this.logger.warn(
-                    `[ReviewTask] Publish denied for data_hash=${data_hash}: ` +
-                        `user=${loggedInUser._id} role="${userRole[nameSpace]}" ` +
-                        `is not reviewer (${machine.context.reviewData.reviewerId}) and not admin`
-                );
-                throw new ForbiddenException(
-                    "This user does not have permission to publish the report"
-                );
-            }
             this.logger.log(
                 `[ReviewTask] Publishing report: data_hash=${data_hash}, ` +
                     `reportModel=${reportModel}, publishedBy=${loggedInUser._id}`

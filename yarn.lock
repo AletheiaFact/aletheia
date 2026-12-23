@@ -5505,6 +5505,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next/env@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/env@npm:15.5.29"
+  checksum: afe5cb023dac92be1b963a2470f9494abbf700c6dd6afa41441140422e93061e4fce5e543dcf50edf39c5275965997bdd544602dd139db73361000c368c3346f
+  languageName: node
+  linkType: hard
+
 "@next/eslint-plugin-next@npm:15.5.15":
   version: 15.5.15
   resolution: "@next/eslint-plugin-next@npm:15.5.15"
@@ -5530,9 +5537,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next/swc-darwin-arm64@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-darwin-arm64@npm:15.5.29"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@next/swc-darwin-x64@npm:15.5.28":
   version: 15.5.28
   resolution: "@next/swc-darwin-x64@npm:15.5.28"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@next/swc-darwin-x64@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-darwin-x64@npm:15.5.29"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
@@ -5544,9 +5565,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next/swc-linux-arm64-gnu@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-linux-arm64-gnu@npm:15.5.29"
+  conditions: os=linux & cpu=arm64 & libc=glibc
+  languageName: node
+  linkType: hard
+
 "@next/swc-linux-arm64-musl@npm:15.5.28":
   version: 15.5.28
   resolution: "@next/swc-linux-arm64-musl@npm:15.5.28"
+  conditions: os=linux & cpu=arm64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@next/swc-linux-arm64-musl@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-linux-arm64-musl@npm:15.5.29"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
@@ -5558,9 +5593,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next/swc-linux-x64-gnu@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-linux-x64-gnu@npm:15.5.29"
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
 "@next/swc-linux-x64-musl@npm:15.5.28":
   version: 15.5.28
   resolution: "@next/swc-linux-x64-musl@npm:15.5.28"
+  conditions: os=linux & cpu=x64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@next/swc-linux-x64-musl@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-linux-x64-musl@npm:15.5.29"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
@@ -5572,9 +5621,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next/swc-win32-arm64-msvc@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-win32-arm64-msvc@npm:15.5.29"
+  conditions: os=win32 & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@next/swc-win32-x64-msvc@npm:15.5.28":
   version: 15.5.28
   resolution: "@next/swc-win32-x64-msvc@npm:15.5.28"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@next/swc-win32-x64-msvc@npm:15.5.29":
+  version: 15.5.29
+  resolution: "@next/swc-win32-x64-msvc@npm:15.5.29"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -12373,7 +12436,7 @@ __metadata:
     cypress: 13.17.0
     dayjs: ^1.11.13
     domino: ^2.1.6
-    dompurify: 3.4.17
+    dompurify: 3.5.0
     dotenv: ^16.4.5
     drizzle-kit: 0.28.1
     drizzle-orm: 0.45.2
@@ -12403,13 +12466,13 @@ __metadata:
     lottie-web: ^5.10.1
     md5: ^2.3.0
     migrate-mongo-ts: ^1.1.4
-    moment: ^2.30.1
+    moment: ^2.31.0
     mongodb: ^6.8.0
     mongodb-memory-server: ^10.0.0
-    mongoose: 6.13.12
+    mongoose: 6.13.13
     mongoose-softdelete-typescript: ^0.0.3
     nestjs-unleash: ^2.2.3
-    next: 15.5.28
+    next: 15.5.29
     next-i18next: ^10.2.0
     next-seo: ^5.4.0
     nodemon: ^2.0.12
@@ -12446,7 +12509,7 @@ __metadata:
     vitest: ^4.1.11
     wait-on: 9.0.3
     winston: ^3.13.0
-    ws: ^8.13.0
+    ws: ^8.23.0
     xstate: ^4.32.1
     y-protocols: ^1.0.5
     y-webrtc: ^10.2.5
@@ -15788,15 +15851,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:3.4.17":
-  version: 3.4.17
-  resolution: "dompurify@npm:3.4.17"
+"dompurify@npm:3.5.0":
+  version: 3.5.0
+  resolution: "dompurify@npm:3.5.0"
   dependencies:
     "@types/trusted-types": ^2.0.7
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 7db2c669f966047fc605321df29369acd8bf25265309b169eca620b79dfa30cc87142fa83b868ddca3636527e97e85afd76a583ea82b68303050218216e1c8b6
+  checksum: 9478584bd7b9bfb8cb3784d290043cc5212d7726683cd105d128626140685d365020c4f6dce0756771bc1b763f66cc410f34a0259191780c9d471eaa0127f919
   languageName: node
   linkType: hard
 
@@ -22447,10 +22510,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"moment@npm:^2.30.1":
-  version: 2.30.1
-  resolution: "moment@npm:2.30.1"
-  checksum: 859236bab1e88c3e5802afcf797fc801acdbd0ee509d34ea3df6eea21eb6bcc2abd4ae4e4e64aa7c986aa6cba563c6e62806218e6412a765010712e5fa121ba6
+"moment@npm:^2.31.0":
+  version: 2.31.0
+  resolution: "moment@npm:2.31.0"
+  checksum: e29cff3850438c66228cc43373ea8b6c480c7c3cfaf17ef9327653811d194734e7e2c1108b5cf2527ab0b2ba8907cbcb4f5dc3e764c044d5766eb7c4582759eb
   languageName: node
   linkType: hard
 
@@ -22563,9 +22626,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongoose@npm:6.13.12":
-  version: 6.13.12
-  resolution: "mongoose@npm:6.13.12"
+"mongoose@npm:6.13.13":
+  version: 6.13.13
+  resolution: "mongoose@npm:6.13.13"
   dependencies:
     bson: ^4.7.2
     kareem: 2.5.1
@@ -22574,7 +22637,7 @@ __metadata:
     mquery: 4.0.4
     ms: 2.1.3
     sift: 16.0.1
-  checksum: 8e5151906fd30ba4552355fa399276669364cfd9bea1e963608dae742e39dee90ba7059dc122fd133cdc08348018804770b0a9c9152ba5cf54b3622bcf5f58c2
+  checksum: 38fc86f1bfc52f4f9ba557fafbedbd846de24edd4ca9427a3528884f276987f2874a9fea98cee41ce4972cf66c58cf82819741dddf303b427781cfdb07e953db
   languageName: node
   linkType: hard
 
@@ -22853,7 +22916,66 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next@npm:15.5.28, next@npm:>=12.0.10":
+"next@npm:15.5.29":
+  version: 15.5.29
+  resolution: "next@npm:15.5.29"
+  dependencies:
+    "@next/env": 15.5.29
+    "@next/swc-darwin-arm64": 15.5.29
+    "@next/swc-darwin-x64": 15.5.29
+    "@next/swc-linux-arm64-gnu": 15.5.29
+    "@next/swc-linux-arm64-musl": 15.5.29
+    "@next/swc-linux-x64-gnu": 15.5.29
+    "@next/swc-linux-x64-musl": 15.5.29
+    "@next/swc-win32-arm64-msvc": 15.5.29
+    "@next/swc-win32-x64-msvc": 15.5.29
+    "@swc/helpers": 0.5.15
+    caniuse-lite: ^1.0.30001579
+    postcss: 8.4.31
+    sharp: ^0.34.3 || ^0.35.5
+    styled-jsx: 5.1.6
+  peerDependencies:
+    "@opentelemetry/api": ^1.1.0
+    "@playwright/test": ^1.51.1
+    babel-plugin-react-compiler: "*"
+    react: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+    react-dom: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+    sass: ^1.3.0
+  dependenciesMeta:
+    "@next/swc-darwin-arm64":
+      optional: true
+    "@next/swc-darwin-x64":
+      optional: true
+    "@next/swc-linux-arm64-gnu":
+      optional: true
+    "@next/swc-linux-arm64-musl":
+      optional: true
+    "@next/swc-linux-x64-gnu":
+      optional: true
+    "@next/swc-linux-x64-musl":
+      optional: true
+    "@next/swc-win32-arm64-msvc":
+      optional: true
+    "@next/swc-win32-x64-msvc":
+      optional: true
+    sharp:
+      optional: true
+  peerDependenciesMeta:
+    "@opentelemetry/api":
+      optional: true
+    "@playwright/test":
+      optional: true
+    babel-plugin-react-compiler:
+      optional: true
+    sass:
+      optional: true
+  bin:
+    next: dist/bin/next
+  checksum: 7386a86d3277ff84a576a459b8bc3162d3c0cafe9608ff1e49680c737435d7e1f9eb33d9550a9ff1bd9fcd2229da9e3ab2997660a1d4f3cd037dd43d359dfc4f
+  languageName: node
+  linkType: hard
+
+"next@npm:>=12.0.10":
   version: 15.5.28
   resolution: "next@npm:15.5.28"
   dependencies:
