@@ -8,7 +8,13 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { FilterQuery, isValidObjectId, Model, Types } from "mongoose";
+import {
+    FilterQuery,
+    isValidObjectId,
+    Model,
+    PipelineStage,
+    Types,
+} from "mongoose";
 import { EventDocument, Event, EventParticipant } from "./schema/event.schema";
 import {
     CreateEventDto,
@@ -38,6 +44,38 @@ import { firstFreeSlug, slugVariantsFilter, toSlug } from "../util/slug.util";
 
 // Path segments under /event/ that belong to other pages.
 const RESERVED_EVENT_SLUGS = ["create"];
+
+/**
+ * Topics are shared by every namespace, so the revisions found through them
+ * are too. Drops from `claimRevisionIds` those whose claim is in another one.
+ */
+function keepRevisionsOfNameSpace(
+    nameSpace: string
+): PipelineStage.FacetPipelineStage[] {
+    return [
+        {
+            $lookup: {
+                from: "claimrevisions",
+                localField: "claimRevisionIds",
+                foreignField: "_id",
+                pipeline: [
+                    {
+                        $lookup: {
+                            from: "claims",
+                            localField: "claimId",
+                            foreignField: "_id",
+                            as: "claim",
+                        },
+                    },
+                    { $match: { "claim.nameSpace": nameSpace } },
+                    { $project: { _id: 1 } },
+                ],
+                as: "revisions",
+            },
+        },
+        { $project: { hashes: 1, claimRevisionIds: "$revisions._id" } },
+    ];
+}
 
 @Injectable()
 export class EventsService {
@@ -437,6 +475,7 @@ export class EventsService {
                                     },
                                 },
                             },
+                            ...keepRevisionsOfNameSpace(namespace),
                         ],
                         imagesData: [
                             {
@@ -460,6 +499,7 @@ export class EventsService {
                                     },
                                 },
                             },
+                            ...keepRevisionsOfNameSpace(namespace),
                         ],
                     },
                 },

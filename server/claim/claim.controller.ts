@@ -92,13 +92,13 @@ export class ClaimController {
         @Inject("GroupService") private groupService: IGroupService
     ) {}
 
-    _verifyInputsQuery(query: ListClaimsQueryDto) {
+    _verifyInputsQuery(query: ListClaimsQueryDto, pathNameSpace?: string) {
         const inputs: any = {
             isHidden: query.isHidden,
+            // Never list every namespace together: workshop and test claims
+            // would show up, and be counted, as production data.
+            nameSpace: query.nameSpace || pathNameSpace || NameSpaceEnum.Main,
         };
-        if (query.nameSpace) {
-            inputs.nameSpace = query.nameSpace;
-        }
         if (query.personality && !query.isHidden) {
             inputs.personalities = query.personality;
         }
@@ -111,7 +111,8 @@ export class ClaimController {
     @Get("api/claim")
     @Header("Cache-Control", "max-age=60, must-revalidate")
     async listAll(
-        @ZodQuery(ListClaimsQuerySchema) getClaimsDTO: ListClaimsQueryDto
+        @ZodQuery(ListClaimsQuerySchema) getClaimsDTO: ListClaimsQueryDto,
+        @Req() req: BaseRequest
     ) {
         const {
             page,
@@ -125,7 +126,10 @@ export class ClaimController {
             reviewStatus,
             sortBy,
         } = getClaimsDTO;
-        const queryInputs = this._verifyInputsQuery(getClaimsDTO);
+        const queryInputs = this._verifyInputsQuery(
+            getClaimsDTO,
+            req.params.namespace
+        );
         const filters = {
             q,
             contentModel,

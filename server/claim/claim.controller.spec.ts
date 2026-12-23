@@ -87,6 +87,28 @@ describe("ClaimController (Unit)", () => {
         });
     });
 
+    describe("listAll namespace", () => {
+        const list = async (nameSpace?: string, pathNameSpace?: string) => {
+            const listAll = vi.fn().mockResolvedValue({ data: [], total: 0 });
+            (claimService as any).listAll = listAll;
+            await controller.listAll(
+                { page: 0, pageSize: 10, order: "asc", nameSpace } as any,
+                { params: { namespace: pathNameSpace } } as any
+            );
+            return listAll.mock.calls[0][3].nameSpace;
+        };
+
+        it("lists main when no namespace is given", async () => {
+            expect(await list()).toBe("main");
+            expect(await list("")).toBe("main");
+        });
+
+        it("keeps a requested namespace, from the query or the path", async () => {
+            expect(await list("workshop-usp")).toBe("workshop-usp");
+            expect(await list(undefined, "workshop-usp")).toBe("workshop-usp");
+        });
+    });
+
     it("should accept data_hash when it is a string", async () => {
         const req = {
             params: { data_hash: "96cffa6efb4c5732c46dfed98be707a5" },

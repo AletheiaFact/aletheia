@@ -3,6 +3,7 @@ import { SitemapStream, streamToPromise } from "sitemap";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
+import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { toError } from "../util/error-handling";
 const axios = require("axios");
 
@@ -43,6 +44,8 @@ export class SitemapService {
             sites.push({ url: `/personality/${personality.slug}` });
             const claims = await this.claimService.listAll(0, 0, "asc", {
                 personality: personality._id,
+                // The URLs below have no namespace prefix
+                nameSpace: NameSpaceEnum.Main,
             });
 
             for (const claim of claims.data) {
