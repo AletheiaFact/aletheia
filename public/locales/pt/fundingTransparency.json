@@ -12,7 +12,7 @@
     },
     "funding": {
         "title": "Fontes de financiamento",
-        "donations": "A AletheiaFact.org depende de doações da sua comunidade. Em 2026, lançamos também uma campanha de financiamento coletivo na plataforma Catarse para o projeto “Meu Candidato”. O site não tem anúncios nem assinaturas.",
+        "donations": "As fontes de receita que os nossos registros mostram são as doações, que este site pede, e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Os valores recebidos, e a existência de qualquer outra receita, serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
         "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores.",
         "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), from the treasurer]]"

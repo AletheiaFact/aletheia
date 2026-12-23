@@ -35,6 +35,58 @@ const pages = INSTITUTIONAL_PAGE_IDS.map(
     (page) => [page, institutionalContent[page]] as const
 );
 
+const classifications = Object.keys(ClassificationEnum).filter((key) =>
+    Number.isNaN(Number(key))
+);
+// [namespace, key] of the strings the widgets read, which no block names
+const WIDGET_KEYS: [string, string][] = [
+    ["common", "toBePublished"],
+    ["common", "contactEmail"],
+    ["correctionsPolicy", "request.button"],
+    ["correctionsPolicy", "request.subject"],
+    ["footer", "sections.institutional.links.methodology"],
+    ["footer", "sections.institutional.links.corrections"],
+    ["footer", "sections.institutional.links.funding"],
+    ...classifications.map((key): [string, string] => [
+        "methodology",
+        `definitions.${key}`,
+    ]),
+    ...FUNDING_SOURCE_KINDS.map((kind): [string, string] => [
+        "fundingTransparency",
+        `kinds.${kind}`,
+    ]),
+    ...[
+        "legalName",
+        "legalForm",
+        "taxId",
+        "address",
+        "founded",
+        "statute",
+        "structure",
+        "board",
+        "editorialControl",
+        "editorialTeam",
+        "income",
+        "incomeByYear",
+        "year",
+        "source",
+        "amount",
+        "share",
+        "total",
+        "accounts",
+    ].map((label): [string, string] => [
+        "fundingTransparency",
+        `labels.${label}`,
+    ]),
+];
+
+const flatKeys = (bundle: object, prefix = ""): string[] =>
+    Object.entries(bundle).flatMap(([key, value]) =>
+        typeof value === "string"
+            ? [`${prefix}${key}`]
+            : flatKeys(value, `${prefix}${key}.`)
+    );
+
 const pendingOf = (text: string) =>
     splitPending(text).flatMap((segment) =>
         segment.type === "pending" ? [segment] : []
@@ -59,6 +111,21 @@ describe("institutional pages", () => {
             });
             expect(missing).toEqual([]);
         });
+
+        it.each(bundles)(
+            "shows every string of its namespace in %s",
+            (_lang, bundle) => {
+                const read = new Set([
+                    ...contentKeys(content),
+                    ...WIDGET_KEYS.flatMap(([namespace, key]) =>
+                        namespace === content.namespace ? [key] : []
+                    ),
+                ]);
+                expect(
+                    flatKeys(bundle).filter((key) => !read.has(key))
+                ).toEqual([]);
+            }
+        );
 
         it.each(bundles)(
             "has one <n> tag per configured link in %s",
@@ -111,51 +178,7 @@ describe("institutional pages", () => {
     });
 
     it.each(LANGUAGES)("has the strings of the widgets in %s", (language) => {
-        const classifications = Object.keys(ClassificationEnum).filter((key) =>
-            Number.isNaN(Number(key))
-        );
-        const keys: [string, string][] = [
-            ["common", "toBePublished"],
-            ["common", "contactEmail"],
-            ["correctionsPolicy", "request.button"],
-            ["correctionsPolicy", "request.subject"],
-            ["footer", "sections.institutional.links.methodology"],
-            ["footer", "sections.institutional.links.corrections"],
-            ["footer", "sections.institutional.links.funding"],
-            ...classifications.map(
-                (key): [string, string] => ["methodology", `definitions.${key}`]
-            ),
-            ...FUNDING_SOURCE_KINDS.map(
-                (kind): [string, string] => [
-                    "fundingTransparency",
-                    `kinds.${kind}`,
-                ]
-            ),
-            ...[
-                "legalName",
-                "legalForm",
-                "taxId",
-                "address",
-                "founded",
-                "statute",
-                "structure",
-                "board",
-                "editorialControl",
-                "editorialTeam",
-                "income",
-                "incomeByYear",
-                "year",
-                "source",
-                "amount",
-                "share",
-                "total",
-                "accounts",
-            ].map((label): [string, string] => [
-                "fundingTransparency",
-                `labels.${label}`,
-            ]),
-        ];
-        const missing = keys.filter(
+        const missing = WIDGET_KEYS.filter(
             ([namespace, key]) =>
                 typeof lookup(locale(language, namespace), key) !== "string"
         );

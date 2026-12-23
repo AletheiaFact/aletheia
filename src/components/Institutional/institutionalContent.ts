@@ -71,6 +71,7 @@ export const institutionalContent: Record<
                 blocks: [
                     paragraph("selection.criteria", [CODE_OF_CONDUCT]),
                     paragraph("selection.channels"),
+                    paragraph("selection.monitoringPending"),
                     paragraph("selection.triage"),
                     paragraph("selection.pending"),
                 ],
@@ -89,6 +90,7 @@ export const institutionalContent: Record<
                     paragraph("research.sourceTypes", [MANUAL]),
                     paragraph("research.reply", [CODE_OF_CONDUCT]),
                     paragraph("research.replyPending"),
+                    paragraph("research.replyOrderPending"),
                     paragraph("research.published"),
                 ],
             },
@@ -102,6 +104,7 @@ export const institutionalContent: Record<
                         "review.reviewer"
                     ),
                     paragraph("review.publication"),
+                    paragraph("review.separation"),
                     paragraph("review.crossCheckChoice"),
                     paragraph("review.crossCheckPending"),
                     paragraph("review.volunteers", [CODE_OF_CONDUCT]),
@@ -115,6 +118,7 @@ export const institutionalContent: Record<
                     paragraph("ratings.choice"),
                     paragraph("ratings.scale", [MANUAL]),
                     widget("classificationScale"),
+                    paragraph("ratings.misleadingPending"),
                     paragraph("ratings.otherScales"),
                 ],
             },

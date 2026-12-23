@@ -9,7 +9,8 @@
     "selection": {
         "title": "How claims are selected",
         "criteria": "Our <0>Code of Conduct</0> sets the criteria for choosing what to check: the public relevance of the person who spoke, whether the subject is of public interest, and the impact of the statement on public opinion, including the prominence the press gave to it. Statements with national reach take preference.",
-        "channels": "Claims reach the platform in two ways. Fact-checkers register statements they find while following public debate. Readers send content they want checked, which is recorded as a verification request; fact-checkers can also record requests on the site.",
+        "channels": "Claims reach the platform in three ways. Fact-checkers register statements they find while following public debate. Readers send content they want checked, which is recorded as a verification request; fact-checkers can also record requests on the site. An automated monitoring system also records verification requests, without anyone sending them.",
+        "monitoringPending": "[[NEEDS: whether the automated monitoring is running today and which sources it reads, from the product team]]",
         "triage": "Each verification request goes through an automated triage that suggests the people mentioned, the topics, the area of impact and a severity level. These suggestions only organise the queue: a member of the team decides whether a request becomes a claim to be checked or is declined.",
         "pending": "[[NEEDS: how the editorial team decides which eligible claims are checked first and how it keeps the selection balanced across parties and the political spectrum, from the editorial team]]"
     },
@@ -24,15 +25,17 @@
         "sourceTypes": "The <0>Fact-checking Manual</0> groups sources into four types (theoretical or conceptual, authorities on the subject, academic and documentary) and treats open databases as the usual path for claims about numbers. For images and videos it asks five questions: provenance, source, date, location and motivation.",
         "reply": "Under the <0>Code of Conduct</0>, once a statement has been checked and rated, the person checked is asked for an official position through their official channels and given time to respond.",
         "replyPending": "[[NEEDS: how the request for a position and the answer received are recorded and shown in the published check, from the editorial team]]",
+        "replyOrderPending": "[[NEEDS: the decision, to be taken before this page is published, on whether the person checked is asked for the source of the claim before the rating (proposed sources policy, rule 9) or only for a position after it (Code of Conduct), from the board]]",
         "published": "A published check shows the summary, the questions, the verification report, the method and the sources, so that readers can verify the work themselves."
     },
     "review": {
         "title": "Who reviews a check",
         "workflow": "Before publication, a check moves through a workflow built into the platform: assignment, report, cross-checking and review. Three roles take part:",
         "factChecker": "Fact-checker: researches the sentence, writes the report and proposes the rating. A check can have more than one author.",
-        "crossChecker": "Cross-checker: a second fact-checker, who cannot be one of the authors, examines the report and records a rating and a comment of their own. If the ratings differ, the report goes back to the authors.",
-        "reviewer": "Reviewer: a member with the reviewer or administrator role, who cannot be one of the authors, reads the finished report and either publishes it or returns it with a comment on what must change.",
+        "crossChecker": "Cross-checker: a second fact-checker examines the report and records a rating and a comment of their own. If the ratings differ, the report goes back to the authors.",
+        "reviewer": "Reviewer: a member with the reviewer or administrator role reads the finished report and either publishes it or returns it with a comment on what must change.",
         "publication": "The server accepts a publication only from the reviewer assigned to the report or from an administrator.",
+        "separation": "The form does not let an author be picked as cross-checker or reviewer of their own report; nothing else is enforced. The server does not repeat that check, the same account can be both cross-checker and reviewer of a report, and an administrator can publish any report, their own included.",
         "crossCheckChoice": "The Fact-checking Manual requires cross-checking by another fact-checker. On the platform, the authors of a report choose whether it goes to a cross-checker or directly to a reviewer.",
         "crossCheckPending": "[[NEEDS: in which cases, if any, a check may be published without cross-checking, from the editorial team]]",
         "volunteers": "According to our <0>Code of Conduct</0>, AletheiaFact.org's reviewers are volunteers.",
@@ -41,9 +44,10 @@
     },
     "ratings": {
         "title": "How a rating is chosen and what each rating means",
-        "choice": "The rating follows the evidence gathered in the report. The authors propose it, the cross-checker rates the report independently, and the reviewer publishes the check or returns it.",
+        "choice": "The rating follows the evidence gathered in the report. The authors propose it; when there is a cross-check, the cross-checker records a rating of their own; and the reviewer publishes the check or returns it.",
         "scale": "The ratings of our scale, as defined in the <0>Fact-checking Manual</0>, are:",
-        "otherScales": "Partner projects that publish on the platform can use a scale of their own, built from some of these ratings with their own wording. One such scale exists today (RNCD Debate). A check keeps the scale it was rated on, and its rating is shown in that scale's wording."
+        "misleadingPending": "[[NEEDS: the decision, to be taken before this page is published, on whether the rating \"Misleading\" keeps a definition based on the speaker's intention, which the proposed sources policy (rule 12) does not allow a fact-check to state without evidence, from the board]]",
+        "otherScales": "Partner projects that publish on the platform can use a scale of their own, built from some of these ratings with their own wording. One such scale exists today, called RNCD Debate in the platform's public source code. A check keeps the scale it was rated on, and its rating is shown in that scale's wording."
     },
     "definitions": {
         "not-fact": "Subjective information, opinions or value judgements: not information with a theoretical basis.",
@@ -64,7 +68,7 @@
     },
     "ai": {
         "title": "Use of artificial intelligence",
-        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research.",
+        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research. The automated monitoring that records verification requests, described above, is presented on our About page as an AI-powered monitoring system in development.",
         "agents": "On our production site, an AI agent can sign in to a user account through a programmatic interface and do the work of a fact-checker, a cross-checker or a reviewer, including publishing, with the same roles and required fields as a person. Our public instructions for such agents require a person's approval before a report is submitted; they require none before an agent cross-checks a report or, with a reviewer account, publishes it. The platform does not mark accounts operated by agents, and a published fact-check does not say whether AI was used.",
         "pending": "[[NEEDS: whether checks written, cross-checked or reviewed by AI agents are published on AletheiaFact.org and how such checks are labelled, from the editorial team]]"
     },
