@@ -8,11 +8,11 @@
     },
     "governance": {
         "title": "Governance and organisational structure",
-        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports, reviewers publish them, and administrators manage roles and content."
+        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports. A report is published by the reviewer assigned to it or by an administrator. Administrators manage roles and content: they can publish any report, their own included, hide or delete a published fact-check, and correct the text of a claim."
     },
     "funding": {
         "title": "Funding sources",
-        "donations": "The sources of income our records show are donations, which this site asks for, and a crowdfunding campaign launched in 2026 on the Catarse platform for the \"Meu Candidato\" project. The amounts received, and whether there was any other income, will be stated here when the accounts for each year are ready. The site carries no advertising and has no subscriptions.",
+        "donations": "The only fundraising on record is this site's request for donations and a crowdfunding campaign launched in 2026 on the Catarse platform for the “Meu Candidato” project. What either raised, which entity received the crowdfunding money, and whether there was any other income will be stated here when the accounts for each year are ready. The site carries no advertising and has no subscriptions.",
         "table": "For each financial year, we list every source of income, the amount received and its share of the year's income. Totals and shares are calculated from the amounts.",
         "incomePending": "[[NEEDS: the income of each financial year since 2022, by source, with amounts, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: the result of the 2026 \"Meu Candidato\" crowdfunding campaign (amount received and in which entity's name), from the treasurer]]"

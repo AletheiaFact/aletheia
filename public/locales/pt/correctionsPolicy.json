@@ -19,9 +19,9 @@
     "today": {
         "title": "O que a plataforma faz hoje",
         "final": "A publicação é a etapa final do fluxo de revisão: depois de publicada, a checagem não tem, na plataforma, uma função para editar o relatório. Os administradores podem tomar as seguintes ações:",
-        "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. A checagem oculta sai das listas públicas do site, e quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada. O relatório continua legível no endereço da frase. A checagem pode ser restaurada depois.",
+        "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. A checagem oculta sai das listas públicas do site. Quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada; quem está logado e não é administrador vê o aviso “Este relatório está oculto”, com o motivo, se ele foi informado. O relatório continua legível no endereço da frase. A checagem pode ser restaurada depois.",
         "delete": "Excluir uma checagem. Ela deixa de aparecer no site, e o seu registro é mantido no banco de dados.",
-        "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida. O texto corrigido passa a aparecer nas checagens publicadas, sem aviso aos leitores.",
+        "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida. O texto corrigido passa a aparecer nas checagens publicadas, sem aviso para ninguém.",
         "history": "Cada uma dessas ações é registrada no histórico da plataforma com data e autor, como toda etapa de uma checagem. O histórico pode ser consultado por membros logados.",
         "gap": "A plataforma ainda não publica uma versão corrigida do relatório com um aviso de correção na mesma página, nem uma lista pública de correções.",
         "markingPending": "[[NEEDS: como uma correção é sinalizada na checagem corrigida e onde a lista de correções é publicada, from the board and the product team]]"

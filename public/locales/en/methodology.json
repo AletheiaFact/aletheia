@@ -9,8 +9,8 @@
     "selection": {
         "title": "How claims are selected",
         "criteria": "Our <0>Code of Conduct</0> sets the criteria for choosing what to check: the public relevance of the person who spoke, whether the subject is of public interest, and the impact of the statement on public opinion, including the prominence the press gave to it. Statements with national reach take preference.",
-        "channels": "Claims reach the platform in three ways. Fact-checkers register statements they find while following public debate. Readers send content they want checked, which is recorded as a verification request; fact-checkers can also record requests on the site. An automated monitoring system also records verification requests, without anyone sending them.",
-        "monitoringPending": "[[NEEDS: whether the automated monitoring is running today and which sources it reads, from the product team]]",
+        "channels": "What we check reaches the platform by four routes. Fact-checkers register statements they find while following public debate. Readers send content they want checked to our messaging assistant, which records it as a verification request. Fact-checkers can also record verification requests on the site. And between 25 October 2025 and 4 December 2025 an automated monitoring system recorded verification requests without anyone sending them; as of 23 December 2026 it had recorded none since.",
+        "monitoringPending": "[[NEEDS: whether the automated monitoring will run again, from the product team]]",
         "triage": "Each verification request goes through an automated triage that suggests the people mentioned, the topics, the area of impact and a severity level. These suggestions only organise the queue: a member of the team decides whether a request becomes a claim to be checked or is declined.",
         "pending": "[[NEEDS: how the editorial team decides which eligible claims are checked first and how it keeps the selection balanced across parties and the political spectrum, from the editorial team]]"
     },
@@ -68,7 +68,7 @@
     },
     "ai": {
         "title": "Use of artificial intelligence",
-        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research. The automated monitoring that records verification requests, described above, is presented on our About page as an AI-powered monitoring system in development.",
+        "support": "The platform uses AI models as support tools: they triage verification requests, summarise content and power an assistant that fact-checkers can consult while they research. The automated monitoring described above is presented on our About page as an AI-powered monitoring system in development.",
         "agents": "On our production site, an AI agent can sign in to a user account through a programmatic interface and do the work of a fact-checker, a cross-checker or a reviewer, including publishing, with the same roles and required fields as a person. Our public instructions for such agents require a person's approval before a report is submitted; they require none before an agent cross-checks a report or, with a reviewer account, publishes it. The platform does not mark accounts operated by agents, and a published fact-check does not say whether AI was used.",
         "pending": "[[NEEDS: whether checks written, cross-checked or reviewed by AI agents are published on AletheiaFact.org and how such checks are labelled, from the editorial team]]"
     },
@@ -76,7 +76,7 @@
         "title": "Send us a claim to check",
         "assistant": "To ask for a check, send the content to our virtual assistant on a messaging app. The assistant asks for the content and any context you have, and records a verification request on the platform.",
         "channelsPending": "[[NEEDS: the WhatsApp number and the Instagram account on which the verification assistant is answering today, from the product team]]",
-        "requests": "The requests received are public: see the <0>list of verification requests</0>.",
+        "requests": "The list of verification requests is public: see the <0>list of verification requests</0>. Each entry shows the channel it came by. Most of the requests on record were created by the automated monitoring, not sent by readers.",
         "email": "You can also write to us:"
     },
     "corrections": {

@@ -19,9 +19,9 @@
     "today": {
         "title": "What the platform does today",
         "final": "Publication is the final step of the review workflow: once a fact-check is published, the platform has no function for editing its report. Administrators can take the following actions:",
-        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A hidden fact-check leaves the site's public lists, and a reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden. The report stays readable at the address of the sentence. The fact-check can be restored later.",
+        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A hidden fact-check leaves the site's public lists. A reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden; a logged-in reader who is not an administrator sees the notice “This report is hidden”, with the reason if one was entered. The report stays readable at the address of the sentence. The fact-check can be restored later.",
         "delete": "Delete a fact-check. It no longer appears on the site, and its record is kept in the database.",
-        "claimText": "Correct the text of a claim, for example a transcription error. The fact-checks of its sentences are kept, and a sentence with a published fact-check cannot be removed. The corrected text appears in the published fact-checks, with no notice to readers.",
+        "claimText": "Correct the text of a claim, for example a transcription error. The fact-checks of its sentences are kept, and a sentence with a published fact-check cannot be removed. The corrected text appears in the published fact-checks, with no notice to anyone.",
         "history": "Each of these actions is recorded in the platform's history with its date and author, like every step of a check. The history can be consulted by logged-in members.",
         "gap": "The platform does not yet publish a corrected version of a report with a correction notice on the same page, nor a public list of corrections.",
         "markingPending": "[[NEEDS: how a correction is marked on the corrected fact-check and where the list of corrections is published, from the board and the product team]]"

@@ -8,11 +8,11 @@
     },
     "governance": {
         "title": "Governança e estrutura organizacional",
-        "volunteers": "Na plataforma, cada membro tem o papel de leitor, checador, revisor ou administrador. Checadores escrevem e cruzam relatórios, revisores os publicam e administradores gerenciam papéis e conteúdo."
+        "volunteers": "Na plataforma, cada membro tem o papel de leitor, checador, revisor ou administrador. Checadores escrevem e cruzam relatórios. Um relatório é publicado pelo revisor atribuído a ele ou por um administrador. Administradores gerenciam papéis e conteúdo: podem publicar qualquer relatório, inclusive um de sua autoria, ocultar ou excluir uma checagem publicada e corrigir o texto de uma afirmação."
     },
     "funding": {
         "title": "Fontes de financiamento",
-        "donations": "As fontes de receita que os nossos registros mostram são as doações, que este site pede, e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Os valores recebidos, e a existência de qualquer outra receita, serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
+        "donations": "As únicas formas de arrecadação registradas são o pedido de doações deste site e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Quanto cada uma arrecadou, qual entidade recebeu os recursos do financiamento coletivo e a existência de qualquer outra receita serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
         "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores.",
         "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), from the treasurer]]"
