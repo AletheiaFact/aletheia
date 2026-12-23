@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import React from "react";
-import { createStore, Provider as AtomProvider } from "jotai";
+import { Provider as AtomProvider } from "jotai";
 import ClaimReviewForm from "./ClaimReviewForm";
 import { VisualEditorContext } from "../Collaborative/VisualEditorProvider";
 import { ReviewTaskMachineContext } from "../../machines/reviewTask/ReviewTaskMachineProvider";
@@ -13,11 +13,6 @@ import {
 } from "../../atoms/currentUser";
 
 const mountPublicTask = (loggedIn: boolean) => {
-    const atoms = createStore();
-    atoms.set(isAuthResolved, true);
-    atoms.set(isUserLoggedIn, loggedIn);
-    if (loggedIn) atoms.set(currentUserId, "u1");
-
     const machineService = createNewMachineService(
         {
             value: "reported",
@@ -30,7 +25,13 @@ const mountPublicTask = (loggedIn: boolean) => {
         "Fact-checking"
     );
     cy.mount(
-        <AtomProvider store={atoms}>
+        <AtomProvider
+            initialValues={[
+                [isAuthResolved, true],
+                [isUserLoggedIn, loggedIn],
+                [currentUserId, loggedIn ? "u1" : ""],
+            ]}
+        >
             <ReviewTaskMachineContext.Provider
                 value={{
                     machineService,
