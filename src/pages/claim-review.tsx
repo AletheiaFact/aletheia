@@ -1,12 +1,8 @@
 import { ContentModelEnum } from "../types/enums";
-import { buildReviewRating } from "../utils/buildReviewRating";
 
 import AffixCopilotButton from "../components/AffixButton/AffixCopilotButton";
 import ClaimReviewView from "../components/ClaimReview/ClaimReviewView";
 import { GetLocale } from "../utils/GetLocale";
-import localConfig from "../../config/localConfig";
-import { getSiteFeatures } from "../utils/siteFeatures";
-import JsonLd from "../components/JsonLd";
 import { NextPage } from "next";
 import React from "react";
 import { ReviewTaskMachineProvider } from "../machines/reviewTask/ReviewTaskMachineProvider";
@@ -42,7 +38,7 @@ export interface ClaimReviewPageProps {
 }
 
 const ClaimReviewPage: NextPage<ClaimReviewPageProps> = (props) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const setCurrentNameSpace = useSetAtom(currentNameSpace);
     setCurrentNameSpace(props.nameSpace as NameSpaceEnum);
@@ -82,44 +78,8 @@ const ClaimReviewPage: NextPage<ClaimReviewPageProps> = (props) => {
     dispatch(actions.setSelectContent(content));
 
     const isImage = claim?.contentModel === ContentModelEnum.Image;
-    const review = content?.props?.classification;
-
-    const { organization } = getSiteFeatures(localConfig);
-    const jsonld = {
-        "@context": "https://schema.org",
-        "@type": "ClaimReview",
-        url: organization.url,
-        author: {
-            "@type": "Organization",
-            url: organization.url,
-            sameAs: organization.sameAs,
-        },
-        claimReviewed: content.content,
-        reviewRating: buildReviewRating({
-            classification: review,
-            classificationMethodology:
-                content?.props?.classificationMethodology,
-            isHidden: claimReview?.isHidden,
-            language: i18n.language,
-            t,
-        }),
-        itemReviewed: {
-            "@type": "CreativeWork",
-            author: {
-                "@type": "Person",
-                name: personality?.name,
-                jobTitle: personality?.description,
-                image: personality?.image,
-            },
-            datePublished: claim.date,
-            name: claim.title,
-        },
-        datePublished: content.date,
-    };
-
     return (
         <>
-            {review && <JsonLd {...jsonld} />}
             <Seo
                 title={isImage ? claim.title : content.content}
                 description={t("seo:claimReviewDescription", {

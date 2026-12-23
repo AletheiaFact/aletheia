@@ -326,10 +326,10 @@ describe("EventController (e2e)", () => {
             .expect(301)
             .expect("Location", "/event/future-event-alpha");
 
-        // Unknown pages go through NotFoundFilter, which redirects to /404.
+        // Unknown pages answer 404 in place (NotFoundFilter), not a redirect.
         return request(app.getHttpServer())
             .get("/event/00000000000000000000000000000000/missing")
-            .expect("Location", "/404");
+            .expect(404);
     });
 
     it("/api/event/:id (PATCH) - should return 404 for non-existent event id", () => {

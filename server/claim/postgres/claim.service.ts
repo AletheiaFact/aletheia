@@ -441,6 +441,7 @@ export class PostgresClaimService implements IClaimService {
             personalities: personalities.map((p) => ({
                 _id: p.id,
                 name: p.name,
+                slug: p.slug,
             })),
             isHidden: row.isHidden,
             sources,

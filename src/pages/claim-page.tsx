@@ -1,7 +1,6 @@
 import AffixButton from "../components/AffixButton/AffixButton";
 import ClaimView from "../components/Claim/ClaimView";
 import { GetLocale } from "../utils/GetLocale";
-import JsonLd from "../components/JsonLd";
 import { NextPage } from "next";
 import Seo from "../components/Seo";
 import actions from "../store/actions";
@@ -61,19 +60,6 @@ const ClaimPage: NextPage<ClaimPageProps> = (props) => {
         )
     );
 
-    const jsonld = {
-        "@context": "https://schema.org",
-        "@type": "Claim",
-        author: personality && {
-            "@type": "Person",
-            name: personality.name,
-            jobTitle: personality.description,
-            image: personality.image,
-        },
-        datePublished: claim.date,
-        name: claim.title,
-    };
-
     return (
         <>
             <Seo
@@ -83,7 +69,6 @@ const ClaimPage: NextPage<ClaimPageProps> = (props) => {
                     name: personality?.name || "",
                 })}
             />
-            <JsonLd {...jsonld} />
             <ClaimView {...props} />
             <AffixButton personalitySlug={personality?.slug} bottom="6%" />
         </>

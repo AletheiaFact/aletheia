@@ -8,9 +8,10 @@ import { SessionExpiredModal } from "../components/SessionExpiredModal";
 import { useStore } from "../store/store";
 import MainApp from "../components/MainApp";
 import * as umamiConfig from "../lib/umami";
-import CookieConsent from "react-cookie-consent";
+import CookieConsent, { Cookies } from "react-cookie-consent";
 import colors from "../styles/colors";
-import { DefaultSeo } from "next-seo";
+import Seo from "../components/Seo";
+import { splitLocalePrefix } from "../../lib/locales";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import { useAtom, useSetAtom } from "jotai";
 import {
@@ -51,6 +52,15 @@ function MyApp({ Component, pageProps }) {
         }
     }, [pageProps.enableEventsFeature, setFeatureFlags]);
 
+    // A visitor who arrives at a URL with a language prefix keeps that
+    // language on the next pages, unless they already chose another one.
+    useEffect(() => {
+        const { locale } = splitLocalePrefix(window.location.pathname);
+        if (locale && !Cookies.get("default_language")) {
+            document.cookie = `default_language=${locale}; path=/`;
+        }
+    }, []);
+
     GetUserRole().then(({ role, isLoggedIn, id, aal }) => {
         setCurrentRole(role);
         setCurrentLoginStatus(isLoggedIn);
@@ -62,7 +72,6 @@ function MyApp({ Component, pageProps }) {
     return (
         <>
             <Head>
-                <title>{t("seo:siteName")}</title>
                 <meta
                     name="viewport"
                     content="width=device-width, initial-scale=1"
@@ -90,28 +99,7 @@ function MyApp({ Component, pageProps }) {
                     <SessionExpiredModal />
                     <CssBaseline />
                     <MainApp>
-                        <DefaultSeo
-                            titleTemplate={`%s | ${t("seo:siteName")}`}
-                            defaultTitle={t("seo:siteName")}
-                            openGraph={{
-                                type: "website",
-                                url: pageProps.href,
-                                site_name: t("seo:siteName"),
-                                images: [
-                                    {
-                                        url: "https://pbs.twimg.com/profile_images/1426648783614619651/p43eLo43_400x400.jpg",
-                                        width: 90,
-                                        height: 90,
-                                        alt: "aletheiaFact logo",
-                                        type: "image/jpg",
-                                    },
-                                ],
-                            }}
-                            twitter={{
-                                site: "@aletheiafact",
-                                cardType: "summary",
-                            }}
-                        />
+                        <Seo />
                         <Component {...pageProps} />
                         <CookieConsent
                             location="bottom"

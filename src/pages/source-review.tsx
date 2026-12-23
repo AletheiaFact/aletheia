@@ -1,8 +1,6 @@
 import { ActionTypes } from "../store/types";
 import AffixButton from "../components/AffixButton/AffixButton";
 import { GetLocale } from "../utils/GetLocale";
-import localConfig from "../../config/localConfig";
-import { getSiteFeatures } from "../utils/siteFeatures";
 import { NextPage } from "next";
 import React from "react";
 import { ReviewTaskMachineProvider } from "../machines/reviewTask/ReviewTaskMachineProvider";
@@ -16,8 +14,7 @@ import { useSetAtom } from "jotai";
 import { currentNameSpace } from "../atoms/namespace";
 import { ReviewTaskTypeEnum } from "../machines/reviewTask/enums";
 import ClaimReviewView from "../components/ClaimReview/ClaimReviewView";
-import { buildReviewRating } from "../utils/buildReviewRating";
-import JsonLd from "../components/JsonLd";
+import Seo from "../components/Seo";
 import { CaptchaClientConfig } from "../types/Captcha";
 
 export interface SourceReviewPageProps {
@@ -37,7 +34,7 @@ export interface SourceReviewPageProps {
 }
 
 const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const setCurrentNameSpace = useSetAtom(currentNameSpace);
     setCurrentNameSpace(props.nameSpace as NameSpaceEnum);
@@ -69,37 +66,14 @@ const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
         )
     );
 
-    const review = source?.props?.classification;
-
-    //TODO: Improve source review schema
-    const { organization } = getSiteFeatures(localConfig);
-    const jsonld = {
-        "@context": "https://schema.org",
-        "@type": "MediaReview",
-        url: organization.url,
-        author: {
-            "@type": "Organization",
-            url: organization.url,
-            sameAs: organization.sameAs,
-        },
-        originalMediaLink: source.href,
-        reviewRating: buildReviewRating({
-            classification: review,
-            classificationMethodology: source?.props?.classificationMethodology,
-            isHidden: claimReview?.isHidden,
-            language: i18n.language,
-            t,
-        }),
-        itemReviewed: {
-            "@type": "CreativeWork",
-            isBasedOnUrl: source.href,
-        },
-        datePublished: claimReview?.date,
-    };
-
     return (
         <>
-            {review && <JsonLd {...jsonld} />}
+            <Seo
+                title={t("seo:sourceReviewTitle", { href: source.href })}
+                description={t("seo:sourceReviewDescription", {
+                    href: source.href,
+                })}
+            />
 
             <ReviewTaskMachineProvider
                 data_hash={source.data_hash}

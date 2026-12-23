@@ -19,5 +19,8 @@
     "createVerificationRequestTitle": "Adicione uma denúncia",
     "createVerificationRequestDescription": "Adiciona uma denúncia na AletheiaFact.org",
     "createEventTitle": "Adicione um evento",
-    "createEventDescription": "Adicione um evento na AletheiaFact.org"
+    "createEventDescription": "Adicione um evento na AletheiaFact.org",
+    "sourceReviewTitle": "Checagem da fonte {{href}}",
+    "sourceReviewDescription": "Veja a checagem da AletheiaFact.org sobre {{href}}",
+    "debateDescription": "Acompanhe e confira o debate {{title}} na AletheiaFact.org"
 }

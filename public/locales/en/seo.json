@@ -19,5 +19,8 @@
     "createVerificationRequestTitle": "Create verification request",
     "createVerificationRequestDescription": "Create verification requests to AletheiaFact.org",
     "createEventTitle": "Create event",
-    "createEventDescription": "Create event to AletheiaFact.org"
+    "createEventDescription": "Create event to AletheiaFact.org",
+    "sourceReviewTitle": "Fact-check of {{href}}",
+    "sourceReviewDescription": "See the AletheiaFact.org check of {{href}}",
+    "debateDescription": "Follow and check the debate {{title}} on AletheiaFact.org"
 }

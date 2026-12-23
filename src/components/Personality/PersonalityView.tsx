@@ -22,9 +22,6 @@ const PersonalityView = ({ personality, href, personalities }) => {
                 description={t("seo:personalityDescription", {
                     name: personality.name,
                 })}
-                openGraph={{
-                    url: href,
-                }}
             />
             <Grid container justifyContent="center">
                 <Grid item sm={11} md={11} lg={9}>

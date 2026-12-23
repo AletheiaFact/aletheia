@@ -78,6 +78,8 @@ const LocalConfigSchema = z.object({
     // organization: the publisher in the ClaimReview and MediaReview JSON-LD.
     organization: z
         .object({
+            // Shown as the author of every check. Default: AletheiaFact.org
+            name: z.string().min(1).optional(),
             url: z.string().url(),
             sameAs: z.array(z.string().url()),
         })

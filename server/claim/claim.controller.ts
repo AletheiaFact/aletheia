@@ -2,10 +2,10 @@ import {
     BadRequestException,
     Controller,
     Get,
+    HttpStatus,
     Logger,
     Post,
     Put,
-    Redirect,
     Req,
     Res,
     Header,
@@ -50,7 +50,7 @@ import { ReviewTaskService } from "../review-task/review-task.service";
 import { TargetModel } from "../history/schema/history.schema";
 import type { ISentenceService } from "../interfaces/sentence.service.interface";
 import type { BaseRequest } from "../types";
-import slugify from "slugify";
+import { deriveSlug } from "../personality/shared/personality.rules";
 import type { IImage, ISentence } from "../interfaces/claim-content.interface";
 import type { IImageService } from "../interfaces/image.service.interface";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
@@ -641,7 +641,6 @@ export class ClaimController {
     }
 
     @Public()
-    @Redirect()
     @ApiTags("pages")
     @Get("claim/:claimSlug")
     @Header("Cache-Control", "max-age=60, must-revalidate")
@@ -660,7 +659,9 @@ export class ClaimController {
         const enableViewReportPreview =
             this.featureFlagService.isEnableViewReportPreview();
 
-        this.redirectBasedOnPersonality(res, claim, namespace);
+        if (this.redirectBasedOnPersonality(res, claim, namespace)) {
+            return;
+        }
 
         const queryObject = Object.assign(parsedUrl.query, {
             claim,
@@ -1003,7 +1004,6 @@ export class ClaimController {
     }
 
     @Public()
-    @Redirect()
     @ApiTags("pages")
     @Get("claim/:claimSlug/sentence/:data_hash")
     @Header("Cache-Control", "max-age=60, must-revalidate")
@@ -1022,27 +1022,32 @@ export class ClaimController {
             undefined,
             false
         );
-        this.redirectBasedOnPersonality(res, claim, namespace, data_hash);
+        if (
+            this.redirectBasedOnPersonality(res, claim, namespace, data_hash)
+        ) {
+            return;
+        }
         const sentence = await this.sentenceService.getByDataHash(data_hash);
 
         await this.returnClaimReviewPage(data_hash, req, res, claim, sentence);
     }
 
+    /** @returns whether the response was redirected */
     private redirectBasedOnPersonality(
         res: Response,
         claim: any,
         namespace: string,
         data_hash: string | null = null
-    ) {
+    ): boolean {
         const { personalities, slug } = claim;
         if (personalities.length <= 0) {
-            return;
+            return false;
         }
 
-        const personalitySlug = slugify(personalities[0].name, {
-            lower: true,
-            strict: true,
-        });
+        // The stored slug, not one derived from the name: Wikidata can change
+        // the name on read, and the page is looked up by the stored slug.
+        const personalitySlug =
+            personalities[0].slug ?? deriveSlug(personalities[0].name);
 
         let redirectUrl =
             namespace !== NameSpaceEnum.Main
@@ -1053,6 +1058,7 @@ export class ClaimController {
             redirectUrl += `/sentence/${data_hash}`;
         }
 
-        return res.redirect(redirectUrl);
+        res.redirect(HttpStatus.MOVED_PERMANENTLY, redirectUrl);
+        return true;
     }
 }

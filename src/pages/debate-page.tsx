@@ -6,6 +6,8 @@ import DebateView from "../components/Debate/DebateView";
 
 import { useDispatch } from "react-redux";
 import actions from "../store/actions";
+import Seo from "../components/Seo";
+import { useTranslation } from "next-i18next";
 import AffixButton from "../components/AffixButton/AffixButton";
 import { NameSpaceEnum } from "../types/Namespace";
 import { useSetAtom } from "jotai";
@@ -25,6 +27,7 @@ const DebatePage: NextPage<any> = ({
     const setCurrentNameSpace = useSetAtom(currentNameSpace);
     setCurrentNameSpace(nameSpace);
     const dispatch = useDispatch();
+    const { t } = useTranslation();
     dispatch(actions.setSitekey(sitekey));
     dispatch(actions.setCaptchaConfig(captcha));
     dispatch(
@@ -40,6 +43,12 @@ const DebatePage: NextPage<any> = ({
 
     return (
         <>
+            <Seo
+                title={claim.title}
+                description={t("seo:debateDescription", {
+                    title: claim.title,
+                })}
+            />
             <AffixButton />
             <DebateView claim={claim} />;
         </>

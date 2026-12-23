@@ -3,6 +3,7 @@ import type { LocalConfig } from "../../config/localConfig.schema";
 export type SiteOrganization = NonNullable<LocalConfig["organization"]>;
 
 export const DEFAULT_ORGANIZATION: SiteOrganization = {
+    name: "AletheiaFact.org",
     url: "https://aletheiafact.org",
     sameAs: [
         "https://www.facebook.com/AletheiaFactorg-107521791638412",

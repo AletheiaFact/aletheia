@@ -1,7 +1,6 @@
 import { NextPage } from "next";
 import PersonalityView from "../components/Personality/PersonalityView";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import JsonLd from "../components/JsonLd";
 import { GetLocale } from "../utils/GetLocale";
 import AffixButton from "../components/AffixButton/AffixButton";
 import AdminToolBar from "../components/Toolbar/AdminToolBar";
@@ -44,16 +43,8 @@ const PersonalityPage: NextPage<{
         dispatch(actions.setCaptchaConfig(captcha));
     }, [dispatch, sitekey, captcha]);
 
-    const jsonldContent = {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: personality.name,
-        jobTitle: personality.description,
-        image: personality.image,
-    };
     return (
         <>
-            <JsonLd {...jsonldContent} />
             {isAdmin(role) && (
                 <AdminToolBar
                     content={personality}

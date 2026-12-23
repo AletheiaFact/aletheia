@@ -709,7 +709,7 @@ s    */
                         match,
                         "_id personalities latestRevision isHidden"
                     )
-                        .populate("personalities", "_id name")
+                        .populate("personalities", "_id name slug")
                         .populate("sources", "_id href")
                         .populate({
                             path: "latestRevision",
