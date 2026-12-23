@@ -1,6 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Configuration, OAuth2Api } from "@ory/client";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { User, UserDocument } from "../users/schemas/user.schema";
 import OryService from "./ory/ory.service";
 import { toError } from "../util/error-handling";
 
@@ -16,6 +19,18 @@ export interface AuthenticatedUser {
     namespace?: string;
 }
 
+export interface OryIdentity {
+    id: string;
+    state?: string;
+}
+
+/** The fields of a user document that decide identity and access. */
+export interface IdentityAccount {
+    _id: unknown;
+    oryId: string;
+    role: object;
+}
+
 /**
  * Centralizes Hydra token introspection, identity resolution, and
  * request.user shaping shared by M2MGuard, SessionGuard, and McpAuthGuard.
@@ -26,7 +41,9 @@ export class TokenIdentityService {
 
     constructor(
         private readonly configService: ConfigService,
-        private readonly oryService: OryService
+        private readonly oryService: OryService,
+        @InjectModel(User.name)
+        private readonly userModel: Model<UserDocument>
     ) {}
 
     async introspect(token: string): Promise<Record<string, any> | null> {
@@ -60,14 +77,35 @@ export class TokenIdentityService {
         return traits?.app_affiliation === expected;
     }
 
-    buildIdentityUser(traits: any, state?: string): AuthenticatedUser {
+    /**
+     * Who the caller is and what they may do come from our database. The
+     * identity traits only point at the user document: Ory lets people update
+     * their own traits, so a document is accepted only when it is linked to
+     * this identity.
+     */
+    buildIdentityUser(
+        identity: OryIdentity | undefined,
+        user: IdentityAccount | null | undefined
+    ): AuthenticatedUser | null {
+        if (!identity?.id || !user || user.oryId !== identity.id) {
+            return null;
+        }
+        const id = String(user._id);
         return {
             isM2M: false,
-            _id: traits.user_id,
-            id: traits.user_id,
-            role: traits.role,
-            status: state,
+            _id: id,
+            id,
+            role: { ...(user.role as Record<string, string>) },
+            status: identity.state,
         };
+    }
+
+    private findAccount(oryId: string): Promise<IdentityAccount | null> {
+        return this.userModel
+            .findOne({ oryId })
+            .select("_id oryId role")
+            .lean<IdentityAccount>()
+            .exec();
     }
 
     shapeM2MUser(introspection: Record<string, any>): AuthenticatedUser {
@@ -108,7 +146,6 @@ export class TokenIdentityService {
             return null;
         }
         const traits = identity?.traits;
-        // Deny traits-less identities; buildIdentityUser would throw on them.
         if (!traits) {
             this.logger.warn("Bearer identity has no traits");
             return null;
@@ -121,6 +158,19 @@ export class TokenIdentityService {
             this.logger.warn("Bearer identity is not active");
             return null;
         }
-        return this.buildIdentityUser(traits, identity.state);
+        try {
+            const user = this.buildIdentityUser(
+                identity,
+                await this.findAccount(identity.id)
+            );
+            if (!user) {
+                this.logger.warn("Bearer identity is not linked to a user");
+            }
+            return user;
+        } catch (error) {
+            const err = toError(error);
+            this.logger.error(`User lookup failed: ${err.message}`, err.stack);
+            return null;
+        }
     }
 }

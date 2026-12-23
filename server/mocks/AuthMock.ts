@@ -83,6 +83,7 @@ export const mockOryService = () => ({
 export const mockUsersService = () => ({
     getById: vi.fn<() => Promise<any>>().mockResolvedValue({
         _id: "mongo-user-id-123",
+        oryId: "ory-identity-id",
         name: "Test User",
         role: { main: Roles.Regular },
     }),

@@ -1,6 +1,8 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { TokenIdentityService } from "./token-identity.service";
+import { getModelToken } from "@nestjs/mongoose";
+import { User } from "../users/schemas/user.schema";
 import OryService from "./ory/ory.service";
 
 const mockIntrospect = vi.hoisted(() => vi.fn());
@@ -19,6 +21,11 @@ const config: Record<string, any> = {
     app_affiliation: "aletheia",
 };
 const mockGetIdentity = vi.fn();
+const mockFindOne = vi.fn();
+const linkedUser = (user: Record<string, unknown> | null) =>
+    mockFindOne.mockReturnValue({
+        select: () => ({ lean: () => ({ exec: async () => user }) }),
+    });
 
 describe("TokenIdentityService", () => {
     let service: TokenIdentityService;
@@ -34,6 +41,10 @@ describe("TokenIdentityService", () => {
                 {
                     provide: OryService,
                     useValue: { getIdentity: mockGetIdentity },
+                },
+                {
+                    provide: getModelToken(User.name),
+                    useValue: { findOne: mockFindOne },
                 },
             ],
         }).compile();
@@ -74,6 +85,7 @@ describe("TokenIdentityService", () => {
                 app_affiliation: "aletheia",
             },
         });
+        linkedUser({ _id: "u9", oryId: "id-9", role: { main: "admin" } });
         const user = await service.resolveBearerToken("user-tok");
         expect(mockGetIdentity).toHaveBeenCalledWith("id-9");
         expect(user).toEqual({
@@ -163,6 +175,7 @@ describe("TokenIdentityService", () => {
             state: "active",
             traits: { user_id: "u4", role: { main: "admin" } },
         });
+        linkedUser({ _id: "u4", oryId: "id-4", role: { main: "admin" } });
         expect(await service.resolveBearerToken("x")).toEqual({
             isM2M: false,
             _id: "u4",
@@ -204,12 +217,44 @@ describe("TokenIdentityService", () => {
         expect(service.isAffiliationValid(undefined)).toBe(true);
     });
 
+    it("takes id and role from the linked user, not from the traits", async () => {
+        mockIntrospect.mockResolvedValue({
+            data: { active: true, client_id: "mcp", sub: "id-10" },
+        });
+        mockGetIdentity.mockResolvedValue({
+            id: "id-10",
+            state: "active",
+            traits: {
+                user_id: "someone-else",
+                role: { main: "super-admin" },
+                app_affiliation: "aletheia",
+            },
+        });
+        linkedUser({ _id: "u10", oryId: "id-10", role: { main: "regular" } });
+        expect(await service.resolveBearerToken("x")).toMatchObject({
+            _id: "u10",
+            role: { main: "regular" },
+        });
+        expect(mockFindOne).toHaveBeenCalledWith({ oryId: "id-10" });
+    });
+
+    it("returns null when no user is linked to the identity", async () => {
+        mockIntrospect.mockResolvedValue({
+            data: { active: true, client_id: "mcp", sub: "id-11" },
+        });
+        mockGetIdentity.mockResolvedValue({
+            id: "id-11",
+            state: "active",
+            traits: { user_id: "u1", app_affiliation: "aletheia" },
+        });
+        linkedUser(null);
+        expect(await service.resolveBearerToken("x")).toBeNull();
+    });
+
     it("buildIdentityUser shapes the session/user object", () => {
+        const user = { _id: "u1", oryId: "id-1", role: { main: "reviewer" } };
         expect(
-            service.buildIdentityUser(
-                { user_id: "u1", role: { main: "reviewer" } },
-                "active"
-            )
+            service.buildIdentityUser({ id: "id-1", state: "active" }, user)
         ).toEqual({
             isM2M: false,
             _id: "u1",
@@ -217,5 +262,7 @@ describe("TokenIdentityService", () => {
             role: { main: "reviewer" },
             status: "active",
         });
+        expect(service.buildIdentityUser({ id: "id-2" }, user)).toBeNull();
+        expect(service.buildIdentityUser(undefined, user)).toBeNull();
     });
 });
