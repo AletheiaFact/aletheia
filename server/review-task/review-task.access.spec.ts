@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { ReviewTaskService } from "./review-task.service";
 
 const SELF = "5f0000000000000000000001";
@@ -187,5 +187,33 @@ describe("ReviewTaskService chosen people", () => {
         });
         await save({ reviewerId: PERSON });
         expect(String(saved[0].reviewerId)).toBe(PERSON);
+    });
+});
+
+describe("ReviewTaskService edit access", () => {
+    const ask = async (role: Record<string, string>, stored = true) => {
+        const { service } = build({ user: { _id: SELF, role } });
+        if (!stored) {
+            vi.spyOn(service, "getReviewTaskByDataHash").mockResolvedValue(
+                null as any
+            );
+        }
+        return service.assertEditAccess("h");
+    };
+
+    it("is for the staff of the task's name space", async () => {
+        await expect(ask({ main: "fact-checker" })).resolves.toBeUndefined();
+        for (const role of [{ main: "regular" }, { other: "admin" }]) {
+            await expect(ask(role)).rejects.toBeInstanceOf(ForbiddenException);
+        }
+    });
+
+    it("is for any staff before the task is stored", async () => {
+        await expect(
+            ask({ other: "reviewer" }, false)
+        ).resolves.toBeUndefined();
+        await expect(ask({ main: "regular" }, false)).rejects.toBeInstanceOf(
+            ForbiddenException
+        );
     });
 });

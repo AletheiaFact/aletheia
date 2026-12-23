@@ -934,6 +934,16 @@ export class ReviewTaskService {
         };
     }
 
+    /** A task is written before it is stored, by staff of any name space. */
+    async assertEditAccess(data_hash: string): Promise<void> {
+        const reviewTask = await this.getReviewTaskByDataHash(data_hash);
+        const roles = this.req.user?.role ?? {};
+        const nameSpace = Object.keys(roles).find((slug) =>
+            isNameSpaceStaff(this.req, slug)
+        );
+        this._assertMayWorkOn(reviewTask ?? { nameSpace });
+    }
+
     private _assertMayWorkOn(task: { nameSpace?: string; machine?: Machine }) {
         if (!mayWorkOnTask(this.req, task)) {
             throw new ForbiddenException(

@@ -22,6 +22,7 @@ const LOGIN_ONLY_ROUTES = [
     "GET /:namespace?/api/reviewtask",
     "GET /:namespace?/api/reviewtask-methodology",
     "GET /:namespace?/api/reviewtask/:id",
+    "GET /:namespace?/api/reviewtask/edit-access/:data_hash",
     "GET /:namespace?/api/reviewtask/editor-content/:data_hash",
     "GET /:namespace?/api/source/:id",
     "GET /:namespace?/api/user",
