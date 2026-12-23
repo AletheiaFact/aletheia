@@ -8,7 +8,6 @@ import ClassificationScale from "./ClassificationScale";
 import ContactEmail from "./ContactEmail";
 import ToBePublished from "./ToBePublished";
 import {
-    Donate,
     FundingByYear,
     Governance,
     LegalIdentity,
@@ -100,24 +99,14 @@ const InstitutionalPageStyle = styled.div`
     .institutional-table tfoot td {
         font-weight: 600;
     }
-
-    .institutional-contact,
-    .institutional-donate {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px;
-    }
 `;
 
 const widgets: Record<InstitutionalWidgetId, React.ReactNode> = {
     classificationScale: <ClassificationScale />,
     contactEmail: <ContactEmail />,
-    correctionRequest: <ContactEmail request="correctionsPolicy" />,
     legalIdentity: <LegalIdentity />,
     governance: <Governance />,
     fundingByYear: <FundingByYear />,
-    donate: <Donate />,
 };
 
 const PendingText = ({ text }: { text: string }) => (

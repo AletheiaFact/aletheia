@@ -3,24 +3,28 @@
     "lead": "Who maintains AletheiaFact.org, how it is governed, where its money comes from and how it stays independent of its funders.",
     "identity": {
         "title": "Legal identity",
-        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The platform does not charge readers or contributors. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
+        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
         "paidPending": "[[NEEDS: whether anyone is paid by the organisation or through an agreement with it (employee, contractor, intern stipend, scholarship), and how many people, from the board]]"
     },
     "governance": {
         "title": "Governance and organisational structure",
-        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports, reviewers publish them, and administrators manage roles and content."
+        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports. A report is published by the reviewer assigned to it or by an administrator. Administrators manage roles and content: they can publish any report, their own included, hide or delete a published fact-check, and correct the text of a claim."
     },
     "funding": {
         "title": "Funding sources",
-        "donations": "AletheiaFact.org relies on donations from its community. In 2026 we also launched a crowdfunding campaign on the Catarse platform for the \"Meu Candidato\" project. The site carries no advertising and has no subscriptions.",
-        "table": "For each financial year, we list every source of income, the amount received and its share of the year's income. Totals and shares are calculated from the amounts.",
+        "donations": "The only fundraising on record is this site's request for donations and a crowdfunding campaign launched in 2026 on the Catarse platform for the “Meu Candidato” project. What either raised, which entity received the crowdfunding money, and whether there was any other income will be stated here when the accounts for each year are ready. The site carries no advertising and has no subscriptions.",
+        "table": "For each financial year, this page will list every source of income, the amount received and its share of the year's income, once accounts exist; none has been published for any year. Totals and shares will be calculated from the amounts.",
         "incomePending": "[[NEEDS: the income of each financial year since 2022, by source, with amounts, from the treasurer]]",
         "crowdfundingPending": "[[NEEDS: the result of the 2026 \"Meu Candidato\" crowdfunding campaign (amount received and in which entity's name), from the treasurer]]"
     },
     "independence": {
         "title": "Independence from funders",
-        "verdicts": "Funders have no influence over our fact-checks, their conclusions or their ratings. This is a commitment of our <0>Code of Conduct</0>, which also requires every funding source to be public.",
-        "logos": "No funder's name or logo appears on a fact-check."
+        "verdicts": "Our <0>Code of Conduct</0> states that funders have no influence over fact-checks and reports, and commits us to transparency about every source of funding. Our funding sources are not published yet (see “Funding sources” above), and no statement on how that independence is ensured has been adopted yet."
+    },
+    "partnerships": {
+        "title": "Partnerships",
+        "list": "The institutions we have partnerships with are named on our <0>About page</0>. What each partnership consists of will be stated here.",
+        "pending": "[[NEEDS: what each partnership consists of and whether it involves money or in-kind support, from the board]]"
     },
     "licences": {
         "title": "Licences",
@@ -29,7 +33,8 @@
     },
     "donate": {
         "title": "How to donate",
-        "how": "You can donate online or by PIX."
+        "how": "Donations are received through our <0>donation page</0>. Who holds the account that receives them and how donations are recorded will be published here with the accounts.",
+        "holderPending": "[[NEEDS: who holds the account that receives donations and how they are recorded, from the treasurer]]"
     },
     "contact": {
         "title": "Contact",
@@ -39,9 +44,7 @@
         "legalName": "Legal name",
         "legalForm": "Legal form",
         "taxId": "Tax registration",
-        "address": "Registered address",
         "founded": "Founded on",
-        "statute": "Statute",
         "structure": "Governing bodies",
         "board": "Board members",
         "editorialControl": "Editorial control",

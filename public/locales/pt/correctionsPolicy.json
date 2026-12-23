@@ -1,33 +1,32 @@
 {
-    "title": "Política de correções",
-    "lead": "O que acontece quando uma checagem publicada na AletheiaFact.org é questionada ou está errada, e como pedir uma correção.",
+    "title": "Como as correções funcionam hoje",
+    "lead": "A AletheiaFact.org ainda não adotou uma política de correções; uma proposta foi redigida para a Diretoria Executiva a ser eleita. Esta página descreve o que acontece hoje quando uma checagem publicada é questionada ou está errada, e dará lugar à política quando ela for adotada.",
     "request": {
         "title": "Como pedir uma correção",
-        "how": "Se você acredita que uma checagem publicada contém um erro nos fatos, nas fontes, na classificação ou na transcrição da fala, escreva para nós. Qualquer pessoa pode pedir, inclusive a pessoa cuja fala foi checada. Inclua, por favor:",
+        "how": "A plataforma ainda não tem um canal próprio para pedidos de correção. O único endereço de contato do site é o indicado abaixo; quem o lê e em que prazo um pedido é respondido ainda não foi publicado. Qualquer pessoa pode escrever, inclusive a pessoa cuja fala foi checada. Um pedido sobre um erro nos fatos, nas fontes, na classificação ou na transcrição da fala deve trazer:",
         "address": "o endereço (URL) da checagem;",
         "error": "o que você considera errado;",
         "evidence": "as evidências que sustentam a correção, com links.",
-        "button": "Pedir uma correção",
-        "subject": "Pedido de correção",
-        "deadlinePending": "[[NEEDS: os prazos para confirmar o recebimento e responder a um pedido de correção, from the board]]"
+        "readerPending": "[[NEEDS: quem lê o endereço de contato e responde aos pedidos de correção, da diretoria]]",
+        "deadlinePending": "[[NEEDS: os prazos para confirmar o recebimento e responder a um pedido de correção, da diretoria]]"
     },
     "commitment": {
-        "title": "Nosso compromisso",
-        "codeOfConduct": "O nosso <0>Código de Conduta</0> compromete a AletheiaFact.org com uma política de correção aberta e honesta: as correções são feitas com transparência e a versão mais atualizada é a que fica disponível ao público. Quando um erro dos nossos revisores é confirmado, a verificação é avaliada por um comitê responsável, que emite um parecer à comunidade.",
-        "committeePending": "[[NEEDS: quem compõe o comitê que avalia os pedidos de correção, como ele decide e onde os seus pareceres são publicados, from the board]]"
+        "title": "O que o Código de Conduta prevê",
+        "codeOfConduct": "O nosso <0>Código de Conduta</0> prevê a publicação de políticas de correção, transparência nas correções e que a versão mais atualizada fique disponível ao público. Prevê também que, quando for verificado um erro dos nossos revisores, a verificação seja avaliada por um comitê responsável, que emitirá um parecer à comunidade. A política ainda não foi adotada, e a composição do comitê não está publicada.",
+        "committeePending": "[[NEEDS: quem compõe o comitê que avalia os pedidos de correção, como ele decide e onde os seus pareceres são publicados, da diretoria]]"
     },
     "today": {
         "title": "O que a plataforma faz hoje",
         "final": "A publicação é a etapa final do fluxo de revisão: depois de publicada, a checagem não tem, na plataforma, uma função para editar o relatório. Os administradores podem tomar as seguintes ações:",
-        "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. A checagem oculta sai das listas públicas: quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada. Ela pode ser restaurada depois.",
-        "delete": "Excluir uma checagem. Ela deixa de aparecer no site, e o seu registro é mantido no banco de dados.",
-        "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida.",
-        "history": "Cada uma dessas ações é registrada no histórico da plataforma com data e autor, como toda etapa de uma checagem. O histórico pode ser consultado por membros logados.",
+        "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. Quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada; quem está logado e não é administrador vê o aviso “Este relatório está oculto”, com o motivo, se ele foi informado; o aviso não é exibido para administradores. O relatório continua legível no endereço da frase. A checagem pode ser restaurada depois.",
+        "delete": "Excluir uma checagem. Ela sai das listas do site, e o seu registro é mantido no banco de dados.",
+        "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida. O texto corrigido passa a aparecer nas checagens publicadas, sem aviso para ninguém.",
+        "history": "Cada uma dessas ações é registrada no histórico da plataforma com data e autor, como toda etapa de uma checagem. O histórico só pode ser consultado por quem está logado na plataforma; quem não está logado não tem uma página que mostre o histórico de uma checagem.",
         "gap": "A plataforma ainda não publica uma versão corrigida do relatório com um aviso de correção na mesma página, nem uma lista pública de correções.",
-        "markingPending": "[[NEEDS: como uma correção é sinalizada na checagem corrigida e onde a lista de correções é publicada, from the board and the product team]]"
+        "markingPending": "[[NEEDS: como uma correção é sinalizada na checagem corrigida e onde a lista de correções é publicada, da diretoria e da equipe de produto]]"
     },
     "escalation": {
         "title": "Se você discordar da resposta",
-        "pending": "[[NEEDS: a quem o solicitante pode recorrer quando discorda da decisão sobre um pedido de correção, from the board]]"
+        "pending": "[[NEEDS: a quem o solicitante pode recorrer quando discorda da decisão sobre um pedido de correção, da diretoria]]"
     }
 }

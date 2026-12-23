@@ -6,7 +6,7 @@ import type { TransparencyDataInput } from "./transparency.schema";
  * Fill in only values taken from the statute, the board minutes or the
  * approved accounts. A value that is left out is shown as "to be published";
  * totals and shares of income are computed from the amounts, never typed.
- * The CNPJ, the address and the statute link stay in the footer locale
+ * The CNPJ stays in the footer locale
  * (public/locales/<lang>/footer.json), which this page reuses.
  * People (governance.board, governance.editorialTeam) are published only
  * with their consent.
@@ -33,10 +33,10 @@ export const transparencyData: TransparencyDataInput = {
         foundedOn: "2022-01-20",
     },
     governance: {
-        // Statute, Arts. 9, 10, 12 and 19
+        // Statute, Arts. 9, 10 (I and VII), 12 (I) and 19
         structure: {
-            pt: "Assembleia Geral, órgão deliberativo e consultivo formado pelos membros, e Diretoria Executiva, órgão executivo com quatro cargos (Presidente, Vice-presidente, Secretário e Tesoureiro), eleita pela Assembleia Geral para mandatos de um ano e não remunerada (estatuto, Arts. 9, 10, 12 e 19)",
-            en: "the General Assembly, the deliberative and consultative body formed by the members, and the Executive Board, the executive body of four officers (President, Vice-President, Secretary and Treasurer), elected by the General Assembly for one-year terms and unpaid (statute, Arts. 9, 10, 12 and 19)",
+            pt: "o estatuto prevê dois órgãos: a Assembleia Geral, órgão deliberativo e consultivo formado pelos membros, e a Diretoria Executiva, órgão executivo com quatro cargos (Presidente, Vice-presidente, Secretário e Tesoureiro), eleita pela Assembleia Geral para mandatos de um ano (estatuto, Arts. 9, 10, VII, 12, I, e 19); o estatuto proíbe qualquer remuneração aos seus integrantes (Art. 10, I)",
+            en: "the statute provides for two bodies: the General Assembly, the deliberative and consultative body formed by the members, and the Executive Board, the executive body of four officers (President, Vice-President, Secretary and Treasurer), elected by the General Assembly for one-year terms (statute, Arts. 9, 10 VII, 12 I and 19); the statute forbids any pay to its members (Art. 10, I)",
         },
     },
     funding: {
