@@ -4,6 +4,7 @@ export * from "./namespace";
 export * from "./timeline";
 export * from "./timestamps";
 export * from "./durations";
+export * from "./stage-history";
 export * from "./task-metrics";
 export * from "./claims";
 export * from "./stats";
