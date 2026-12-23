@@ -197,19 +197,22 @@ export function stalePendingTaskFields(
 
 const INTERNAL_FIELDS = ["email", "auditLog"];
 
+function dropInternalFields(item: any): void {
+    if (!item || typeof item !== "object") return;
+    for (const field of INTERNAL_FIELDS) delete item[field];
+    if (Array.isArray(item.group?.content)) {
+        item.group.content.forEach(dropInternalFields);
+    }
+}
+
 /**
  * A verification request as pages and lists send it: the same JSON without the
- * fields only the server works with, also on the members of its group.
+ * fields only the server works with, also on the members of its group, which
+ * may bring their own group along.
  */
 export function toResponseVerificationRequest(verificationRequest: any): any {
     if (!verificationRequest) return verificationRequest;
     const json = JSON.parse(JSON.stringify(verificationRequest));
-    const members = Array.isArray(json.group?.content)
-        ? json.group.content
-        : [];
-    for (const item of [json, ...members]) {
-        if (!item || typeof item !== "object") continue;
-        for (const field of INTERNAL_FIELDS) delete item[field];
-    }
+    dropInternalFields(json);
     return json;
 }

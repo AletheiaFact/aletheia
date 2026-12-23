@@ -205,6 +205,23 @@ describe("toResponseVerificationRequest", () => {
         });
     });
 
+    it("follows the groups of the members", () => {
+        const member = { _id: "c", email: "reader@example.org" };
+        expect(
+            toResponseVerificationRequest({
+                _id: "a",
+                group: {
+                    content: [{ _id: "b", group: { content: [member] } }],
+                },
+            })
+        ).toEqual({
+            _id: "a",
+            group: {
+                content: [{ _id: "b", group: { content: [{ _id: "c" }] } }],
+            },
+        });
+    });
+
     it("serializes a document through its own toJSON", () => {
         const document = { toJSON: () => ({ _id: "a", email: "x" }) };
         expect(toResponseVerificationRequest(document)).toEqual({ _id: "a" });
