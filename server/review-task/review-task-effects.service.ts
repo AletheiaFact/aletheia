@@ -9,10 +9,12 @@ import { TypeModel } from "../state-event/schema/state-event.schema";
 import { StateEventService } from "../state-event/state-event.service";
 import type { BaseRequest } from "../types";
 import type { Machine } from "./dto/create-review-task.dto";
+import { ReviewTaskStageHistoryService } from "./review-task-stage-history.service";
 
 /**
  * What a review-task transition records besides the task itself: the
- * history entry, the state event, and on publish the Report and ClaimReview.
+ * history entry (and the task's stateHistory, derived from it), the state
+ * event, and on publish the Report and ClaimReview.
  * Shared by the web path (ReviewTaskService) and the work queue
  * (ReviewTaskQueueService) so both leave the same trail.
  */
@@ -23,7 +25,8 @@ export class ReviewTaskEffectsService {
         private claimReviewService: ClaimReviewService,
         @Inject("ReportService") private reportService: IReportService,
         private historyService: HistoryService,
-        private stateEventService: StateEventService
+        private stateEventService: StateEventService,
+        private stageHistory: ReviewTaskStageHistoryService
     ) {}
 
     async recordHistory(newReviewTask: any, previousReviewTask: any = null) {
@@ -58,6 +61,7 @@ export class ReviewTaskEffectsService {
         );
 
         await this.historyService.createHistory(history as any);
+        await this.stageHistory.refresh(newReviewTask._id);
     }
 
     recordStateEvent(newReviewTask: any) {

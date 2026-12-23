@@ -26,6 +26,7 @@ const build = (role: string, storedReviewerId?: string) => {
         { create: async () => ({}) } as any,
         { create: async (r: unknown) => (reports.push(r), r) } as any,
         {} as any,
+        {} as any,
         {} as any
     );
     vi.spyOn(effects, "recordHistory").mockResolvedValue(undefined);
