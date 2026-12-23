@@ -230,7 +230,6 @@ Topic is **global** (no `nameSpace` on the Mongo schema). Its Mongo schema has *
 
 | Behavior | Mongo (authoritative, untouched) | Postgres | Why |
 |---|---|---|---|
-| `listAll` | `$lookup` users (holders) + images, image unwound | `NotImplementedError` (501) | needs the users table (Phase 4); the image table landed in Phase 2 MR 2a. Returning rows without the lookups would silently drop data |
 | invalid `image._id` on create/update | `new Types.ObjectId(x)` → BSONError 500 | non-uuid → 22P02 → 500 | parity today; Phase 10 may add a 22P02→400 mapping |
 | unknown body keys reaching the service (`created_at`, `users`) | dropped by the strict Mongoose schema | never selected into the insert/update | same observable result |
 | `getById` / `update` on missing id | `null` | `null` | kept (controller 404s on `update`); no normalization |
