@@ -9,6 +9,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { Configuration, FrontendApi } from "@ory/client";
 import { NameSpaceService } from "./name-space.service";
+import { isHealthCheckUrl } from "../../health/health-paths";
 
 @Injectable({ scope: Scope.REQUEST })
 export class NameSpaceGuard implements CanActivate {
@@ -19,6 +20,10 @@ export class NameSpaceGuard implements CanActivate {
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest();
+        if (isHealthCheckUrl(request.url)) {
+            return true;
+        }
+
         const oryConfig = new Configuration({
             basePath: this.configService.get<string>("ory.url"),
             accessToken: this.configService.get<string>("ory.access_token"),

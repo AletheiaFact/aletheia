@@ -12,6 +12,7 @@ import { UsersService } from "../../server/users/users.service";
 import { ConfigService } from "@nestjs/config";
 import { toError } from "../util/error-handling";
 import { TokenIdentityService } from "./token-identity.service";
+import { isHealthCheckUrl } from "../health/health-paths";
 
 /**
  * Hard deadline for the Ory session lookup. It is an abort signal, not the
@@ -19,13 +20,6 @@ import { TokenIdentityService } from "./token-identity.service";
  * connects and so does not cover DNS resolution or the TCP handshake.
  */
 export const ORY_REQUEST_TIMEOUT_MS = 5000;
-
-/**
- * Kubernetes liveness/readiness probe path. It skips the Ory session lookup:
- * a slow or failing lookup here (e.g. a DNS outage) fails the probe and takes
- * the pod out of the load balancer, although the app itself is healthy.
- */
-const HEALTH_CHECK_PATH = "/api/health";
 
 type SessionLookupFailure = "unauthenticated" | "unreachable" | "unexpected";
 
@@ -157,7 +151,7 @@ export class SessionGuard extends BaseGuard {
         const request = httpContext.getRequest();
         const response = httpContext.getResponse();
 
-        if (request.url.split("?")[0] === HEALTH_CHECK_PATH) {
+        if (isHealthCheckUrl(request.url)) {
             return true;
         }
 

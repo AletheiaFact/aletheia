@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { SessionGuard } from "./session.guard";
 import { M2MGuard } from "./m2m.guard";
+import { isHealthCheckUrl } from "../health/health-paths";
 
 @Injectable({ scope: Scope.REQUEST })
 export class SessionOrM2MGuard implements CanActivate {
@@ -15,6 +16,10 @@ export class SessionOrM2MGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+        if (isHealthCheckUrl(context.switchToHttp().getRequest().url)) {
+            return true;
+        }
+
         const m2mOk = await this.m2mGuard.canActivate(context);
         if (m2mOk) {
             return true;

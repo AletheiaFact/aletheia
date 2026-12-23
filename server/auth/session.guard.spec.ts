@@ -314,7 +314,12 @@ describe("SessionGuard", () => {
     });
 
     describe("health probe", () => {
-        it.each(["/api/health", "/api/health?probe=readiness"])(
+        it.each([
+            "/api/health",
+            "/api/health?probe=readiness",
+            "/api/health/live",
+            "/api/health/ready",
+        ])(
             "should allow %s without calling Ory",
             async (url) => {
                 mockToSession.mockRejectedValue(oryNetworkError("EAI_AGAIN"));
