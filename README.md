@@ -91,6 +91,12 @@ cp config/localConfig.example.ts config/localConfig.ts
 yarn build
 ```
 
+## Health checks
+
+`GET /api/health/live` says that the process is up. `GET /api/health/ready` also
+checks the database and Ory Kratos. [DEPLOYMENT.md](DEPLOYMENT.md#health-checks)
+explains the responses and how Kubernetes uses them.
+
 ## Configuring Ory
 
 ### Local environment

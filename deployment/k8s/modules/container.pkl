@@ -49,17 +49,23 @@ container: PodSpec.Container = new {
         }
     }
 
+    // Readiness fails only when the database does not answer; a Kratos outage
+    // answers 200 "degraded" (see the health checks in DEPLOYMENT.md). A pod
+    // leaves the load balancer after 3 failures in a row, about 30 s, so a
+    // MongoDB failover does not take every pod out at once.
     readinessProbe {
         httpGet {
-            path = "/api/health"
+            path = "/api/health/ready"
             port = podPort
         }
         initialDelaySeconds = 50
         timeoutSeconds = 5
+        periodSeconds = 10
+        failureThreshold = 3
     }
     livenessProbe {
         httpGet {
-            path = "/api/health"
+            path = "/api/health/live"
             port = podPort
         }
         initialDelaySeconds = 50
