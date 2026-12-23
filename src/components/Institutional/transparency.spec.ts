@@ -4,7 +4,10 @@ import {
     TransparencyDataInput,
     TransparencyDataSchema,
     buildFundingViews,
+    formatLongDate,
     parseTransparencyData,
+    pendingFundingRows,
+    sourceName,
     sourcesWithoutYear,
 } from "./transparency.schema";
 
@@ -75,6 +78,23 @@ describe("transparency data file", () => {
 
     it("accepts a filled file", () => {
         expect(issuesOf(filled)).toEqual([]);
+    });
+
+    it("accepts a source named in both languages", () => {
+        expect(
+            issuesOf(
+                withFunding({
+                    sources: [
+                        {
+                            id: "campaign",
+                            kind: "other",
+                            name: { pt: "Campanha", en: "Campaign" },
+                        },
+                    ],
+                    years: [],
+                })
+            )
+        ).toEqual([]);
     });
 });
 
@@ -175,6 +195,24 @@ describe("TransparencyDataSchema rejects", () => {
         ).toHaveLength(1);
     });
 
+    it("a source named in only one language", () => {
+        const issues = issuesOf(
+            withFunding({
+                sources: [
+                    {
+                        id: "campaign",
+                        kind: "other",
+                        name: { pt: "Campanha" },
+                    },
+                ],
+                years: [],
+            } as any)
+        );
+        expect(issues.map((issue) => issue.path.join("."))).toEqual([
+            "funding.sources.0.name",
+        ]);
+    });
+
     it("a board member without a role in both languages", () => {
         expect(
             issuesOf({
@@ -257,5 +295,103 @@ describe("funding views", () => {
                 ({ id }) => id
             )
         ).toEqual(["grant-y"]);
+    });
+});
+
+describe("income still to be published", () => {
+    const pendingYear = { year: 2026, entries: [{ source: "grant-y" }] };
+    const data = parseTransparencyData(
+        withFunding({ years: [...filled.funding.years, pendingYear] })
+    );
+    const rowsOf = (value: typeof data) =>
+        pendingFundingRows(value).map(({ source, year }) => [source.id, year]);
+
+    it("gives no table of its own to a year with no figure", () => {
+        expect(buildFundingViews(data).map(({ year }) => year)).toEqual([
+            2025, 2024,
+        ]);
+    });
+
+    it("lists that year's entries with the year", () => {
+        expect(rowsOf(data)).toEqual([["grant-y", 2026]]);
+    });
+
+    it("lists the sources no year reports first, without a year, then the years, most recent first", () => {
+        const years = [
+            { year: 2025, entries: [{ source: "grant-x" }] },
+            {
+                year: 2026,
+                entries: [{ source: "donations" }, { source: "grant-x" }],
+            },
+        ];
+        expect(rowsOf(parseTransparencyData(withFunding({ years })))).toEqual([
+            ["grant-y", undefined],
+            ["donations", 2026],
+            ["grant-x", 2026],
+            ["grant-x", 2025],
+        ]);
+    });
+
+    it("keeps the table of a year that has its accounts or one amount", () => {
+        const years = [
+            {
+                year: 2026,
+                accountsUrl: "https://example.org/2026.pdf",
+                entries: [{ source: "grant-y" }],
+            },
+            {
+                year: 2025,
+                entries: [
+                    { source: "donations", amount: 0 },
+                    { source: "grant-x" },
+                ],
+            },
+        ];
+        const partly = parseTransparencyData(withFunding({ years }));
+        expect(buildFundingViews(partly).map(({ year }) => year)).toEqual([
+            2026, 2025,
+        ]);
+        expect(rowsOf(partly)).toEqual([]);
+    });
+
+    it("has nothing to list when the file is empty", () => {
+        expect(pendingFundingRows(EMPTY_TRANSPARENCY_DATA)).toEqual([]);
+    });
+});
+
+describe("sourceName", () => {
+    const [donations, grantX] = parseTransparencyData(filled).funding.sources;
+
+    it("returns the same name in both languages when it is a plain string", () => {
+        expect([sourceName(grantX, "pt"), sourceName(grantX, "en")]).toEqual([
+            "Foundation X",
+            "Foundation X",
+        ]);
+    });
+
+    it("returns the name of the page's language", () => {
+        const source = {
+            id: "campaign",
+            kind: "other" as const,
+            name: { pt: "Campanha", en: "Campaign" },
+        };
+        expect([sourceName(source, "pt"), sourceName(source, "en")]).toEqual([
+            "Campanha",
+            "Campaign",
+        ]);
+    });
+
+    it("returns nothing for a category, which is shown by its kind", () => {
+        expect(sourceName(donations, "pt")).toBeUndefined();
+    });
+});
+
+describe("formatLongDate", () => {
+    it("writes the date in full in each language, without shifting the day", () => {
+        expect(formatLongDate("2022-01-20", "pt")).toBe(
+            "20 de janeiro de 2022"
+        );
+        expect(formatLongDate("2022-01-20", "en")).toBe("20 January 2022");
+        expect(formatLongDate("2022-01-01", "en")).toBe("1 January 2022");
     });
 });

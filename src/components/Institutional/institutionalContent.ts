@@ -104,7 +104,8 @@ export const institutionalContent: Record<
                     paragraph("review.publication"),
                     paragraph("review.crossCheckChoice"),
                     paragraph("review.crossCheckPending"),
-                    paragraph("review.volunteers"),
+                    paragraph("review.volunteers", [CODE_OF_CONDUCT]),
+                    paragraph("review.paidPending"),
                     paragraph("review.history"),
                 ],
             },
@@ -195,6 +196,7 @@ export const institutionalContent: Record<
                 id: "identity",
                 blocks: [
                     paragraph("identity.nonProfit"),
+                    paragraph("identity.paidPending"),
                     widget("legalIdentity"),
                 ],
             },
@@ -211,6 +213,8 @@ export const institutionalContent: Record<
                     paragraph("funding.donations"),
                     paragraph("funding.table"),
                     widget("fundingByYear"),
+                    paragraph("funding.incomePending"),
+                    paragraph("funding.crowdfundingPending"),
                 ],
             },
             {

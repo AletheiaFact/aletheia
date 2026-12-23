@@ -144,6 +144,7 @@ describe("institutional pages", () => {
                 "editorialTeam",
                 "income",
                 "incomeByYear",
+                "year",
                 "source",
                 "amount",
                 "share",

@@ -19,7 +19,7 @@
     "today": {
         "title": "What the platform does today",
         "final": "Publication is the final step of the review workflow: once a fact-check is published, the platform has no function for editing its report. Administrators can take the following actions:",
-        "hide": "Hide a fact-check, recording the reason. A hidden fact-check leaves the public lists and its report is no longer shown to readers; it can be restored later.",
+        "hide": "Hide a fact-check. The web form asks for a reason; the server does not require one. A hidden fact-check leaves the public lists: a reader who is not logged in sees the sentence with no rating and no notice that a fact-check was hidden. It can be restored later.",
         "delete": "Delete a fact-check. It no longer appears on the site, and its record is kept in the database.",
         "claimText": "Correct the text of a claim, for example a transcription error. The fact-checks of its sentences are kept, and a sentence with a published fact-check cannot be removed.",
         "history": "Each of these actions is recorded in the platform's history with its date and author, like every step of a check. The history can be consulted by logged-in members.",

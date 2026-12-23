@@ -3,7 +3,8 @@
     "lead": "Quem mantém a AletheiaFact.org, como ela é governada, de onde vem o seu dinheiro e como ela se mantém independente dos seus financiadores.",
     "identity": {
         "title": "Identidade jurídica",
-        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. Todo o conteúdo da plataforma é produzido por voluntários; a plataforma não remunera os seus colaboradores e não cobra de leitores nem de colaboradores."
+        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. A plataforma não cobra de leitores nem de colaboradores. O estatuto proíbe qualquer remuneração aos integrantes dos órgãos administrativos da entidade (Art. 10, I).",
+        "paidPending": "[[NEEDS: se alguma pessoa é remunerada pela organização ou por meio de acordo com ela (empregado, prestador de serviço, auxílio de estágio, bolsa), e quantas, from the board]]"
     },
     "governance": {
         "title": "Governança e estrutura organizacional",
@@ -11,8 +12,10 @@
     },
     "funding": {
         "title": "Fontes de financiamento",
-        "donations": "A AletheiaFact.org depende de doações da sua comunidade. O site não tem anúncios nem assinaturas.",
-        "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores."
+        "donations": "A AletheiaFact.org depende de doações da sua comunidade. Em 2026, lançamos também uma campanha de financiamento coletivo na plataforma Catarse para o projeto “Meu Candidato”. O site não tem anúncios nem assinaturas.",
+        "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores.",
+        "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, from the treasurer]]",
+        "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), from the treasurer]]"
     },
     "independence": {
         "title": "Independência em relação aos financiadores",
@@ -45,6 +48,7 @@
         "editorialTeam": "Equipe editorial",
         "income": "Receita em {{year}}",
         "incomeByYear": "Receita por fonte e por ano",
+        "year": "Ano",
         "source": "Fonte",
         "amount": "Valor recebido",
         "share": "Participação na receita",

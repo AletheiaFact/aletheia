@@ -20,8 +20,9 @@ const FundingSourceSchema = z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/, { error: "Invalid source id" }),
     kind: z.enum(FUNDING_SOURCE_KINDS),
     // The funder's name. Leave it out for a category of many small
-    // contributions, such as individual donations.
-    name: nonEmptyText(200).optional(),
+    // contributions, such as individual donations. A name that is not the
+    // same in both languages is given as { pt, en }.
+    name: z.union([nonEmptyText(200), localizedText]).optional(),
     url: z.url().optional(),
 });
 
@@ -99,6 +100,27 @@ export type TransparencyData = z.output<typeof TransparencyDataSchema>;
 export type FundingSource = TransparencyData["funding"]["sources"][number];
 export type FundingYear = TransparencyData["funding"]["years"][number];
 export type Person = z.output<typeof PersonSchema>;
+export type TransparencyLanguage = keyof z.output<typeof localizedText>;
+
+/** The source's own name in `language`; none for a category of income. */
+export function sourceName(
+    { name }: FundingSource,
+    language: TransparencyLanguage
+): string | undefined {
+    return typeof name === "string" ? name : name?.[language];
+}
+
+// The pages are written in British English, so an English date is read day
+// first ("20 January 2022").
+const DATE_LOCALES: Record<string, string> = { en: "en-GB" };
+
+/** A `YYYY-MM-DD` date in full, in the page's language. */
+export function formatLongDate(isoDate: string, locale: string): string {
+    return new Intl.DateTimeFormat(DATE_LOCALES[locale] ?? locale, {
+        dateStyle: "long",
+        timeZone: "UTC",
+    }).format(new Date(isoDate));
+}
 
 // What the page shows when the data file does not validate: every value is
 // "to be published", never a partly trusted file.
@@ -152,9 +174,21 @@ export function buildFundingYearView(
     return { year, accountsUrl, rows, total };
 }
 
+// A year has figures once one of its amounts or its accounts are known.
+const hasFigures = ({ entries, accountsUrl }: FundingYear) =>
+    accountsUrl !== undefined ||
+    entries.some((entry) => entry.amount !== undefined);
+
+const mostRecentFirst = (a: FundingYear, b: FundingYear) => b.year - a.year;
+
+/**
+ * One income table per year that has figures, most recent first. A year
+ * with no figure yet is listed by pendingFundingRows instead.
+ */
 export function buildFundingViews(data: TransparencyData): FundingYearView[] {
-    return [...data.funding.years]
-        .sort((a, b) => b.year - a.year)
+    return data.funding.years
+        .filter(hasFigures)
+        .sort(mostRecentFirst)
         .map((year) => buildFundingYearView(year, data.funding.sources));
 }
 
@@ -166,4 +200,35 @@ export function sourcesWithoutYear(data: TransparencyData): FundingSource[] {
         )
     );
     return data.funding.sources.filter(({ id }) => !reported.has(id));
+}
+
+export interface PendingFundingRow {
+    source: FundingSource;
+    // Left out when no year reports the source yet
+    year?: number;
+}
+
+/**
+ * Income whose amounts are all still to be published, as the rows of one
+ * table: the sources no year reports yet, then the entries of the years
+ * with no figure, most recent first.
+ */
+export function pendingFundingRows(
+    data: TransparencyData
+): PendingFundingRow[] {
+    const { sources, years } = data.funding;
+    return [
+        ...sourcesWithoutYear(data).map((source) => ({ source })),
+        ...years
+            .filter((year) => !hasFigures(year))
+            .sort(mostRecentFirst)
+            .flatMap(({ year, entries }) =>
+                entries.flatMap((entry) => {
+                    const source = sources.find(
+                        ({ id }) => id === entry.source
+                    );
+                    return source ? [{ source, year }] : [];
+                })
+            ),
+    ];
 }

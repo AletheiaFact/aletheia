@@ -11,7 +11,7 @@
         "criteria": "O nosso <0>Código de Conduta</0> define os critérios para escolher o que checar: a relevância pública de quem falou, o interesse público do assunto e o impacto da fala na opinião pública, incluindo o destaque dado a ela pela imprensa. Falas com destaque nacional têm preferência.",
         "channels": "As afirmações chegam à plataforma de duas formas. Checadores cadastram falas que encontram ao acompanhar o debate público. Leitores enviam conteúdos que querem ver checados, registrados como denúncias (pedidos de verificação); checadores também podem registrar denúncias pelo site.",
         "triage": "Cada denúncia passa por uma triagem automatizada que sugere as pessoas mencionadas, os tópicos, a área de impacto e um nível de severidade. Essas sugestões apenas organizam a fila: uma pessoa da equipe decide se a denúncia vira uma afirmação a ser checada ou é recusada.",
-        "pending": "[[NEEDS: como o conselho editorial decide quais afirmações elegíveis são checadas primeiro e como mantém a seleção equilibrada entre partidos e todo o espectro político, from the editorial board]]"
+        "pending": "[[NEEDS: como a equipe editorial decide quais afirmações elegíveis são checadas primeiro e como mantém a seleção equilibrada entre partidos e todo o espectro político, from the editorial team]]"
     },
     "research": {
         "title": "Como uma checagem é pesquisada e quais fontes usa",
@@ -23,7 +23,7 @@
         "sources": "ao menos uma fonte.",
         "sourceTypes": "O <0>Manual de Checagem</0> agrupa as fontes em quatro tipos (teóricas ou conceituais, autoridades no assunto, acadêmicas e documentais) e trata os bancos de dados abertos como o caminho usual para afirmações com números. Para imagens e vídeos, ele propõe cinco perguntas: proveniência, fonte, data, localização e motivação.",
         "reply": "Segundo o <0>Código de Conduta</0>, depois que uma fala é checada e classificada, a pessoa checada recebe um pedido de posição oficial pelos seus canais oficiais de comunicação, com tempo hábil para responder.",
-        "replyPending": "[[NEEDS: como o pedido de posicionamento e a resposta recebida são registrados e exibidos na checagem publicada, from the editorial board]]",
+        "replyPending": "[[NEEDS: como o pedido de posicionamento e a resposta recebida são registrados e exibidos na checagem publicada, from the editorial team]]",
         "published": "A checagem publicada mostra o resumo, as perguntas, o relatório da verificação, o método e as fontes, para que os leitores possam conferir o trabalho por conta própria."
     },
     "review": {
@@ -34,8 +34,9 @@
         "reviewer": "Revisor: um membro com papel de revisor ou de administrador, que não pode ser um dos autores, lê o relatório concluído e o publica ou o devolve com um comentário sobre o que precisa mudar.",
         "publication": "O servidor só aceita a publicação feita pelo revisor atribuído ao relatório ou por um administrador.",
         "crossCheckChoice": "O Manual de Checagem exige o cross-checking por outro checador. Na plataforma, os autores do relatório escolhem se ele segue para um cross-checker ou diretamente para um revisor.",
-        "crossCheckPending": "[[NEEDS: em quais casos, se houver, uma checagem pode ser publicada sem cross-checking, from the editorial board]]",
-        "volunteers": "Checadores, cross-checkers e revisores são voluntários.",
+        "crossCheckPending": "[[NEEDS: em quais casos, se houver, uma checagem pode ser publicada sem cross-checking, from the editorial team]]",
+        "volunteers": "Segundo o nosso <0>Código de Conduta</0>, os revisores da AletheiaFact.org são voluntários.",
+        "paidPending": "[[NEEDS: se alguma pessoa que escreve, cruza ou revisa checagens recebe remuneração, bolsa ou auxílio de estágio, from the board]]",
         "history": "A plataforma registra cada etapa da checagem (atribuição, relatório, publicação) em um histórico com data e autor, que pode ser consultado por membros logados."
     },
     "ratings": {
@@ -58,14 +59,14 @@
     "nonPartisanship": {
         "title": "Apartidarismo",
         "commitment": "O nosso <0>Código de Conduta</0> compromete o projeto a verificar fatos sempre com o mesmo padrão de checagem, sem concentrar a verificação em qualquer parte do espectro político. As evidências ditam as conclusões, e a AletheiaFact.org não defende nem assume posições políticas sobre as questões verificadas.",
-        "sameStandard": "O mesmo fluxo de trabalho, a mesma estrutura de relatório e as mesmas definições de classificação valem para toda afirmação, seja quem for o autor.",
+        "sameStandard": "O fluxo de trabalho, a estrutura do relatório e as definições de classificação não dependem de quem fez a afirmação. Duas coisas variam por outros motivos, descritos acima: os autores do relatório podem enviá-lo ao revisor sem cross-checking, e projetos parceiros podem usar uma escala própria.",
         "pending": "[[NEEDS: as regras sobre filiação partidária, candidatura e militância política pública de checadores, revisores e membros da diretoria, e como conflitos de interesse são declarados, from the board]]"
     },
     "ai": {
         "title": "Uso de inteligência artificial",
         "support": "A plataforma usa modelos de IA como ferramentas de apoio: eles fazem a triagem das denúncias, resumem conteúdos e alimentam um assistente que os checadores podem consultar durante a pesquisa.",
-        "agents": "O código aberto também permite que agentes de IA percorram o mesmo fluxo de trabalho dos checadores humanos, com os mesmos papéis e campos obrigatórios.",
-        "pending": "[[NEEDS: se checagens escritas, cruzadas ou revisadas por agentes de IA são publicadas na AletheiaFact.org e como essas checagens são identificadas, from the editorial board]]"
+        "agents": "No nosso site em produção, um agente de IA pode entrar em uma conta de usuário por uma interface programática e fazer o trabalho de um checador, de um cross-checker ou de um revisor, inclusive publicar, com os mesmos papéis e campos obrigatórios de uma pessoa. As nossas instruções públicas para esses agentes exigem a aprovação de uma pessoa antes do envio de um relatório; não exigem essa aprovação antes de um agente fazer o cross-checking ou, com uma conta de revisor, publicar. A plataforma não identifica as contas operadas por agentes, e a checagem publicada não informa se houve uso de IA.",
+        "pending": "[[NEEDS: se checagens escritas, cruzadas ou revisadas por agentes de IA são publicadas na AletheiaFact.org e como essas checagens são identificadas, from the editorial team]]"
     },
     "sendClaim": {
         "title": "Envie uma afirmação para checagem",

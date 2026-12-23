@@ -12,6 +12,10 @@ import type { TransparencyDataInput } from "./transparency.schema";
  * with their consent.
  * The shape is checked by transparency.schema.ts (yarn test).
  *
+ * A source with no entry in `funding.years`, and a year with no amount and
+ * no accounts yet, are listed in one table with their amounts to be
+ * published. A year gets its own table from its first amount.
+ *
  * Example of a year once its accounts are approved:
  *   { year: 2025, accountsUrl: "https://...", entries: [
  *       { source: "donations", amount: <total in BRL> } ] }
@@ -20,8 +24,21 @@ export const transparencyData: TransparencyDataInput = {
     organization: {
         // public/locales/pt/about.json, "alertInfo"
         legalName: "Movimento Aletheia Fact",
+        // CNPJ registration, legal nature 399-9
+        legalForm: {
+            pt: "Associação privada sem fins lucrativos (pessoa jurídica de direito privado; natureza jurídica 399-9, Associação Privada, no cadastro do CNPJ)",
+            en: 'Private non-profit association (a legal entity under private law; legal-nature code 399-9, "Associação Privada", on the federal tax registration)',
+        },
+        // Statute, Art. 1
+        foundedOn: "2022-01-20",
     },
-    governance: {},
+    governance: {
+        // Statute, Arts. 9, 10, 12 and 19
+        structure: {
+            pt: "Assembleia Geral, órgão deliberativo e consultivo formado pelos membros, e Diretoria Executiva, órgão executivo com quatro cargos (Presidente, Vice-presidente, Secretário e Tesoureiro), eleita pela Assembleia Geral para mandatos de um ano e não remunerada (estatuto, Arts. 9, 10, 12 e 19)",
+            en: "the General Assembly, the deliberative and consultative body formed by the members, and the Executive Board, the executive body of four officers (President, Vice-President, Secretary and Treasurer), elected by the General Assembly for one-year terms and unpaid (statute, Arts. 9, 10, 12 and 19)",
+        },
+    },
     funding: {
         currency: "BRL",
         sources: [
@@ -31,7 +48,20 @@ export const transparencyData: TransparencyDataInput = {
                 // docs/FUNDING.yml and home.json, "donateUrlButton"
                 url: "https://donate.aletheiafact.org/",
             },
+            {
+                // The 2026 campaign on Catarse. No kind of its own: the
+                // name is what the page shows.
+                id: "crowdfunding-meu-candidato",
+                kind: "other",
+                name: {
+                    pt: "Financiamento coletivo (campanha “Meu Candidato”, Catarse)",
+                    en: 'Crowdfunding ("Meu Candidato" campaign, Catarse)',
+                },
+            },
         ],
-        years: [],
+        years: [
+            // Amount to be published (funding.crowdfundingPending)
+            { year: 2026, entries: [{ source: "crowdfunding-meu-candidato" }] },
+        ],
     },
 };

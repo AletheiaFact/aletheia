@@ -8,10 +8,13 @@ import { transparencyData } from "./transparency.data";
 import {
     FundingRow,
     FundingSource,
+    PendingFundingRow,
     Person,
     buildFundingViews,
+    formatLongDate,
     parseTransparencyData,
-    sourcesWithoutYear,
+    pendingFundingRows,
+    sourceName,
 } from "./transparency.schema";
 
 const data = parseTransparencyData(transparencyData);
@@ -48,13 +51,7 @@ export const LegalIdentity = () => {
             <Fact label={label("address")} value={t("footer:adressStreet")} />
             <Fact
                 label={label("founded")}
-                value={
-                    foundedOn &&
-                    new Intl.DateTimeFormat(locale, {
-                        dateStyle: "long",
-                        timeZone: "UTC",
-                    }).format(new Date(foundedOn))
-                }
+                value={foundedOn && formatLongDate(foundedOn, locale)}
             />
             <Fact
                 label={label("statute")}
@@ -110,9 +107,10 @@ export const Governance = () => {
 };
 
 const SourceName = ({ source }: { source: FundingSource }) => {
-    const { t } = useLabels();
+    const { t, language } = useLabels();
     const name =
-        source.name ?? t(`fundingTransparency:kinds.${source.kind}`);
+        sourceName(source, language) ??
+        t(`fundingTransparency:kinds.${source.kind}`);
     return source.url ? (
         <a href={source.url} target="_blank" rel="noreferrer">
             {name}
@@ -122,14 +120,18 @@ const SourceName = ({ source }: { source: FundingSource }) => {
     );
 };
 
+// `withYear` adds the year column of the table that lists income of more
+// than one year; a row without a year shows it as to be published.
 const FundingTable = ({
     caption,
     rows,
     total,
+    withYear = false,
 }: {
     caption: string;
-    rows: FundingRow[];
+    rows: (FundingRow & Pick<PendingFundingRow, "year">)[];
     total?: number;
+    withYear?: boolean;
 }) => {
     const { label, locale } = useLabels();
     const money = new Intl.NumberFormat(locale, {
@@ -147,14 +149,16 @@ const FundingTable = ({
             <caption>{caption}</caption>
             <thead>
                 <tr>
+                    {withYear && <th scope="col">{label("year")}</th>}
                     <th scope="col">{label("source")}</th>
                     <th scope="col">{label("amount")}</th>
                     <th scope="col">{label("share")}</th>
                 </tr>
             </thead>
             <tbody>
-                {rows.map(({ source, amount: value, share }) => (
-                    <tr key={source.id}>
+                {rows.map(({ source, year, amount: value, share }) => (
+                    <tr key={`${year ?? ""}-${source.id}`}>
+                        {withYear && <td>{year ?? <ToBePublished />}</td>}
                         <th scope="row">
                             <SourceName source={source} />
                         </th>
@@ -171,6 +175,7 @@ const FundingTable = ({
             </tbody>
             <tfoot>
                 <tr>
+                    {withYear && <td />}
                     <th scope="row">{label("total")}</th>
                     <td>{amount(total)}</td>
                     <td />
@@ -183,7 +188,7 @@ const FundingTable = ({
 export const FundingByYear = () => {
     const { label } = useLabels();
     const views = buildFundingViews(data);
-    const unreported = sourcesWithoutYear(data);
+    const pending = pendingFundingRows(data);
     return (
         <>
             {views.map(({ year, rows, total, accountsUrl }) => (
@@ -209,13 +214,14 @@ export const FundingByYear = () => {
                     </p>
                 </React.Fragment>
             ))}
-            {unreported.length > 0 && (
+            {pending.length > 0 && (
                 <FundingTable
                     caption={label("incomeByYear")}
-                    rows={unreported.map((source) => ({ source }))}
+                    rows={pending}
+                    withYear
                 />
             )}
-            {views.length === 0 && unreported.length === 0 && (
+            {views.length === 0 && pending.length === 0 && (
                 <p>
                     {label("incomeByYear")}: <ToBePublished />
                 </p>
