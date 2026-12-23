@@ -229,7 +229,7 @@ export class ReviewTaskService {
         }
 
         if (reviewTaskType === ReviewTaskTypeEnum.VerificationRequest) {
-            content = toResponseVerificationRequest(target);
+            content = toResponseVerificationRequest(target, this.req);
         }
 
         const result: IReviewTask = {
