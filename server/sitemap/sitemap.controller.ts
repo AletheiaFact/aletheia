@@ -1,26 +1,28 @@
-import { Controller, Get, Header, Request, Res } from "@nestjs/common";
+import { Controller, Get, Header } from "@nestjs/common";
+import { z } from "zod";
 import { SitemapService } from "./sitemap.service";
 import { Public } from "../auth/decorators/auth.decorator";
+import { ZodParam } from "../common/validation";
+
+const SitemapFileSchema = z.string().max(40);
 
 @Controller("/")
 export class SitemapController {
-    constructor(private sitemapService: SitemapService) {}
+    constructor(private readonly sitemapService: SitemapService) {}
 
     @Public()
     @Get("sitemap.xml")
-    @Header("Content-Type", "text/xml")
-    @Header("Cache-Control", "max-age=86400")
-    async getSitemap(@Res() res: any, @Request() req: any) {
-        const sitemapXml = await this.sitemapService.getSitemap(
-            req.protocol + "://" + req.get("host")
-        );
-        res.send(sitemapXml);
+    @Header("Content-Type", "application/xml; charset=utf-8")
+    @Header("Cache-Control", "public, max-age=3600")
+    getIndex() {
+        return this.sitemapService.getIndex();
     }
 
-    @Get("submit-sitemap")
-    async submitSitemap(@Request() req: any) {
-        return this.sitemapService.submitSitemap(
-            req.protocol + "://" + req.get("host")
-        );
+    @Public()
+    @Get("sitemaps/:file.xml")
+    @Header("Content-Type", "application/xml; charset=utf-8")
+    @Header("Cache-Control", "public, max-age=3600")
+    getFile(@ZodParam("file", SitemapFileSchema) file: string) {
+        return this.sitemapService.getFile(file);
     }
 }

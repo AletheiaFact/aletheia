@@ -1,18 +1,13 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
+import { FeatureFlagModule } from "../feature-flag/feature-flag.module";
+import { PublicContentModule } from "../public-content/public-content.module";
 import { SitemapController } from "./sitemap.controller";
-import { PersonalityModule } from "../personality/personality.module";
-import { ClaimModule } from "../claim/claim.module";
-import { ClaimReviewModule } from "../claim-review/claim-review.module";
 import { SitemapService } from "./sitemap.service";
 
 @Module({
-    imports: [
-        PersonalityModule.register(),
-        ClaimModule.register(),
-        ClaimReviewModule,
-    ],
+    imports: [ConfigModule, FeatureFlagModule, PublicContentModule],
     controllers: [SitemapController],
     providers: [SitemapService],
-    exports: [SitemapService],
 })
 export class SitemapModule {}
