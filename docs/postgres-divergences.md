@@ -15,6 +15,14 @@ to its uuid by `LegacyIdInterceptor` (Postgres only). Request bodies are not.
 | NUL (`\u0000`) in text, text[] or jsonb | stored | removed on write | Postgres cannot store it |
 | unpaired surrogate (e.g. an emoji cut by `substring`) in jsonb | stored as U+FFFD | stored as U+FFFD | jsonb rejects the escape; same result as Mongo |
 
+## Name-spaces
+
+| Behavior | Mongo (authoritative) | Postgres | Why |
+|---|---|---|---|
+| `update` return value | pre-update document | updated entity | callers ignore it |
+| `findOne(match)` | any filter | `slug` and `_id`; others or empty 501 | only live shapes |
+| duplicate slugs (not unique on either) | natural order | oldest (`created_at`, `id`) | deterministic |
+
 ## History, state events, tracking, Wikidata cache
 
 | Behavior | Mongo (authoritative) | Postgres | Why |

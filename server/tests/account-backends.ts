@@ -98,7 +98,7 @@ async function postgresStack(): Promise<AccountStack> {
                 external.novu as any,
                 external.history as any
             ),
-        nameSpaces: new (PostgresNameSpaceService as any)(
+        nameSpaces: new PostgresNameSpaceService(
             db as any,
             external.novu as any
         ),

@@ -18,7 +18,6 @@ import { ViewService } from "../../view/view.service";
 import { CreateNameSpaceDTO } from "./dto/create-namespace.dto";
 import { UpdateNameSpaceDTO } from "./dto/update-name-space.dto";
 import { AdminOnly } from "../decorators/auth.decorator";
-import { Types, UpdateWriteOpResult } from "mongoose";
 import { Roles } from "../../auth/ability/ability.factory";
 import { NotificationService } from "../../notifications/notifications.service";
 import slugify from "slugify";
@@ -67,7 +66,9 @@ export class NameSpaceController {
             throw new NotFoundException("Namespace not found");
         }
         const newNameSpace = {
-            ...nameSpace.toObject(),
+            ...(typeof nameSpace.toObject === "function"
+                ? nameSpace.toObject()
+                : nameSpace),
             ...namespaceBody,
         };
 
@@ -127,8 +128,9 @@ export class NameSpaceController {
         oldKey: string | null = null
     ) {
         const promises = users.map(async (user: any) => {
-            const userId = new Types.ObjectId(user._id);
-            const existingUser = await this.usersService.getById(userId);
+            const existingUser = await this.usersService.getById(
+                String(user?._id ?? user)
+            );
 
             let updatedRoles: Record<string, any> = { ...existingUser.role };
 
@@ -142,7 +144,7 @@ export class NameSpaceController {
                 role: updatedRoles,
             });
 
-            return userId;
+            return existingUser._id;
         });
 
         return await Promise.all(promises);
@@ -173,8 +175,7 @@ export class NameSpaceController {
 
     private async deleteUsersNameSpace(usersId: any[], key: string) {
         const updatePromises = usersId.map(async (userId: any) => {
-            const id = new Types.ObjectId(userId);
-            const user = await this.usersService.getById(id);
+            const user = await this.usersService.getById(String(userId));
             delete (user.role as Record<string, any>)[key];
             return this.usersService.updateUser(user._id, { role: user.role });
         });
