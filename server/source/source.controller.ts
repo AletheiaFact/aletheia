@@ -52,6 +52,7 @@ export class SourceController {
         return this.sourceService.getById(sourceId);
     }
 
+    @Public()
     @ApiTags("source")
     @Get("api/source/target/:targetId")
     public async getSourcesByTargetId(

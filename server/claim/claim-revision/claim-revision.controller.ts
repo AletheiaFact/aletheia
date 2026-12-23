@@ -1,5 +1,6 @@
 import { Controller, Get, Inject } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import { Public } from "../../auth/decorators/auth.decorator";
 import type { IClaimRevisionService } from "../../interfaces/claim-revision.service.interface";
 import { ZodParam } from "../../common/validation";
 import { entityId } from "../../../lib/schemas";
@@ -11,6 +12,7 @@ export class ClaimRevisionController {
         private claimRevisionService: IClaimRevisionService
     ) {}
 
+    @Public()
     @ApiTags("claim-revision")
     @Get("api/claim-revision/:id")
     async getById(@ZodParam("id", entityId) id: string) {
