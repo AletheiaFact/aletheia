@@ -3,7 +3,8 @@
 `yarn impact:report` turns a database export into the figures of epic #2489:
 stage durations, per-namespace numbers and the July 2026 analysis recomputed
 from the `histories` collection. It reads files only and never connects to a
-database. The logic lives in `lib/review-task-metrics/`.
+database. The logic lives in `lib/review-task-metrics/`. The same figures are
+served live by `GET /api/stats/review-task-metrics` (section 4).
 
 ## 1. Export
 
@@ -50,6 +51,46 @@ yarn impact:report --input ./export --out ./out --source production \
 - `tasks.csv`: one row per review task. User ids never leave the script.
 - `provenance.json`: the files read, with size, SHA-256 and row counts, the
   options used, and rows that could not be attached to a task.
+
+## 4. Live endpoint
+
+`GET /api/stats/review-task-metrics` computes the same figures from the live
+database, with the same library, so a dashboard does not need an export.
+
+```bash
+curl -H "Authorization: Bearer $M2M_TOKEN" \
+  "$BASE_URL/api/stats/review-task-metrics?asOf=2026-12-01T00:00:00Z"
+```
+
+- **Who can call it:** an admin or super-admin of the `main` namespace (browser
+  session), or a machine client with the `integration` role (bearer token).
+  The route has no namespace prefix: the answer covers every namespace, sliced
+  by scope (`core`, `nonCore`, `type.<type>`, `ns.<slug>`), so the admin of a
+  single namespace cannot read it.
+- **Parameters**, both optional:
+  - `asOf`: the cut-off, an ISO date-time with an offset
+    (`2026-12-01T00:00:00Z`; URL-encode the `+` of `+01:00`). Default: now. A
+    cut-off later than the moment the rows were read is that moment.
+  - `publishedAtPolicy`: `first` (default) or `latest`, as `--published-at`.
+  - `scope` and `cohort`: return only the metrics of one scope (`core`,
+    `ns.<slug>`, …) and/or one cohort (`all`, `y2026`, …), using the ids listed
+    under `scopes` and `cohorts` in any answer. Without them the answer holds
+    one metric per scope and cohort and runs to several megabytes, so a
+    dashboard should ask for the slice it shows.
+  - An invalid value is a 400 with the list of issues; unknown parameters are
+    ignored.
+- **What it returns:** `asOf`, `metrics`, `scopes`, `cohorts`, `reconciliation`
+  and `counts`, as in `impact.json` and `provenance.json`. Aggregates only:
+  there is no per-task row (`tasks.csv` exists only offline), no user id and no
+  pseudonymous token.
+- **Namespaces:** there is no `--namespace-map` here. `main` is core and the
+  default rules classify test, workshop and event slugs; a partner hub is
+  `unclassified` by type but still has its own `ns.<slug>` scope.
+- **Cache:** each server process reads the database at most once every 10
+  minutes, whatever the parameters. Every answer in that window is computed
+  from the same rows, and `asOf` of a call without parameters says when they
+  were read. A task changed since then shows up after the window. Each replica
+  keeps its own copy, so two calls can hit different reads.
 
 The older `*.js` files in this folder are Mongo shell snippets over
 `stateevents`; they are kept for reference and are not used by the report.
