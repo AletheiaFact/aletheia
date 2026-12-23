@@ -9,6 +9,7 @@ import { SessionOrM2MGuardMock } from "./mocks/SessionOrM2MGuardMock";
 import { M2MGuard } from "../auth/m2m.guard";
 import { M2MGuardMock } from "./mocks/M2MGuardMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
+import { signInAsAdmin } from "./utils/signInAsAdmin";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
@@ -47,6 +48,7 @@ describe("NotificationController (e2e)", () => {
     const payload = "Test Message Notification";
 
     beforeAll(async () => {
+        signInAsAdmin();
         // Use shared MongoDB instance from global setup
         const mongoUri = process.env.MONGO_URI!;
         

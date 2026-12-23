@@ -9,6 +9,7 @@ import { SessionOrM2MGuardMock } from "./mocks/SessionOrM2MGuardMock";
 import { M2MGuard } from "../auth/m2m.guard";
 import { M2MGuardMock } from "./mocks/M2MGuardMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
+import { signInAsAdmin } from "./utils/signInAsAdmin";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { SeedTestPersonality } from "./utils/SeedTestPersonality";
 import { ContentModelEnum } from "../types/enums";
@@ -92,6 +93,7 @@ describe("ClaimController (e2e)", () => {
     const date: string = "2023-11-25T14:49:30.992Z";
 
     beforeAll(async () => {
+        signInAsAdmin();
         // Use shared MongoDB instance from global setup
         const mongoUri = process.env.MONGO_URI!;
 
