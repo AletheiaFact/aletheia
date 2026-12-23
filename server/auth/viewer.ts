@@ -2,11 +2,39 @@ import { Roles } from "./ability/ability.factory";
 import { NameSpaceEnum } from "./name-space/schemas/name-space.schema";
 
 type RequestLike = {
-    user?: { _id?: unknown; role?: Record<string, any> };
+    user?: { _id?: unknown; role?: Record<string, any>; isM2M?: boolean };
     params?: Record<string, any>;
 };
 
 const ADMIN_ROLES: unknown[] = [Roles.Admin, Roles.SuperAdmin];
+const STAFF_ROLES: unknown[] = [
+    Roles.FactChecker,
+    Roles.Reviewer,
+    ...ADMIN_ROLES,
+];
+
+/** True when the caller is an admin of this name space. */
+export function isNameSpaceAdmin(
+    req: RequestLike,
+    nameSpace: string = NameSpaceEnum.Main
+): boolean {
+    return ADMIN_ROLES.includes(req.user?.role?.[nameSpace]);
+}
+
+/**
+ * True when the caller works on fact-checks in this name space: a
+ * fact-checker or above, or a machine client with the integration role.
+ */
+export function isNameSpaceStaff(
+    req: RequestLike,
+    nameSpace: string = NameSpaceEnum.Main
+): boolean {
+    const role = req.user?.role?.[nameSpace];
+    return (
+        STAFF_ROLES.includes(role) ||
+        (!!req.user?.isM2M && role === Roles.Integration)
+    );
+}
 
 /** True when the request's session belongs to the user with this id. */
 export function isSelf(req: RequestLike, userId: unknown): boolean {

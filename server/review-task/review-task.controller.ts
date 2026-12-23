@@ -148,20 +148,7 @@ export class ReviewTaskController {
         @Param("data_hash") data_hash: string,
         @Body() reviewTaskBody: UpdateReviewTaskDTO
     ) {
-        const history = false;
-        return this.reviewTaskService
-            .getReviewTaskByDataHash(data_hash)
-            .then((review) => {
-                if (review) {
-                    return this.reviewTaskService.update(
-                        data_hash,
-                        reviewTaskBody,
-                        reviewTaskBody.nameSpace ?? "",
-                        reviewTaskBody.reportModel ?? "",
-                        history
-                    );
-                }
-            });
+        return this.reviewTaskService.autoSaveDraft(data_hash, reviewTaskBody);
     }
 
     // TODO: remove hash from the url

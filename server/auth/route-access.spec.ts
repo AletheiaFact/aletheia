@@ -39,7 +39,6 @@ const LOGIN_ONLY_ROUTES = [
     "POST /:namespace?/api/claim/image",
     "POST /:namespace?/api/claim/unattributed",
     "POST /:namespace?/api/personality",
-    "POST /:namespace?/api/reviewtask",
     "POST /:namespace?/api/source",
     "POST /:namespace?/api/verification-request",
     "POST /api/ai-fact-checking",
@@ -51,10 +50,6 @@ const LOGIN_ONLY_ROUTES = [
     "PUT /:namespace?/api/claim/:id",
     "PUT /:namespace?/api/claim/debate/:debateId",
     "PUT /:namespace?/api/personality/:id",
-    "PUT /:namespace?/api/reviewtask/:data_hash",
-    "PUT /:namespace?/api/reviewtask/add-comment/:data_hash",
-    "PUT /:namespace?/api/reviewtask/delete-comment/:data_hash",
-    "PUT /:namespace?/api/reviewtask/save-draft/:data_hash",
     "PUT /:namespace?/api/user/password-change",
     "PUT /:namespace?/api/verification-request/:data_hash/topics",
     "PUT /:namespace?/api/verification-request/:verificationRequestId/group",
@@ -63,6 +58,20 @@ const LOGIN_ONLY_ROUTES = [
     "PUT /api/sentence/:data_hash",
     "DELETE /:namespace?/api/me",
 ];
+
+/**
+ * Routes whose service decides per record who may go on, because it depends
+ * on the role in the record's name space or on the people assigned to it.
+ */
+const CHECKED_PER_RECORD_ROUTES = [
+    "POST /:namespace?/api/reviewtask",
+    "PUT /:namespace?/api/reviewtask/:data_hash",
+    "PUT /:namespace?/api/reviewtask/add-comment/:data_hash",
+    "PUT /:namespace?/api/reviewtask/delete-comment/:data_hash",
+    "PUT /:namespace?/api/reviewtask/save-draft/:data_hash",
+];
+
+const DECLARED_ROUTES = [...LOGIN_ONLY_ROUTES, ...CHECKED_PER_RECORD_ROUTES];
 
 type Route = { name: string; handler: Function; source: string };
 
@@ -149,21 +158,21 @@ describe("Access of API routes (Unit)", () => {
         expect(apiRoutes.length).toBeGreaterThan(100);
     });
 
-    it("has every API route marked public, checked for a role or listed as login-only", () => {
+    it("has every API route marked public, checked for a role or listed here", () => {
         const undeclared = apiRoutes
             .filter((route) => !isPublic(route) && !isRoleChecked(route))
-            .filter(({ name }) => !LOGIN_ONLY_ROUTES.includes(name))
+            .filter(({ name }) => !DECLARED_ROUTES.includes(name))
             .map(({ name, source }) => `${name} -> ${source}`);
 
         expect(undeclared).toEqual([]);
     });
 
-    it("lists only login-only routes that exist", () => {
+    it("lists only routes that exist", () => {
         const loginOnly = apiRoutes
             .filter((route) => !isPublic(route) && !isRoleChecked(route))
             .map(({ name }) => name);
 
-        expect(LOGIN_ONLY_ROUTES.filter((r) => !loginOnly.includes(r))).toEqual(
+        expect(DECLARED_ROUTES.filter((r) => !loginOnly.includes(r))).toEqual(
             []
         );
     });
