@@ -1,5 +1,5 @@
 /**
- * Exhaustive check of one promise of ReviewTaskService (server/review-task/review-task.service.ts):
+ * Exhaustive check of one promise of ReviewTaskService (server/review-task/mongo/review-task.service.ts):
  *
  *   A fact-checking report is published, or a task is stored as "published",
  *   only when the logged-in user is an Admin/SuperAdmin or the reviewer
@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Types } from "mongoose";
-import { ReviewTaskService } from "../../../server/review-task/review-task.service";
+import { MongoReviewTaskService as ReviewTaskService } from "../../../server/review-task/mongo/review-task.service";
 import { ReviewTaskEffectsService } from "../../../server/review-task/review-task-effects.service";
 import { Roles } from "../../../server/auth/ability/ability.factory";
 

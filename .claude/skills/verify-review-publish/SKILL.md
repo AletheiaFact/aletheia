@@ -56,7 +56,7 @@ Code this verifies, last confirmed at the commit that last changed this file. Ge
 
 | File | Symbols |
 | --- | --- |
-| `server/review-task/review-task.service.ts` | `create`, `update`, `_publishReviewTask`, `_assertCanPublish` |
+| `server/review-task/mongo/review-task.service.ts` | `create`, `update`, `_publishReviewTask`, `_assertCanPublish` |
 | `server/review-task/review-task-effects.service.ts` | `createReportAndClaimReview` |
 | `server/review-task/review-task.controller.ts` | `POST api/reviewtask`, `PUT api/reviewtask/:data_hash` |
 | `server/auth/ability/ability.factory.ts` | `Roles` |
