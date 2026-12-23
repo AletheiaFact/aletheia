@@ -1,23 +1,53 @@
-import { Injectable } from "@nestjs/common";
-import type { IWikidataCacheStore } from "../../interfaces/wikidata-cache.store.interface";
-import { NotImplementedError } from "../../database/errors";
+import { Inject, Injectable } from "@nestjs/common";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
+import type {
+    IWikidataCacheStore,
+    WikidataCacheKey,
+} from "../../interfaces/wikidata-cache.store.interface";
+import { DRIZZLE } from "../../database/postgres/postgres.provider";
+import type { DrizzleClient } from "../../database/postgres/connection";
+import { WIKIDATA_CACHE_TTL_SECONDS } from "../wikidata.service";
+import { wikidataCache } from "./schema/wikidata-cache.schema";
 
-// Not ported yet: every method fails loudly with a 501 (foundation doc §1.5)
-// so the application can boot on Postgres while the ports land.
+// Entries created before this moment count as absent.
+const expiry = sql`now() - make_interval(secs => ${sql.raw(
+    String(WIKIDATA_CACHE_TTL_SECONDS)
+)})`;
+
 @Injectable()
 export class PostgresWikidataCacheStore implements IWikidataCacheStore {
-    get(..._args: any[]): Promise<object | null> {
-        return Promise.reject(
-            new NotImplementedError("postgres", "WikidataCacheStore.get")
-        );
+    constructor(@Inject(DRIZZLE) private readonly db: DrizzleClient) {}
+
+    async get({
+        wikidataId,
+        language,
+    }: WikidataCacheKey): Promise<object | null> {
+        const [row] = await this.db
+            .select({ props: wikidataCache.props })
+            .from(wikidataCache)
+            .where(
+                and(
+                    eq(wikidataCache.wikidataId, wikidataId),
+                    eq(wikidataCache.language, language),
+                    gt(wikidataCache.createdAt, expiry)
+                )
+            )
+            .limit(1);
+        return row?.props ?? null;
     }
 
-    putIfAbsent(..._args: any[]): Promise<void> {
-        return Promise.reject(
-            new NotImplementedError(
-                "postgres",
-                "WikidataCacheStore.putIfAbsent"
-            )
-        );
+    // An expired row still holds the unique key, so it is overwritten in place.
+    async putIfAbsent(
+        { wikidataId, language }: WikidataCacheKey,
+        props: object
+    ): Promise<void> {
+        await this.db
+            .insert(wikidataCache)
+            .values({ wikidataId, language, props })
+            .onConflictDoUpdate({
+                target: [wikidataCache.wikidataId, wikidataCache.language],
+                set: { props, createdAt: sql`now()`, updatedAt: sql`now()` },
+                setWhere: lte(wikidataCache.createdAt, expiry),
+            });
     }
 }

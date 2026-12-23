@@ -1,24 +1,39 @@
-import { Injectable } from "@nestjs/common";
-import type { IStateEventService } from "../../interfaces/state-event.service.interface";
-import { NotImplementedError } from "../../database/errors";
+import { Inject, Injectable } from "@nestjs/common";
+import type {
+    IStateEventService,
+    StateEventEntry,
+    StateEventRecord,
+} from "../../interfaces/state-event.service.interface";
+import { DRIZZLE } from "../../database/postgres/postgres.provider";
+import type { DrizzleClient } from "../../database/postgres/connection";
+import { buildStateEvent } from "../shared/state-event.rules";
+import { stateEvent } from "./schema/state-event.schema";
 
-// Not ported yet: every method fails loudly with a 501 (foundation doc §1.5)
-// so the application can boot on Postgres while the ports land.
 @Injectable()
 export class PostgresStateEventService implements IStateEventService {
-    getStateEventParams(..._args: any[]): any {
-        throw new NotImplementedError(
-            "postgres",
-            "StateEventService.getStateEventParams"
-        );
+    constructor(@Inject(DRIZZLE) private readonly db: DrizzleClient) {}
+
+    getStateEventParams(
+        claimId: string,
+        type: string,
+        draft?: boolean,
+        taskId?: string | null
+    ): StateEventEntry {
+        return buildStateEvent(claimId, type, draft, taskId);
     }
 
-    createStateEvent(..._args: any[]): Promise<any> {
-        return Promise.reject(
-            new NotImplementedError(
-                "postgres",
-                "StateEventService.createStateEvent"
-            )
-        );
+    async createStateEvent(data: StateEventEntry): Promise<StateEventRecord> {
+        const [row] = await this.db
+            .insert(stateEvent)
+            .values({
+                claimId: String(data.claimId),
+                type: data.type,
+                taskId: data.taskId ? String(data.taskId) : null,
+                draft: data.draft,
+                date: data.date,
+            })
+            .returning();
+        const { legacyObjectId, isDeleted, deletedAt, ...entry } = row;
+        return { ...entry, _id: row.id };
     }
 }

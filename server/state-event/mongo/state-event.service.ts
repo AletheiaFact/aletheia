@@ -2,7 +2,11 @@ import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { StateEvent, StateEventDocument } from "./schemas/state-event.schema";
-import type { IStateEventService } from "../../interfaces/state-event.service.interface";
+import type {
+    IStateEventService,
+    StateEventEntry,
+} from "../../interfaces/state-event.service.interface";
+import { buildStateEvent } from "../shared/state-event.rules";
 
 @Injectable()
 export class MongoStateEventService implements IStateEventService {
@@ -17,17 +21,10 @@ export class MongoStateEventService implements IStateEventService {
         draft = false,
         taskId: string | null = null
     ) {
-        const date = new Date();
-        return {
-            claimId,
-            type,
-            taskId,
-            draft,
-            date,
-        };
+        return buildStateEvent(claimId, type, draft, taskId);
     }
 
-    async createStateEvent(data: Partial<StateEvent>) {
+    async createStateEvent(data: StateEventEntry | Partial<StateEvent>) {
         const newStateEvent = new this.StateEventModel(data);
         return newStateEvent.save();
     }

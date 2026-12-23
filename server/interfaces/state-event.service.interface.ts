@@ -1,4 +1,17 @@
-import type { StateEvent } from "../state-event/mongo/schemas/state-event.schema";
+import type { EntityRef } from "./entity-ref.type";
+
+export type StateEventEntry = {
+    claimId: EntityRef;
+    type: string;
+    taskId?: EntityRef | null;
+    draft: boolean;
+    date: Date;
+};
+
+export type StateEventRecord = Omit<StateEventEntry, "date"> & {
+    _id: EntityRef;
+    date: unknown;
+};
 
 /** Backend-neutral surface of the state-event service (foundation doc §4.1). */
 export type IStateEventService = {
@@ -7,6 +20,6 @@ export type IStateEventService = {
         type: string,
         draft?: boolean,
         taskId?: string | null
-    ): any;
-    createStateEvent(data: Partial<StateEvent>): Promise<any>;
+    ): StateEventEntry;
+    createStateEvent(data: StateEventEntry): Promise<StateEventRecord>;
 };
