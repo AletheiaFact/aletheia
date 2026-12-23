@@ -21,6 +21,13 @@ export function isNameSpaceAdmin(
     return ADMIN_ROLES.includes(req.user?.role?.[nameSpace]);
 }
 
+/** For content that belongs to no name space, such as personalities. */
+export function administersAnyNameSpace(req: RequestLike): boolean {
+    return Object.values(req.user?.role ?? {}).some((role) =>
+        ADMIN_ROLES.includes(role)
+    );
+}
+
 /**
  * True when the caller works on fact-checks in this name space: a
  * fact-checker or above, or a machine client with the integration role.

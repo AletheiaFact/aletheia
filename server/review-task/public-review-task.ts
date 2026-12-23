@@ -12,7 +12,11 @@ export function toPublicReviewTask(reviewTask: any) {
         machine: {
             value: machine?.value,
             // The page's state machine starts from this context
-            context: { reviewData: { usersId: [] }, review: {} },
+            context: {
+                isPublicView: true,
+                reviewData: { usersId: [] },
+                review: {},
+            },
         },
     };
 }

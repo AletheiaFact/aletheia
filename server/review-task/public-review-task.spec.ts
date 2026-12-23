@@ -20,7 +20,11 @@ const publicTask = {
     classificationMethodology: "default",
     machine: {
         value: "reported",
-        context: { reviewData: { usersId: [] }, review: {} },
+        context: {
+            isPublicView: true,
+            reviewData: { usersId: [] },
+            review: {},
+        },
     },
 };
 

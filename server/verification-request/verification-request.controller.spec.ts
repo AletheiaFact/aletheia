@@ -48,7 +48,7 @@ describe("VerificationRequestController responses", () => {
     it("sends only the public fields to the review page", async () => {
         await controller.verificationRequestReviewPage(
             { url: "/", params: { dataHash: "h" } },
-            {}
+            { vary: vi.fn(), setHeader: vi.fn() }
         );
         const props = viewService.render.mock.calls[0][3];
         expect(props.recommendations).toEqual([sent]);

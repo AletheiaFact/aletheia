@@ -41,6 +41,7 @@ import {
     resolveMethodologySwitch,
     resolveNewTaskMethodology,
 } from "./classification-methodology.rules";
+import { toResponseVerificationRequest } from "../verification-request/shared/verification-request.rules";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
 import {
     methodologySwitchReset,
@@ -189,6 +190,10 @@ export class ReviewTaskService {
             } else {
                 content = await this.sentenceService.getByDataHash(data_hash);
             }
+        }
+
+        if (reviewTaskType === ReviewTaskTypeEnum.VerificationRequest) {
+            content = toResponseVerificationRequest(target);
         }
 
         const result: IReviewTask = {

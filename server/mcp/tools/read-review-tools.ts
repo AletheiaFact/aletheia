@@ -29,6 +29,7 @@ import {
     CLASSIFICATION_LABELS_NOTE as LABELS_NOTE,
     withClassificationLabels,
 } from "./classification-labels";
+import { toVisibleReview } from "../../claim-review/shared/review-visibility";
 
 export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
     // Registered with `.shape` (plain object schema) so tools/list advertises
@@ -57,7 +58,9 @@ export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
                     review.nameSpace
                 );
             }
-            return jsonResult(withClassificationLabels(review));
+            return jsonResult(
+                withClassificationLabels(toVisibleReview(review, deps.request))
+            );
         })
     );
 

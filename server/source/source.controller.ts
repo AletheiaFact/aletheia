@@ -26,6 +26,9 @@ import { CaptchaService } from "../captcha/captcha.service";
 import { UnleashService } from "nestjs-unleash";
 import { TargetModel } from "../history/schema/history.schema";
 import { HistoryService } from "../history/history.service";
+import { toPublicReviewTask } from "../review-task/public-review-task";
+import { varyBySession } from "../common/response-cache";
+import { toVisibleReview } from "../claim-review/shared/review-visibility";
 import { ReviewTaskService } from "../review-task/review-task.service";
 import { ClaimReviewService } from "../claim-review/claim-review.service";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
@@ -78,7 +81,10 @@ export class SourceController {
 
     @ApiTags("source")
     @Post("api/source")
-    async create(@Body() createSourceDTO: CreateSourceDTO) {
+    async create(
+        @Body() createSourceDTO: CreateSourceDTO,
+        @Req() req: BaseRequest
+    ) {
         const validateCaptcha = await this.captchaService.validate(
             createSourceDTO.recaptcha
         );
@@ -86,7 +92,10 @@ export class SourceController {
             throw new BadRequestException("Error validating captcha");
         }
 
-        return this.sourceService.create(createSourceDTO);
+        return this.sourceService.create({
+            ...createSourceDTO,
+            user: (req.user._id ?? createSourceDTO.user) as any,
+        });
     }
 
     @ApiTags("pages")
@@ -159,9 +168,11 @@ export class SourceController {
             await this.reviewTaskService.getReviewTaskByDataHashWithUsernames(
                 source.data_hash
             );
-        const claimReview = await this.claimReviewService.getReviewByDataHash(
-            source.data_hash
+        const claimReview = toVisibleReview(
+            await this.claimReviewService.getReviewByDataHash(source.data_hash),
+            req
         );
+        varyBySession(req, res);
 
         const enableCollaborativeEditor =
             this.featureFlagService.isEnableCollaborativeEditor();
@@ -193,7 +204,7 @@ export class SourceController {
 
         const queryObject = Object.assign(parsedUrl.query, {
             source,
-            reviewTask,
+            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
             claimReview,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),

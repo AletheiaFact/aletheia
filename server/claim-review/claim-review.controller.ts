@@ -8,6 +8,8 @@ import {
     Header,
     Delete,
     Query,
+    Req,
+    Res,
 } from "@nestjs/common";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
 import { CaptchaService } from "../captcha/captcha.service";
@@ -20,6 +22,11 @@ import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { listAllResponse } from "./types/claim-review.interfaces";
 import { UpdateClaimReviewDTO } from "./dto/update-claim-review.dto";
 import { UpdateWriteOpResult } from "mongoose";
+import type { Response } from "express";
+import type { BaseRequest } from "../types";
+import { isNameSpaceStaff } from "../auth/viewer";
+import { varyBySession } from "../common/response-cache";
+import { toVisibleReview } from "./shared/review-visibility";
 
 @Controller()
 export class ClaimReviewController {
@@ -34,17 +41,21 @@ export class ClaimReviewController {
     @Get("api/review")
     @Header("Cache-Control", "max-age=60, must-revalidate")
     async listAll(
-        @Query() getClaimReviewsDto: GetClaimReviewsDTO
+        @Query() getClaimReviewsDto: GetClaimReviewsDTO,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
     ): Promise<listAllResponse> {
         const {
             page = 0,
             pageSize = 10,
             order = "asc",
-            isHidden = false,
+            isHidden: wantsHidden = false,
             latest = false,
             nameSpace = NameSpaceEnum.Main,
             mainTopicId,
         } = getClaimReviewsDto;
+        const isHidden = !!wantsHidden && isNameSpaceStaff(req, nameSpace);
+        if (wantsHidden) varyBySession(req, res);
 
         const reviews = await this.claimReviewService.listAll({
             page,
@@ -99,10 +110,16 @@ export class ClaimReviewController {
     @ApiTags("claim-review")
     @Get("api/review/:data_hash")
     @Header("Cache-Control", "max-age=60, must-revalidate")
-    async getReviewByDataHash(@Param("data_hash") data_hash: string) {
-        const review = await this.claimReviewService.getReviewByDataHash(
+    async getReviewByDataHash(
+        @Param("data_hash") data_hash: string,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
+    ) {
+        const stored = await this.claimReviewService.getReviewByDataHash(
             data_hash
         );
+        const review = toVisibleReview(stored, req);
+        if (stored?.isHidden) varyBySession(req, res);
         if (!review) {
             return { review: null, descriptionForHide: null };
         }

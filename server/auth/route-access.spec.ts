@@ -31,7 +31,6 @@ const LOGIN_ONLY_ROUTES = [
     "GET /:namespace?/api/verification-request/search",
     "GET /api/history/:targetModel/:targetId",
     "GET /api/notification/token/:subscriberId",
-    "GET /api/report/:data_hash",
     "GET /api/speech/:id",
     "GET /api/stats/home",
     "POST /:namespace?/api/claim",

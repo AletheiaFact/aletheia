@@ -16,7 +16,6 @@ import { ParagraphModule } from "../types/paragraph/paragraph.module";
 import { SpeechModule } from "../types/speech/speech.module";
 import { ImageModule } from "../types/image/image.module";
 import { DebateModule } from "../types/debate/debate.module";
-import { ClaimRevisionController } from "./claim-revision.controller";
 import { UtilService } from "../../util";
 import dbConfig from "../../config/db.config";
 
@@ -56,7 +55,6 @@ export class ClaimRevisionModule {
                 ViewModule,
                 SourceModule.register(),
             ],
-            controllers: [ClaimRevisionController],
             exports: ["ClaimRevisionService"],
             providers,
         };

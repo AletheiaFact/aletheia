@@ -4,6 +4,8 @@ import { Review, ReviewData } from "./events";
 export type ReviewTaskMachineContextType = {
     reviewData: ReviewData;
     review: Review;
+    // Set by the server on the short form of a task that visitors get
+    isPublicView?: boolean;
 };
 
 const buildState = (
