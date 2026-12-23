@@ -421,7 +421,9 @@ hook → explicit joins.
 
 **Phase 5 — review-task + comment** [M]. XState machine is client-side; DB only
 persists state — straightforward schema. `comment` is a child entity with a
-`review_task_id` reference.
+`review_task_id` reference. Carry the two derived fields `stateHistory` and
+`stageDurations` (#2492; written only by `ReviewTaskStageHistoryService` from
+the task's `histories` rows, absent from default reads).
 
 **Phase 6 — source/topic/group/badge/history/state-event/tracking (full
 services)** [M aggregate, each S]. Mostly CRUD; bundle into one or two MRs.
