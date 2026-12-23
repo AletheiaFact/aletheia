@@ -1,0 +1,321 @@
+#!/usr/bin/env bash
+# stack - start, check and remove an isolated Aletheia stack for verification.
+#
+#   stack up       start containers, install, migrate, seed role users, run `yarn dev`
+#   stack doctor   read-only: is the running stack worth driving?
+#   stack down     stop what `up` started and delete its data (never the evidence)
+#   stack users    print the seeded role users (no passwords)
+#   stack logs [n] print the last n lines of the app log (default 100)
+#
+# Run `up` and `doctor` from inside the checkout under test (the main
+# checkout or a worktree): the stack runs that checkout. It uses the compose
+# project "aletheia-verify", with its own MongoDB, LocalStack, Kratos and
+# Hydra data in $STATE/data. A developer's own "aletheia" project and ./data
+# are never touched. Ports are fixed by docker-compose.yaml and config.yaml,
+# so only one stack can run per machine: `up` refuses when ports are busy.
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+STATE="${VERIFY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/aletheia-verify}"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/aletheia-verify.lock"
+PROJECT=aletheia-verify
+APP_URL=http://localhost:3000
+SERVICES=(mongodb kratos-migrate kratos mailslurper localstack hydra-migrate hydra)
+PORTS=(3000 27017 4433 4434 4436 4437 4444 4445 5555 4566 $(seq 4510 4559))
+# Gitignored files the app needs. A worktree gets them from the main checkout.
+LOCAL_FILES=(.env config.yaml config.seed.yaml config/localConfig.ts migrate-mongo-config.ts)
+# Files `up` writes in $STATE. `down` deletes only these and $STATE/data.
+STATE_FILES=(stack.env users.json seed.yaml app.log app.pgid copied.tsv
+  compose-up.log yarn-install.log migrate.log build-nest.log seed.log compose-down.log)
+WAIT_SECONDS="${VERIFY_WAIT_SECONDS:-600}"
+
+# fd 3 keeps status lines visible while wait_for silences its probes.
+exec 3>&2
+log() { printf '[verify] %s\n' "$*" >&3; }
+die() { log "ERROR: $*"; exit 1; }
+
+state_get() {
+  [ -f "$STATE/stack.env" ] || return 0
+  sed -n "s/^$1=//p" "$STATE/stack.env" | head -n 1
+}
+
+# here: the git toplevel of the current directory, empty outside a checkout.
+here() { git rev-parse --show-toplevel 2>/dev/null || true; }
+
+main_checkout() {
+  git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p' | head -n 1
+}
+
+compose() {
+  (cd "$(state_get CHECKOUT)" && DATA_PATH="$STATE/data" DATA_DIR="$STATE/data/localstack" \
+    docker compose -p "$PROJECT" -f docker-compose.yaml -f "$SKILL_DIR/bin/compose.verify.yaml" "$@")
+}
+
+# step <label> <command...>: run a command quietly, log to $STATE/<label>.log,
+# print the tail and fail on error.
+step() {
+  local label=$1; shift
+  log "$label..."
+  if ! "$@" >"$STATE/$label.log" 2>&1; then
+    tail -n 40 "$STATE/$label.log" >&3
+    die "$label failed (full log: $STATE/$label.log). Clean up with: $SKILL_DIR/bin/stack down"
+  fi
+}
+
+# wait_for <label> <command...>: retry once per second up to WAIT_SECONDS.
+wait_for() {
+  local label=$1; shift
+  local deadline=$((SECONDS + WAIT_SECONDS))
+  until "$@" >/dev/null 2>&1; do
+    [ "$SECONDS" -lt "$deadline" ] || die "timed out waiting for $label"
+    sleep 1
+  done
+  log "$label ready"
+}
+
+lock() {
+  exec 9>"$LOCK"
+  flock -n 9 || die "another 'stack up' or 'stack down' is running"
+}
+
+# PGID reaches stack.env a moment after app.pgid: read either.
+app_pgid() { local g; g="$(state_get PGID)"; [ -n "$g" ] || g="$(cat "$STATE/app.pgid" 2>/dev/null || true)"; echo "$g"; }
+app_alive() { local g; g="$(app_pgid)"; [ -n "$g" ] && kill -0 -- "-$g" 2>/dev/null; }
+
+# owns_group <pgid>: true when a process of that group runs in the stack's
+# checkout, so a reused id never gets killed.
+owns_group() {
+  local pid cwd dir
+  dir="$(state_get CHECKOUT)"
+  for pid in $(pgrep -g "$1" 2>/dev/null); do
+    cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+    case "$cwd" in "$dir"|"$dir"/*|"$dir (deleted)"|"$dir/"*" (deleted)") return 0 ;; esac
+  done
+  return 1
+}
+
+mongo_healthy() { [ "$(compose ps mongodb --format json | jq -s -r 'map(.Health) | unique | join(",")')" = healthy ]; }
+s3_bucket() { compose exec -T localstack awslocal s3 mb s3://aletheia || compose exec -T localstack awslocal s3 ls s3://aletheia; }
+http_ok() { curl -fsS -o /dev/null --max-time 10 "$1"; }
+# Read the whole body first: `curl | grep -q` fails under pipefail (SIGPIPE).
+home_ready() { local body; body="$(curl -fsS --max-time 120 "$APP_URL/")" && [[ $body == *AletheiaFact* ]]; }
+health_or_dead() {
+  app_alive || { tail -n 40 "$STATE/app.log" >&3; die "yarn dev exited (log: $STATE/app.log)"; }
+  http_ok "$APP_URL/api/health"
+}
+
+# port_holders: print one line per busy port with who holds it.
+port_holders() {
+  local port pid containers listening published
+  listening=" $(ss -ltnH 2>/dev/null | awk '{n = split($4, a, ":"); print a[n]}' | sort -u | tr '\n' ' ')"
+  published="$(docker ps --format '{{.Names}} {{.Ports}}')"
+  for port in "${PORTS[@]}"; do
+    containers="$(awk -v p=":$port->" 'index($0, p) {print $1}' <<<"$published" | paste -sd, -)"
+    if [ -n "$containers" ]; then
+      echo "port $port: container $containers"
+    elif [[ $listening == *" $port "* ]]; then
+      pid="$(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null | head -n 1 || true)"
+      if [ -n "$pid" ]; then
+        echo "port $port: pid $pid ($(tr '\0' ' ' </proc/"$pid"/cmdline 2>/dev/null | cut -c1-80)) cwd $(readlink "/proc/$pid/cwd" 2>/dev/null)"
+      else
+        echo "port $port: process of another user"
+      fi
+    fi
+  done
+}
+
+copy_local_files() {
+  local dir=$1 main=$2 file src
+  : >"$STATE/copied.tsv"
+  for file in "${LOCAL_FILES[@]}"; do
+    [ -f "$dir/$file" ] && continue
+    src="$main/$file"
+    if [ ! -f "$src" ]; then
+      case "$file" in
+        .env) src="$dir/.env.example" ;;
+        config/localConfig.ts) src="$dir/config/localConfig.example.ts" ;;
+        *) die "$file is missing in $dir and $main. Create it as SKILL.md, 'Developer install', says" ;;
+      esac
+    fi
+    cp "$src" "$dir/$file"
+    printf '%s\t%s\n' "$dir/$file" "$src" >>"$STATE/copied.tsv"
+    log "copied $src -> $dir/$file (stack down removes it)"
+  done
+}
+
+cmd_up() {
+  local dir main holders
+  for tool in docker yarn node npm curl jq lsof ss git flock; do
+    command -v "$tool" >/dev/null || die "$tool is required"
+  done
+  dir="$(here)"
+  [ -n "$dir" ] || die "run inside the Aletheia checkout to verify (cd into it or its worktree first)"
+  mkdir -p "$STATE"
+  lock
+
+  if [ -f "$STATE/stack.env" ]; then
+    if [ "$(state_get CHECKOUT)" != "$dir" ]; then
+      die "a stack is up for $(state_get CHECKOUT), not $dir. Run: $SKILL_DIR/bin/stack down, then up again from $dir"
+    fi
+    if app_alive && cmd_doctor >/dev/null 2>&1; then
+      log "stack already up for $dir (started $(state_get STARTED))"
+      cmd_users
+      return 0
+    fi
+    die "a previous stack left state in $STATE. Run: $SKILL_DIR/bin/stack down"
+  fi
+
+  holders="$(port_holders)"
+  if [ -n "$holders" ]; then
+    printf '%s\n' "$holders" >&3
+    die "ports are busy. Another Aletheia stack is running (often the developer's own 'aletheia -r'). Do not stop it yourself: ask the user, or drive it in shared mode (see SKILL.md)."
+  fi
+
+  main="$(main_checkout "$dir")"
+  mkdir -p "$STATE/data/mongodb/db" "$STATE/data/localstack"
+  cat >"$STATE/stack.env" <<EOF
+CHECKOUT=$dir
+BRANCH=$(git -C "$dir" branch --show-current)
+HEAD=$(git -C "$dir" rev-parse --short HEAD)
+STARTED=$(date -Iseconds)
+EOF
+  log "checkout $dir ($(state_get BRANCH) @ $(state_get HEAD))"
+
+  copy_local_files "$dir" "$main"
+
+  step compose-up compose up -d "${SERVICES[@]}"
+  wait_for "mongodb" mongo_healthy
+  wait_for "kratos" http_ok http://localhost:4433/health/ready
+  wait_for "hydra" http_ok http://localhost:4445/health/ready
+  wait_for "localstack bucket" s3_bucket
+
+  (cd "$dir" && step yarn-install yarn install --immutable)
+  # Checked after install: it needs js-yaml from node_modules.
+  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" check >&3) ||
+    die "config points outside the local stack; fix it as SKILL.md, 'Developer install', says, then run: $SKILL_DIR/bin/stack down"
+  # Legacy migrations do not pass the root tsconfig, as in the aletheia CLI.
+  (cd "$dir" && step migrate env TS_NODE_TRANSPILE_ONLY=true yarn migrate)
+  (cd "$dir" && step build-nest yarn build-nest)
+  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" seed "$STATE")
+  (cd "$dir" && step seed node dist/server/scripts/seed.js -c "$STATE/seed.yaml")
+  if grep -q 'Error while seeding' "$STATE/seed.log"; then
+    grep -B2 'Error while seeding' "$STATE/seed.log" >&3
+    die "seed did not create every user (log: $STATE/seed.log)"
+  fi
+
+  log "starting yarn dev (log: $STATE/app.log)"
+  # Next compiles every visited page inside the Nest process; the default
+  # 4 GB heap runs out after about 15 pages. The subshell execs setsid, so no
+  # shell stays behind, and its redirections keep fd 9 (the lock), fd 3 and
+  # the caller's stdout out of the long-lived app.
+  (
+    cd "$dir" || exit 1
+    export NODE_OPTIONS="--max-old-space-size=${VERIFY_NODE_HEAP_MB:-8192}"
+    exec setsid bash -c 'echo $$ >"$0/app.pgid"; exec yarn dev' "$STATE"
+  ) >"$STATE/app.log" 2>&1 </dev/null 3>&- 9>&- &
+  wait_for "app pgid" test -s "$STATE/app.pgid"
+  echo "PGID=$(cat "$STATE/app.pgid")" >>"$STATE/stack.env"
+  wait_for "api ($APP_URL/api/health)" health_or_dead
+  log "compiling the home page (first load is slow)..."
+  wait_for "home page ($APP_URL/)" home_ready
+  log "stack up: $APP_URL"
+  cmd_users
+}
+
+cmd_doctor() {
+  local ok=true dir head pid pgid cwd
+  check() { if "${@:2}" >/dev/null 2>&1; then echo "ok    $1"; else echo "FAIL  $1"; ok=false; fi; }
+
+  if [ ! -f "$STATE/stack.env" ]; then
+    echo "FAIL  no verify stack (state $STATE missing). Run: $SKILL_DIR/bin/stack up"
+    return 1
+  fi
+  dir="$(state_get CHECKOUT)"
+  head="$(git -C "$dir" rev-parse --short HEAD 2>/dev/null || echo '?')"
+  echo "info  checkout $dir, launched at $(state_get BRANCH)@$(state_get HEAD), now $(git -C "$dir" branch --show-current 2>/dev/null)@$head"
+  [ "$head" = "$(state_get HEAD)" ] || echo "warn  HEAD moved since launch: yarn dev reloads server and pages, but new migrations or dependencies need stack down + up"
+  cwd="$(here)"
+  [ -z "$cwd" ] || check "the stack runs this checkout ($cwd)" test "$cwd" = "$dir"
+
+  check "yarn dev process group $(app_pgid) alive" app_alive
+  pid="$(lsof -ti tcp:3000 -sTCP:LISTEN 2>/dev/null | head -n 1 || true)"
+  pgid="$( [ -n "$pid" ] && ps -o pgid= -p "$pid" | tr -d ' ' || true)"
+  check "port 3000 served by this stack (pid ${pid:-none}, pgid ${pgid:-none})" test "${pgid:-x}" = "$(app_pgid)"
+  check "app cwd is the checkout" test "$(readlink "/proc/${pid:-0}/cwd" 2>/dev/null)" = "$dir"
+  check "GET /api/health" http_ok "$APP_URL/api/health"
+  check "GET / renders AletheiaFact" home_ready
+  check "kratos ready" http_ok http://localhost:4433/health/ready
+  check "mongodb healthy (project $PROJECT)" mongo_healthy
+  check "seeded admin exists in kratos" bash -c "curl -fsS 'http://localhost:4434/admin/identities?credentials_identifier=verify-admin@aletheiafact.org' | jq -e 'length == 1'"
+  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" check) || ok=false
+  $ok
+}
+
+# remove_project: containers, volumes and networks of the compose project.
+# Works from the Docker labels, so it also cleans up after the checkout
+# (a removed worktree) is gone.
+remove_project() {
+  local filter="label=com.docker.compose.project=$PROJECT"
+  if [ -f "$(state_get CHECKOUT)/docker-compose.yaml" ]; then
+    compose down --volumes --remove-orphans --timeout 0 >"$STATE/compose-down.log" 2>&1 ||
+      tail -n 20 "$STATE/compose-down.log" >&3
+  fi
+  docker ps -aq --filter "$filter" | xargs -r docker rm -f >/dev/null
+  docker volume ls -q --filter "$filter" | xargs -r docker volume rm >/dev/null
+  docker network ls -q --filter "$filter" | xargs -r docker network rm >/dev/null
+}
+
+cmd_down() {
+  local pgid dest src file
+  if [ ! -d "$STATE" ]; then
+    log "nothing to clean ($STATE missing)"
+    return 0
+  fi
+  lock
+  pgid="$(app_pgid)"
+  if [ -n "$pgid" ] && kill -0 -- "-$pgid" 2>/dev/null; then
+    if owns_group "$pgid"; then
+      log "stopping yarn dev (pgid $pgid)"
+      kill -TERM -- "-$pgid" 2>/dev/null || true
+      for _ in $(seq 1 15); do kill -0 -- "-$pgid" 2>/dev/null || break; sleep 1; done
+      kill -KILL -- "-$pgid" 2>/dev/null || true
+    else
+      log "process group $pgid no longer runs in $(state_get CHECKOUT); left alone"
+    fi
+  fi
+  log "removing containers, volumes and networks of project $PROJECT"
+  remove_project
+  if [ -d "$STATE/data" ]; then
+    # Container users own the data files, so delete them from a container.
+    docker run --rm -v "$STATE/data:/target" busybox sh -c 'rm -rf /target/* /target/.[!.]* /target/..?*' >/dev/null
+    rm -rf "$STATE/data"
+  fi
+  if [ -f "$STATE/copied.tsv" ]; then
+    while IFS=$'\t' read -r dest src; do
+      if [ -f "$dest" ] && cmp -s "$dest" "$src"; then
+        rm -f "$dest"
+      elif [ -f "$dest" ]; then
+        log "kept $dest: it changed after stack up copied it"
+      fi
+    done <"$STATE/copied.tsv"
+  fi
+  for file in "${STATE_FILES[@]}"; do rm -f "$STATE/$file"; done
+  rmdir "$STATE" 2>/dev/null || true
+  log "stack down. Evidence directories were not touched."
+}
+
+cmd_users() {
+  [ -f "$STATE/users.json" ] || die "no seeded users (run stack up)"
+  jq -r 'to_entries[] | "\(.key)\t\(.value.email)\t\(.value.name)"' "$STATE/users.json"
+}
+
+cmd_logs() { tail -n "${1:-100}" "$STATE/app.log"; }
+
+case "${1:-}" in
+  up) cmd_up ;;
+  doctor) cmd_doctor ;;
+  down) cmd_down ;;
+  users) cmd_users ;;
+  logs) shift; cmd_logs "$@" ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
