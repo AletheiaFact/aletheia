@@ -1,6 +1,46 @@
 import personality from "../fixtures/personality";
 
 const locators = {
+    repository: {
+        CLAIMS_TAB: "[data-cy=testRepositoryClaimsTab]",
+        REVIEWS_TAB: "[data-cy=testRepositoryReviewsTab]",
+        SEARCH: "[data-cy=testRepositorySearch] input",
+        RESULTS: "[data-cy=testRepositoryResults]",
+        TOTAL: "[data-cy=testRepositoryTotal]",
+        EMPTY: "[data-cy=testRepositoryEmpty]",
+        EMPTY_CLEAR: "[data-cy=testRepositoryEmptyClear]",
+        FILTERS: "[data-cy=testRepositoryFilters]",
+        CLEAR_FILTERS: "[data-cy=testRepositoryClearFilters]",
+        OPEN_FILTERS: "[data-cy=testRepositoryOpenFilters]",
+        APPLY_FILTERS: "[data-cy=testRepositoryApplyFilters]",
+        CONTENT_MODEL: (value: string) =>
+            `[data-cy=testRepositoryContentModel-${value}] input`,
+        CLASSIFICATION: (value: string) =>
+            `[data-cy=testRepositoryClassification-${value}]`,
+        CLASSIFICATIONS: "[data-cy^=testRepositoryClassification-]",
+        METHODOLOGY: (id: string) => `[data-cy=testRepositoryMethodology-${id}]`,
+        REVIEW_STATUS: (value: string) =>
+            `[data-cy=testRepositoryReviewStatus-${value}]`,
+        DATE_RANGE: `[data-cy=testRepositoryFilters] [data-cy=testDateRangeInput]`,
+        DATE_PRESET: (key: string) => `[data-cy=testRepositoryDatePreset-${key}]`,
+        ACTIVE_FILTERS: "[data-cy=testRepositoryActiveFilters]",
+        ACTIVE_FILTER: (key: string) =>
+            `[data-cy=testRepositoryActiveFilter-${key}]`,
+        ACTIVE_FILTER_COUNT: "[data-cy=testRepositoryActiveFilterCount]",
+        CLEAR_ALL_FILTERS: "[data-cy=testRepositoryClearAllFilters]",
+    },
+
+    dateRange: {
+        INPUT: "[data-cy=testDateRangeInput] input",
+        CLEAR: "[data-cy=testDateRangeClear]",
+        PREVIOUS_MONTH: "[role=dialog] [data-testid=ArrowLeftIcon]",
+        DAY: (day: number) =>
+            cy.contains(
+                "[role=dialog] button.MuiPickersDay-root:not(.MuiPickersDay-dayOutsideMonth)",
+                new RegExp(`^${day}$`)
+            ),
+    },
+
     login: {
         USER: "[data-cy=emailFormLogin]",
         PASSWORD: "[data-cy=passwordFormLogin]",
@@ -57,8 +97,9 @@ const locators = {
         ADD_CLAIM: "[data-cy=testFloatButtonAddClaim]",
         ADD_PERSONALITY: "[data-cy=testFloatButtonAddPersonality]",
         ADD_SOURCE: "[data-cy=testFloatButtonAddSources]",
-        ADD_VERIFICATION_REQUEST: "[data-cy=testFloatButtonAddVerificationRequest]",
-        ADD_EVENT: "[data-cy=testFloatButtonAddEvent]"
+        ADD_VERIFICATION_REQUEST:
+            "[data-cy=testFloatButtonAddVerificationRequest]",
+        ADD_EVENT: "[data-cy=testFloatButtonAddEvent]",
     },
 
     toggleButton: {
@@ -144,7 +185,8 @@ const locators = {
         SAVE_BUTTON: "[data-cy=testSaveButton]",
         CANCEL_BUTTON: "[data-cy=testCancelButton]",
 
-        VERIFICATION_REQUEST_CARD_CONTAINER: "[data-cy=testVerificationRequestCardContainer]"
+        VERIFICATION_REQUEST_CARD_CONTAINER:
+            "[data-cy=testVerificationRequestCardContainer]",
     },
 
     event: {
@@ -167,12 +209,32 @@ const locators = {
 
         EVENT_CARD: "[data-cy=event-card]",
         METRICS_REVIEWS: "[data-cy=testEventMetricsReviews]",
-        METRICS_VERIFICATION_REQUESTS: "[data-cy=testEventMetricsVerificationRequests]",
+        METRICS_VERIFICATION_REQUESTS:
+            "[data-cy=testEventMetricsVerificationRequests]",
         METRICS_CLAIMS: "[data-cy=testEventMetricsClaims]",
         SEE_FULL_EVENT: "[data-cy=testOpenEventButton]",
 
         ERROR_VALIDATION_NAME: "[data-cy=testClaimReviewErrorname]",
         ERROR_VALIDATION_MAIN_TOPIC: "[data-cy=testClaimReviewErrormainTopic]",
+        ERROR_VALIDATION_PARTICIPANTS:
+            "[data-cy=testClaimReviewErrorparticipants]",
+
+        PARTICIPANTS_ADD_NEW: "[data-cy=testClaimReviewparticipants-addNew]",
+        PARTICIPANTS_SEARCH: "[data-cy=testClaimReviewparticipants-search]",
+        participantName: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsName-${index}]`,
+        participantWebsite: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsWebsite-${index}]`,
+        participantLogoInput: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsLogo-${index}Input]`,
+        participantDone: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsDone-${index}]`,
+        participantUp: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsUp-${index}]`,
+        participantRemove: (index: number) =>
+            `[data-cy=testClaimReviewparticipantsRemove-${index}]`,
+        DETAIL_PARTICIPANTS: "[data-cy=testEventParticipants]",
+        DETAIL_PARTICIPANT: "[data-cy=testEventParticipant]",
 
         SAVE_BUTTON: "[data-cy=testSaveButton]",
     },
@@ -222,13 +284,19 @@ const locators = {
         INSTITUTIONAL_ABOUT: "[data-cy=testFooterLinkInstitutionalAbout]",
         INSTITUTIONAL_PARTNERS: "[data-cy=testFooterLinkInstitutionalPartners]",
         INSTITUTIONAL_AWARDS: "[data-cy=testFooterLinkInstitutionalAwards]",
+        INSTITUTIONAL_METHODOLOGY:
+            "[data-cy=testFooterLinkInstitutionalMethodology]",
+        INSTITUTIONAL_CORRECTIONS:
+            "[data-cy=testFooterLinkInstitutionalCorrections]",
+        INSTITUTIONAL_FUNDING: "[data-cy=testFooterLinkInstitutionalFunding]",
 
-        COMMUNITY_COLLABORATION: "[data-cy=testFooterLinkCommunityCollaboration]",
+        COMMUNITY_COLLABORATION:
+            "[data-cy=testFooterLinkCommunityCollaboration]",
         COMMUNITY_UNIVERSITIES: "[data-cy=testFooterLinkCommunityUniversities]",
         COMMUNITY_VOLUNTEERING: "[data-cy=testFooterLinkCommunityVolunteering]",
 
         STATUTE: "[data-cy=testFooterStatuteLink]",
         CREATIVE_COMMONS: "[data-cy=testFooterCreativeCommonsLink]",
-    }
+    },
 };
 export default locators;

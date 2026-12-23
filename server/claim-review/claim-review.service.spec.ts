@@ -5,8 +5,6 @@ import { ClaimReviewService } from "./claim-review.service";
 import { ClaimReview } from "./schemas/claim-review.schema";
 import { HistoryService } from "../history/history.service";
 import { UtilService } from "../util";
-import { SentenceService } from "../claim/types/sentence/sentence.service";
-import { ImageService } from "../claim/types/image/image.service";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { WikidataService } from "../wikidata/wikidata.service";
 import { ReviewTaskTypeEnum } from "../types/enums";
@@ -73,8 +71,8 @@ describe("ClaimReviewService (Unit)", () => {
                 },
                 { provide: HistoryService, useValue: mockHistoryService },
                 { provide: UtilService, useValue: mockUtilService },
-                { provide: SentenceService, useValue: mockSentenceService },
-                { provide: ImageService, useValue: mockImageService },
+                { provide: "SentenceService", useValue: mockSentenceService },
+                { provide: "ImageService", useValue: mockImageService },
                 {
                     provide: EditorParseService,
                     useValue: mockEditorParseService,
@@ -205,10 +203,9 @@ describe("ClaimReviewService (Unit)", () => {
 
             mockClaimReviewModel.find.mockResolvedValue(mockReviews);
 
-            const result =
-                await service.getReviewClassificationCountsByClaimId(
-                    "507f1f77bcf86cd799439011"
-                );
+            const result = await service.getReviewClassificationCountsByClaimId(
+                "507f1f77bcf86cd799439011"
+            );
 
             expect(result).toHaveLength(2);
 
@@ -223,10 +220,44 @@ describe("ClaimReviewService (Unit)", () => {
             expect(falseCount.count).toBe(1);
         });
 
+        it("keeps reviews of different methodologies apart", async () => {
+            mockClaimReviewModel.find.mockResolvedValue([
+                {
+                    data_hash: "hash-1",
+                    report: {
+                        classification: "trustworthy",
+                        classificationMethodology: "rncd-debate",
+                    },
+                },
+                {
+                    data_hash: "hash-1",
+                    report: { classification: "trustworthy" },
+                },
+            ]);
+
+            const result = await service.getReviewClassificationCountsByClaimId(
+                "507f1f77bcf86cd799439011"
+            );
+
+            expect(result).toHaveLength(2);
+            expect(
+                result.find(
+                    (r) => r._id.classificationMethodology === "rncd-debate"
+                )?.count
+            ).toBe(1);
+            expect(
+                result.find(
+                    (r) => r._id.classificationMethodology === undefined
+                )?.count
+            ).toBe(1);
+        });
+
         it("should filter by namespace, isDeleted, isPublished, isHidden", async () => {
             mockClaimReviewModel.find.mockResolvedValue([]);
 
-            await service.getReviewClassificationCountsByClaimId("507f1f77bcf86cd799439011");
+            await service.getReviewClassificationCountsByClaimId(
+                "507f1f77bcf86cd799439011"
+            );
 
             expect(mockClaimReviewModel.find).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -247,8 +278,9 @@ describe("ClaimReviewService (Unit)", () => {
                 lean: vi.fn().mockResolvedValue(mockReviews),
             });
 
-            const result =
-                await service.findAllReviewsForCascadeDelete("507f1f77bcf86cd799439011");
+            const result = await service.findAllReviewsForCascadeDelete(
+                "507f1f77bcf86cd799439011"
+            );
 
             expect(result).toEqual(mockReviews);
             expect(mockClaimReviewModel.find).toHaveBeenCalledWith(
@@ -272,7 +304,9 @@ describe("ClaimReviewService (Unit)", () => {
                 false: 1,
             });
 
-            const result = await service.getReviewStatsByClaimId("507f1f77bcf86cd799439011");
+            const result = await service.getReviewStatsByClaimId(
+                "507f1f77bcf86cd799439011"
+            );
 
             expect(mockClaimReviewModel.find).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -309,6 +343,61 @@ describe("ClaimReviewService (Unit)", () => {
                     targetModel: ReviewTaskTypeEnum.Claim,
                 })
             );
+        });
+    });
+    describe("personalityPostProcess", () => {
+        const personality = {
+            _id: "p-1",
+            slug: "geraldo-castro",
+            name: "Geraldo Castro",
+            description: "Radialista",
+            wikidata: "Q142068353",
+        };
+
+        it("keeps the stored name when the Wikidata item is deleted", async () => {
+            mockWikidataService.fetchProperties.mockResolvedValueOnce({
+                name: undefined,
+                description: undefined,
+                twitterAccounts: [],
+            });
+
+            const result = await service.personalityPostProcess(personality);
+
+            expect(result.name).toBe("Geraldo Castro");
+            expect(result.description).toBe("Radialista");
+        });
+
+        it("keeps the personality when the item is not an allowed type", async () => {
+            mockWikidataService.fetchProperties.mockResolvedValueOnce({
+                isAllowedProp: false,
+                twitterAccounts: [],
+            });
+
+            const result = await service.personalityPostProcess(personality);
+
+            expect(result).toEqual(personality);
+        });
+
+        it("keeps the personality when Wikidata fails", async () => {
+            mockWikidataService.fetchProperties.mockRejectedValueOnce(
+                new Error("rate limited")
+            );
+
+            const result = await service.personalityPostProcess(personality);
+
+            expect(result).toEqual(personality);
+        });
+
+        it("does not call Wikidata without a Wikidata id", async () => {
+            mockWikidataService.fetchProperties.mockClear();
+
+            const result = await service.personalityPostProcess({
+                ...personality,
+                wikidata: null,
+            });
+
+            expect(result.name).toBe("Geraldo Castro");
+            expect(mockWikidataService.fetchProperties).not.toHaveBeenCalled();
         });
     });
 });

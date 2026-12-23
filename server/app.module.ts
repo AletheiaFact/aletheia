@@ -18,7 +18,8 @@ import { ViewModule } from "./view/view.module";
 import { HomeModule } from "./home/home.module";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { NotFoundFilter } from "./filters/not-found.filter";
-import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
+import { ClientIpThrottlerGuard } from "./common/throttler/client-ip-throttler.guard";
 import { SitemapModule } from "./sitemap/sitemap.module";
 import { ClaimRevisionModule } from "./claim/claim-revision/claim-revision.module";
 import { HistoryModule } from "./history/history.module";
@@ -68,7 +69,11 @@ import { AiTaskModule } from "./ai-task/ai-task.module";
 import { CommitteeInterestModule } from "./committee-interest/committee-interest.module";
 import { TrackingModule } from "./tracking/tracking.module";
 import { EventsModule } from "./events/event.module";
+import { OrganizationModule } from "./organization/organization.module";
 import { ManagementModule } from "./management/management.module";
+import { PostgresModule } from "./database/postgres/postgres.module";
+import dbConfig from "./config/db.config";
+import { McpModule } from "./mcp/mcp.module";
 
 @Module({})
 export class AppModule implements NestModule {
@@ -81,6 +86,13 @@ export class AppModule implements NestModule {
     }
 
     static register(options: any): DynamicModule {
+        if (options.db.type !== dbConfig.type) {
+            throw new Error(
+                `DB type mismatch: AppModule received options.db.type='${options.db.type}' but ` +
+                    `dbConfig.type (process.env.DB_TYPE ?? "mongodb") resolved to '${dbConfig.type}'. ` +
+                    `These must agree — set DB_TYPE env var to match config.yaml, or vice versa.`
+            );
+        }
         const imports: Array<DynamicModule | typeof NotificationModule> = [];
         if (options.db.type === "mongodb") {
             imports.push(
@@ -89,6 +101,8 @@ export class AppModule implements NestModule {
                     options.db.options
                 )
             );
+        } else if (options.db.type === "postgres") {
+            imports.push(PostgresModule.forRoot(options.db.postgres));
         } else {
             throw new Error("Invalid DB_TYPE in configuration");
         }
@@ -120,18 +134,19 @@ export class AppModule implements NestModule {
                 CallbackDispatcherModule,
                 WikidataModule,
                 PersonalityModule.register(),
-                ClaimModule,
+                ClaimModule.register(),
                 ClaimReviewModule,
                 ReviewTaskModule,
-                ClaimRevisionModule,
+                ClaimRevisionModule.register(),
                 HistoryModule,
                 TrackingModule,
                 EventsModule,
+                OrganizationModule,
                 ManagementModule,
                 StateEventModule,
-                SourceModule,
-                SpeechModule,
-                ParagraphModule,
+                SourceModule.register(),
+                SpeechModule.register(),
+                ParagraphModule.register(),
                 SentenceModule,
                 StatsModule,
                 ViewModule,
@@ -141,12 +156,12 @@ export class AppModule implements NestModule {
                 ReportModule,
                 CaptchaModule,
                 ImageModule,
-                TopicModule,
+                TopicModule.register(),
                 SearchModule,
                 FileManagementModule,
                 DebateModule,
                 EditorModule,
-                BadgeModule,
+                BadgeModule.register(),
                 EditorParseModule,
                 NotificationModule,
                 CommentModule,
@@ -154,15 +169,16 @@ export class AppModule implements NestModule {
                 AutomatedFactCheckingModule,
                 LlmModule,
                 CopilotChatModule,
-                UnattributedModule,
+                UnattributedModule.register(),
                 DailyReportModule,
                 SummarizationCrawlerModule,
                 ChatbotModule,
-                VerificationRequestModule,
+                VerificationRequestModule.register(),
                 FeatureFlagModule,
-                GroupModule,
+                GroupModule.register(),
                 AiTaskModule,
                 CommitteeInterestModule,
+                ...(options?.mcp?.enabled ? [McpModule] : []),
                 HomeModule, // Home module must be the last imported module because it contains the root endpoint, may causing some endpoints to be confused as namespace parameters
             ],
             controllers: [RootController],
@@ -177,7 +193,7 @@ export class AppModule implements NestModule {
                 },
                 {
                     provide: APP_GUARD,
-                    useClass: ThrottlerGuard,
+                    useClass: ClientIpThrottlerGuard,
                 },
                 {
                     provide: APP_GUARD,

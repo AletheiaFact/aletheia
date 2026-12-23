@@ -1,8 +1,8 @@
-import { Sentence } from "../../claim/types/sentence/schemas/sentence.schema";
+import type { ISentence } from "../../interfaces/claim-content.interface";
 import { User } from "../../entities/user.entity";
 import { Personality } from "../../personality/mongo/schemas/personality.schema";
-import { Report } from "../../report/schemas/report.schema";
-import { Image } from "../../claim/types/image/schemas/image.schema";
+import { Report } from "../../report/mongo/schemas/report.schema";
+import { Image } from "../../claim/types/image/mongo/schemas/image.schema";
 import { ContentModelEnum } from "../../types/enums";
 
 interface claim {
@@ -17,6 +17,18 @@ export interface IListAllQuery {
     isHidden?: boolean | string;
     nameSpace?: string;
     isDeleted?: boolean;
+    isPublished?: boolean;
+}
+
+// Repository page filters
+export interface ReviewListFilters {
+    q?: string;
+    personality?: string;
+    contentModel?: string[];
+    classification?: string[];
+    classificationMethodology?: string;
+    startDate?: string;
+    endDate?: string;
 }
 
 export interface IlistAll {
@@ -26,8 +38,9 @@ export interface IlistAll {
     query: IListAllQuery;
     mainTopicId?: string;
     latest?: boolean;
+    filters?: ReviewListFilters;
+    withContentModelCounts?: boolean;
 }
-
 
 export interface ClaimReviewAggregated {
     _id?: string;
@@ -36,7 +49,7 @@ export interface ClaimReviewAggregated {
     isHidden: boolean;
     isDeleted?: boolean;
     deletedAt?: Date | null;
-    personality?: Personality
+    personality?: Personality;
     usersId: User[];
     report: Report;
     target: claim;
@@ -51,7 +64,7 @@ export interface ClaimReviewAggregated {
 }
 
 export interface listAllData {
-    content: Image | Sentence;
+    content: Image | ISentence;
     personality?: Personality;
     reviewHref: string;
     claim: claim;
@@ -61,6 +74,7 @@ export interface listAllData {
 export interface ClaimReviewList {
     data: listAllData[];
     total: number;
+    contentModelCounts?: Record<string, number>;
 }
 
 export interface listAllResponse {
@@ -69,4 +83,5 @@ export interface listAllResponse {
     totalPages: number;
     page: number;
     pageSize: number;
+    contentModelCounts?: Record<string, number>;
 }

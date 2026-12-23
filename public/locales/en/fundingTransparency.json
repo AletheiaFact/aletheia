@@ -1,0 +1,67 @@
+{
+    "title": "Funding and transparency",
+    "lead": "Who maintains AletheiaFact.org, how it is governed, where its money comes from and how it stays independent of its funders.",
+    "identity": {
+        "title": "Legal identity",
+        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The platform does not charge readers or contributors. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
+        "paidPending": "[[NEEDS: whether anyone is paid by the organisation or through an agreement with it (employee, contractor, intern stipend, scholarship), and how many people, from the board]]"
+    },
+    "governance": {
+        "title": "Governance and organisational structure",
+        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports, reviewers publish them, and administrators manage roles and content."
+    },
+    "funding": {
+        "title": "Funding sources",
+        "donations": "AletheiaFact.org relies on donations from its community. In 2026 we also launched a crowdfunding campaign on the Catarse platform for the \"Meu Candidato\" project. The site carries no advertising and has no subscriptions.",
+        "table": "For each financial year, we list every source of income, the amount received and its share of the year's income. Totals and shares are calculated from the amounts.",
+        "incomePending": "[[NEEDS: the income of each financial year since 2022, by source, with amounts, from the treasurer]]",
+        "crowdfundingPending": "[[NEEDS: the result of the 2026 \"Meu Candidato\" crowdfunding campaign (amount received and in which entity's name), from the treasurer]]"
+    },
+    "independence": {
+        "title": "Independence from funders",
+        "verdicts": "Funders have no influence over our fact-checks, their conclusions or their ratings. This is a commitment of our <0>Code of Conduct</0>, which also requires every funding source to be public.",
+        "logos": "No funder's name or logo appears on a fact-check."
+    },
+    "licences": {
+        "title": "Licences",
+        "code": "The platform's <0>source code</0> is public and licensed under the <1>GNU General Public License v3.0</1>.",
+        "content": "The content published on AletheiaFact.org, including the fact-checks, is licensed under <0>Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</0>."
+    },
+    "donate": {
+        "title": "How to donate",
+        "how": "You can donate online or by PIX."
+    },
+    "contact": {
+        "title": "Contact",
+        "questions": "Questions about our funding, accounts or governance can be sent to:"
+    },
+    "labels": {
+        "legalName": "Legal name",
+        "legalForm": "Legal form",
+        "taxId": "Tax registration",
+        "address": "Registered address",
+        "founded": "Founded on",
+        "statute": "Statute",
+        "structure": "Governing bodies",
+        "board": "Board members",
+        "editorialControl": "Editorial control",
+        "editorialTeam": "Editorial team",
+        "income": "Income in {{year}}",
+        "incomeByYear": "Income by source and year",
+        "year": "Year",
+        "source": "Source",
+        "amount": "Amount received",
+        "share": "Share of income",
+        "total": "Total",
+        "accounts": "Accounts for {{year}}"
+    },
+    "kinds": {
+        "donations": "Donations",
+        "foundation-grant": "Foundation grant",
+        "public-funding": "Public funding",
+        "corporate": "Corporate funding",
+        "earned-income": "Income from services",
+        "in-kind": "In-kind support",
+        "other": "Other"
+    }
+}

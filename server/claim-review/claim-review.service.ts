@@ -16,16 +16,17 @@ import {
     ClaimReviewDocument,
 } from "./schemas/claim-review.schema";
 import { InjectModel } from "@nestjs/mongoose";
+import { targetIdFilter } from "../common/target-id-filter";
 import { UtilService } from "../util";
 import { HistoryService } from "../history/history.service";
 import { HistoryType, TargetModel } from "../history/schema/history.schema";
 import { PerformedBy } from "../history/types/history.interfaces";
 import { ISoftDeletedModel } from "mongoose-softdelete-typescript";
-import { ReportDocument } from "../report/schemas/report.schema";
-import { SentenceService } from "../claim/types/sentence/sentence.service";
+import { ReportDocument } from "../report/mongo/schemas/report.schema";
+import type { ISentenceService } from "../interfaces/sentence.service.interface";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../types";
-import { ImageService } from "../claim/types/image/image.service";
+import type { IImageService } from "../interfaces/image.service.interface";
 import {
     ContentModelEnum,
     ReportModelEnum,
@@ -34,14 +35,18 @@ import {
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { WikidataService } from "../wikidata/wikidata.service";
+import { toError } from "../util/error-handling";
 import {
     IlistAll,
     IListAllQuery,
+    ReviewListFilters,
     ClaimReviewAggregated,
     ClaimReviewList,
     listAllData,
 } from "./types/claim-review.interfaces";
 import { mapAggregateToRecord } from "../util/mongo-utils";
+import { accentInsensitiveRegex } from "../util/regex.util";
+import { DEFAULT_METHODOLOGY } from "../../lib/classification-methodology";
 
 @Injectable({ scope: Scope.REQUEST })
 export class ClaimReviewService {
@@ -54,24 +59,48 @@ export class ClaimReviewService {
             ISoftDeletedModel<ClaimReviewDocument>,
         private historyService: HistoryService,
         private util: UtilService,
-        private sentenceService: SentenceService,
-        private imageService: ImageService,
+        @Inject("SentenceService") private sentenceService: ISentenceService,
+        @Inject("ImageService")
+        private imageService: IImageService,
         private editorParseService: EditorParseService,
         private wikidata: WikidataService
     ) {}
 
     async listAll(params: IlistAll): Promise<ClaimReviewList> {
-        const basePipeline = await this.createSharedPipeline(
+        const { filters } = params;
+        const sharedPipeline = await this.createSharedPipeline(
             params.query,
-            params.mainTopicId
+            params.mainTopicId,
+            filters
         );
+        const basePipeline = filters?.contentModel?.length
+            ? [
+                  ...sharedPipeline,
+                  {
+                      $match: {
+                          "target.latestRevision.contentModel": {
+                              $in: filters.contentModel,
+                          },
+                      },
+                  },
+              ]
+            : sharedPipeline;
 
-        const [total, data] = await Promise.all([
+        const [total, data, contentModelCounts] = await Promise.all([
             this.countReviews(basePipeline),
             this.findReviews(basePipeline, params),
+            // Counted without the content type filter so every option keeps
+            // its number while one is selected.
+            params.withContentModelCounts
+                ? this.countByContentModel(sharedPipeline)
+                : undefined,
         ]);
 
-        return { data, total };
+        return {
+            data,
+            total,
+            ...(contentModelCounts && { contentModelCounts }),
+        };
     }
 
     async count(params: {
@@ -88,12 +117,24 @@ export class ClaimReviewService {
 
     private async createSharedPipeline(
         query: IListAllQuery,
-        topicId?: string
+        topicId?: string,
+        filters: ReviewListFilters = {}
     ): Promise<any[]> {
         let initialMatch: any = {
             ...query,
             targetModel: ReviewTaskTypeEnum.Claim,
         };
+
+        if (filters.personality) {
+            initialMatch.personality = new Types.ObjectId(filters.personality);
+        }
+
+        if (filters.startDate || filters.endDate) {
+            initialMatch.date = {
+                ...(filters.startDate && { $gte: new Date(filters.startDate) }),
+                ...(filters.endDate && { $lte: new Date(filters.endDate) }),
+            };
+        }
 
         if (topicId) {
             const [sentenceHashes, imageHashes] = await Promise.all([
@@ -106,7 +147,103 @@ export class ClaimReviewService {
             initialMatch.data_hash = { $in: validHashes };
         }
 
-        return this.buildClaimReviewBasePipeline(initialMatch, query);
+        return [
+            ...this.buildClaimReviewBasePipeline(initialMatch, query),
+            ...this.buildFilterStages(filters),
+        ];
+    }
+
+    private buildFilterStages(filters: ReviewListFilters): any[] {
+        const stages: any[] = [];
+        const { classification, classificationMethodology, q } = filters;
+
+        if (classification?.length || classificationMethodology || q) {
+            stages.push({
+                $lookup: {
+                    from: "reports",
+                    localField: "report",
+                    foreignField: "_id",
+                    pipeline: [
+                        {
+                            $project: {
+                                classification: 1,
+                                classificationMethodology: 1,
+                                summary: 1,
+                            },
+                        },
+                    ],
+                    as: "reportFields",
+                },
+            });
+        }
+
+        if (classification?.length) {
+            stages.push({
+                $match: {
+                    "reportFields.classification": { $in: classification },
+                },
+            });
+        }
+
+        if (classificationMethodology) {
+            // Reports saved before methodologies existed are aletheia.
+            const methodologies =
+                classificationMethodology === DEFAULT_METHODOLOGY
+                    ? [classificationMethodology, null]
+                    : [classificationMethodology];
+            stages.push({
+                $match: {
+                    "reportFields.classificationMethodology": {
+                        $in: methodologies,
+                    },
+                },
+            });
+        }
+
+        if (q) {
+            const text = {
+                $regex: accentInsensitiveRegex(q),
+                $options: "i",
+            };
+            stages.push(
+                {
+                    $lookup: {
+                        from: "sentences",
+                        localField: "data_hash",
+                        foreignField: "data_hash",
+                        pipeline: [{ $project: { content: 1 } }],
+                        as: "sentenceFields",
+                    },
+                },
+                {
+                    $match: {
+                        $or: [
+                            { "sentenceFields.content": text },
+                            { "target.latestRevision.title": text },
+                            { "personality.name": text },
+                            { "reportFields.summary": text },
+                        ],
+                    },
+                }
+            );
+        }
+
+        return stages;
+    }
+
+    private async countByContentModel(
+        basePipeline: any[]
+    ): Promise<Record<string, number>> {
+        const counts = await this.ClaimReviewModel.aggregate([
+            ...basePipeline,
+            {
+                $group: {
+                    _id: "$target.latestRevision.contentModel",
+                    count: { $sum: 1 },
+                },
+            },
+        ]);
+        return mapAggregateToRecord<number>(counts, "count");
     }
 
     private async findReviews(
@@ -308,14 +445,21 @@ export class ClaimReviewService {
             const key = JSON.stringify({
                 data_hash: review.data_hash,
                 classification: review.report.classification,
+                classificationMethodology:
+                    review.report.classificationMethodology,
             });
             classificationCounts[key] = (classificationCounts[key] || 0) + 1;
         });
 
         return Object.entries(classificationCounts).map(([key, count]) => {
-            const { data_hash, classification } = JSON.parse(key);
+            const { data_hash, classification, classificationMethodology } =
+                JSON.parse(key);
             return {
-                _id: { data_hash, classification: [classification] },
+                _id: {
+                    data_hash,
+                    classification: [classification],
+                    classificationMethodology,
+                },
                 count: count as number,
             };
         });
@@ -559,23 +703,41 @@ export class ClaimReviewService {
         };
     }
 
+    /**
+     * Adds Wikidata data (label, image) to the personality of a review.
+     * Wikidata is optional: a personality without a Wikidata id, with a
+     * deleted or retyped item, or a failed request keeps its stored fields,
+     * so one personality never hides the review or fails the review list.
+     */
     async personalityPostProcess(personality: any) {
-        if (personality) {
+        if (!personality?.wikidata) {
+            return personality;
+        }
+        try {
             const wikidataExtract = await this.wikidata.fetchProperties({
                 wikidataId: personality.wikidata,
                 language: this.req.language || "en",
             });
 
             if (wikidataExtract.isAllowedProp === false) {
-                return;
+                return personality;
             }
 
-            return {
-                ...personality,
-                ...wikidataExtract,
-            };
+            const definedWikidataFields = Object.fromEntries(
+                Object.entries(wikidataExtract).filter(
+                    ([, value]) => value !== undefined
+                )
+            );
+            return { ...personality, ...definedWikidataFields };
+        } catch (error) {
+            this.logger.error(
+                `Wikidata fetch failed for personality ${personality._id} ` +
+                    `(wikidataId: ${personality.wikidata}): ${
+                        toError(error).message
+                    }`
+            );
+            return personality;
         }
-        return personality;
     }
 
     /**
@@ -672,7 +834,11 @@ export class ClaimReviewService {
         session: mongoose.ClientSession
     ): Promise<number> {
         const result = await this.ClaimReviewModel.updateMany(
-            { data_hash: oldHash, target: claimId, targetModel: "Claim" },
+            {
+                data_hash: oldHash,
+                target: targetIdFilter(claimId),
+                targetModel: "Claim",
+            },
             { $set: { data_hash: newHash } },
             { session }
         );

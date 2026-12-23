@@ -15,6 +15,7 @@ import {
 } from "@nestjs/common";
 import { parse } from "url";
 import type { Request, Response } from "express";
+import { SkipThrottle } from "@nestjs/throttler";
 import { ViewService } from "../view/view.service";
 import { GetPersonalities } from "./dto/get-personalities.dto";
 import { CreatePersonalityDTO } from "./dto/create-personality.dto";
@@ -27,6 +28,7 @@ import { CaptchaService } from "../captcha/captcha.service";
 import { HistoryService } from "../history/history.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
 import { toError } from "../util/error-handling";
+import { DuplicateKeyError } from "../database/errors";
 
 @Controller(":namespace?")
 export class PersonalityController {
@@ -54,6 +56,12 @@ export class PersonalityController {
         try {
             return await this.personalityService.create(createPersonality);
         } catch (error) {
+            // Backend-neutral duplicate-key errors (Postgres path) surface as
+            // HTTP 409 via AllExceptionsFilter. The Mongo path below keeps its
+            // historical swallow-and-log behavior (documented divergence).
+            if (error instanceof DuplicateKeyError) {
+                throw error;
+            }
             const err = toError(error);
             if (
                 err.name === "MongoError" &&
@@ -67,6 +75,9 @@ export class PersonalityController {
     }
 
     @Public()
+    // The debate page fetches one personality per speech; visitors behind
+    // CGNAT share an IP.
+    @SkipThrottle()
     @ApiTags("personality")
     @Get("api/personality/:id")
     @Header("Cache-Control", "max-age=60, must-revalidate")

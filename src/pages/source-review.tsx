@@ -1,6 +1,8 @@
 import { ActionTypes } from "../store/types";
 import AffixButton from "../components/AffixButton/AffixButton";
 import { GetLocale } from "../utils/GetLocale";
+import localConfig from "../../config/localConfig";
+import { getSiteFeatures } from "../utils/siteFeatures";
 import { NextPage } from "next";
 import React from "react";
 import { ReviewTaskMachineProvider } from "../machines/reviewTask/ReviewTaskMachineProvider";
@@ -14,7 +16,7 @@ import { useSetAtom } from "jotai";
 import { currentNameSpace } from "../atoms/namespace";
 import { ReviewTaskTypeEnum } from "../machines/reviewTask/enums";
 import ClaimReviewView from "../components/ClaimReview/ClaimReviewView";
-import { ClassificationEnum } from "../types/enums";
+import { buildReviewRating } from "../utils/buildReviewRating";
 import JsonLd from "../components/JsonLd";
 import { CaptchaClientConfig } from "../types/Captcha";
 
@@ -35,7 +37,7 @@ export interface SourceReviewPageProps {
 }
 
 const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const dispatch = useDispatch();
     const setCurrentNameSpace = useSetAtom(currentNameSpace);
     setCurrentNameSpace(props.nameSpace as NameSpaceEnum);
@@ -70,28 +72,24 @@ const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
     const review = source?.props?.classification;
 
     //TODO: Improve source review schema
+    const { organization } = getSiteFeatures(localConfig);
     const jsonld = {
         "@context": "https://schema.org",
         "@type": "MediaReview",
-        url: "https://aletheiafact.org",
+        url: organization.url,
         author: {
             "@type": "Organization",
-            url: "https://aletheiafact.org",
-            sameAs: [
-                "https://www.facebook.com/AletheiaFactorg-107521791638412",
-                "https://www.instagram.com/aletheiafact",
-            ],
+            url: organization.url,
+            sameAs: organization.sameAs,
         },
         originalMediaLink: source.href,
-        reviewRating: {
-            "@type": "Rating",
-            ratingValue: claimReview?.isHidden ? 0 : ClassificationEnum[review],
-            bestRating: 8,
-            worstRating: 1,
-            alternateName: claimReview?.isHidden
-                ? t("claimReviewForm:notReviewed")
-                : t(`claimReviewForm:${review}`),
-        },
+        reviewRating: buildReviewRating({
+            classification: review,
+            classificationMethodology: source?.props?.classificationMethodology,
+            isHidden: claimReview?.isHidden,
+            language: i18n.language,
+            t,
+        }),
         itemReviewed: {
             "@type": "CreativeWork",
             isBasedOnUrl: source.href,
@@ -107,6 +105,9 @@ const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
                 data_hash={source.data_hash}
                 baseMachine={props.reviewTask?.machine}
                 baseReportModel={props?.reviewTask?.reportModel}
+                baseClassificationMethodology={
+                    props?.reviewTask?.classificationMethodology
+                }
                 publishedReview={{ review: claimReview }}
                 reviewTaskType={ReviewTaskTypeEnum.Source}
             >

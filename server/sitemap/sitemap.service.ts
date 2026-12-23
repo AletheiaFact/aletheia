@@ -1,9 +1,10 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { SitemapStream, streamToPromise } from "sitemap";
-import { ClaimService } from "../claim/claim.service";
+import type { IClaimService } from "../interfaces/claim.service.interface";
 import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
 import { toError } from "../util/error-handling";
+import { INSTITUTIONAL_PAGES } from "../../lib/institutional-pages";
 const axios = require("axios");
 
 @Injectable()
@@ -11,7 +12,7 @@ export class SitemapService {
     constructor(
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
-        private claimService: ClaimService,
+        @Inject("ClaimService") private claimService: IClaimService,
         private claimReviewService: ClaimReviewService
     ) {}
     private readonly logger = new Logger("SitemapService");
@@ -22,6 +23,7 @@ export class SitemapService {
             { url: "/about" },
             { url: "/privacy-policy" },
             { url: "/code-of-conduct" },
+            ...Object.values(INSTITUTIONAL_PAGES).map((url) => ({ url })),
             { url: "/login" },
             { url: "/profile" },
             { url: "/personality" },
@@ -82,7 +84,8 @@ export class SitemapService {
         } catch (error) {
             const err = toError(error);
             const message =
-                "Error while submitting sitemap to search engine: " + err.message;
+                "Error while submitting sitemap to search engine: " +
+                err.message;
             this.logger.error(message);
             return message;
         }
