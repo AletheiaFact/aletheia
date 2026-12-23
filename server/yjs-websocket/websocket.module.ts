@@ -4,8 +4,7 @@ import {
     Module,
     NestModule,
 } from "@nestjs/common";
-import { APP_FILTER, APP_GUARD } from "@nestjs/core";
-import { SessionGuard } from "../auth/session.guard";
+import { APP_FILTER } from "@nestjs/core";
 import { NotFoundFilter } from "../filters/not-found.filter";
 import { UnauthorizedExceptionFilter } from "../filters/unauthorized.filter";
 import OryController from "../auth/ory/ory.controller";
@@ -57,11 +56,6 @@ export class WebsocketModule implements NestModule {
                     provide: APP_FILTER,
                     useClass: UnauthorizedExceptionFilter,
                 },
-                {
-                    provide: APP_GUARD,
-                    useExisting: SessionGuard,
-                },
-                SessionGuard,
                 YjsGateway,
             ],
         };
