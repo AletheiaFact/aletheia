@@ -4,6 +4,7 @@ import {
     GetVerificationRequestSchema,
     ListVerificationRequestsSchema,
 } from "./schemas";
+import { toResponseVerificationRequest } from "../../verification-request/shared/verification-request.rules";
 import type { McpToolDeps } from "../mcp.service";
 
 export function registerReadVerificationTools(
@@ -18,13 +19,17 @@ export function registerReadVerificationTools(
         },
         safeTool("list_verification_requests", async (args) =>
             jsonResult(
-                await deps.verificationRequestService.listAll({
-                    page: args.page,
-                    pageSize: String(args.pageSize),
-                    order: args.order,
-                    topics: args.topics,
-                    status: args.status,
-                })
+                (
+                    await deps.verificationRequestService.listAll({
+                        page: args.page,
+                        pageSize: String(args.pageSize),
+                        order: args.order,
+                        topics: args.topics,
+                        status: args.status,
+                    })
+                ).map((request) =>
+                    toResponseVerificationRequest(request, deps.request)
+                )
             )
         )
     );
@@ -37,8 +42,11 @@ export function registerReadVerificationTools(
         },
         safeTool("get_verification_request", async (args) =>
             jsonResult(
-                await deps.verificationRequestService.getById(
-                    args.verificationRequestId
+                toResponseVerificationRequest(
+                    await deps.verificationRequestService.getById(
+                        args.verificationRequestId
+                    ),
+                    deps.request
                 )
             )
         )

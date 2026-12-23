@@ -186,18 +186,24 @@ describe("verification-request rules", () => {
 });
 
 describe("toResponseVerificationRequest", () => {
+    const toResponse = (request: unknown, role = "regular") =>
+        toResponseVerificationRequest(request, {
+            user: { _id: "u", role: { main: role } },
+        });
+
     it("keeps the content and drops server-only fields, also in the group", () => {
         const request = (extra = {}) => ({
             _id: "a",
             content: "text",
             email: "reader@example.org",
             auditLog: [{ field: "topics" }],
+            embedding: [0.1],
+            stateErrors: [{ state: "topics", error: "timeout" }],
+            pendingAiTasks: { topics: "t1" },
             ...extra,
         });
         expect(
-            toResponseVerificationRequest(
-                request({ group: { _id: "g", content: [request()] } })
-            )
+            toResponse(request({ group: { _id: "g", content: [request()] } }))
         ).toEqual({
             _id: "a",
             content: "text",
@@ -208,7 +214,7 @@ describe("toResponseVerificationRequest", () => {
     it("follows the groups of the members", () => {
         const member = { _id: "c", email: "reader@example.org" };
         expect(
-            toResponseVerificationRequest({
+            toResponse({
                 _id: "a",
                 group: {
                     content: [{ _id: "b", group: { content: [member] } }],
@@ -224,16 +230,34 @@ describe("toResponseVerificationRequest", () => {
 
     it("serializes a document through its own toJSON", () => {
         const document = { toJSON: () => ({ _id: "a", email: "x" }) };
-        expect(toResponseVerificationRequest(document)).toEqual({ _id: "a" });
+        expect(toResponse(document)).toEqual({ _id: "a" });
     });
 
     it.each([null, undefined])("passes %s through", (value) => {
-        expect(toResponseVerificationRequest(value)).toBe(value);
+        expect(toResponse(value)).toBe(value);
     });
 
     it("keeps a group that is only an id", () => {
-        expect(toResponseVerificationRequest({ _id: "a", group: "g" })).toEqual(
-            { _id: "a", group: "g" }
-        );
+        expect(toResponse({ _id: "a", group: "g" })).toEqual({
+            _id: "a",
+            group: "g",
+        });
+    });
+
+    it("leaves hidden personalities and claims to admins", () => {
+        const request = {
+            _id: "a",
+            identifiedData: [{ _id: "p1" }, { _id: "p2", isHidden: true }],
+            group: {
+                targetId: { slug: "claim", isHidden: true },
+                content: [{ identifiedData: [{ _id: "p2", isHidden: true }] }],
+            },
+        };
+        expect(toResponse(request)).toEqual({
+            _id: "a",
+            identifiedData: [{ _id: "p1" }],
+            group: { content: [{ identifiedData: [] }] },
+        });
+        expect(toResponse(request, "admin")).toEqual(request);
     });
 });

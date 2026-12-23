@@ -9,6 +9,7 @@ import {
     ListPersonalitiesSchema,
     ListSourcesSchema,
 } from "./schemas";
+import { withVisiblePersonalities } from "../../personality/visible-personalities";
 import type { McpToolDeps } from "../mcp.service";
 import {
     CLASSIFICATION_LABELS_NOTE as LABELS_NOTE,
@@ -70,9 +71,12 @@ export function registerReadContentTools(server: McpServer, deps: McpToolDeps) {
             );
             return jsonResult(
                 withClassificationLabels(
-                    await deps.claimService.getById(
-                        args.claimId,
-                        args.nameSpace
+                    withVisiblePersonalities(
+                        await deps.claimService.getById(
+                            args.claimId,
+                            args.nameSpace
+                        ),
+                        deps.request
                     )
                 )
             );

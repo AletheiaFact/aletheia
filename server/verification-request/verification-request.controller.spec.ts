@@ -36,13 +36,19 @@ describe("VerificationRequestController responses", () => {
     });
 
     it("sends only the public fields in lists and single reads", async () => {
-        const list = await controller.listAll({ page: 0, pageSize: 10 });
+        const req = { params: {} };
+        const res = { vary: vi.fn(), setHeader: vi.fn() };
+        const list = await controller.listAll(
+            { page: 0, pageSize: 10 },
+            req,
+            res
+        );
         expect(list.verificationRequests).toEqual([sent]);
-        expect(await controller.getAll({})).toEqual([sent]);
-        expect(await controller.getAll({ sourceUrl: "https://a.b" })).toEqual([
-            sent,
-        ]);
-        expect(await controller.getById("a")).toEqual(sent);
+        expect(await controller.getAll({}, req)).toEqual([sent]);
+        expect(
+            await controller.getAll({ sourceUrl: "https://a.b" }, req)
+        ).toEqual([sent]);
+        expect(await controller.getById("a", req)).toEqual(sent);
     });
 
     it("sends only the public fields to the review page", async () => {

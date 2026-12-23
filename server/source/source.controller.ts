@@ -26,7 +26,7 @@ import { CaptchaService } from "../captcha/captcha.service";
 import { UnleashService } from "nestjs-unleash";
 import { TargetModel } from "../history/schema/history.schema";
 import { HistoryService } from "../history/history.service";
-import { toPublicReviewTask } from "../review-task/public-review-task";
+import { toVisibleReviewTask } from "../review-task/public-review-task";
 import { varyBySession } from "../common/response-cache";
 import { toVisibleReview } from "../claim-review/shared/review-visibility";
 import { ReviewTaskService } from "../review-task/review-task.service";
@@ -204,7 +204,7 @@ export class SourceController {
 
         const queryObject = Object.assign(parsedUrl.query, {
             source,
-            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
+            reviewTask: toVisibleReviewTask(reviewTask, req),
             claimReview,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),

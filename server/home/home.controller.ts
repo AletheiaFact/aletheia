@@ -98,7 +98,7 @@ export class HomeController {
                 if (!debateRevision) {
                     return { title: "", claimId: null, personalities: [] };
                 }
-                const personalities = await Promise.all(
+                const speakers = await Promise.all(
                     (debateRevision.personalities ?? []).map((personality) =>
                         personality
                             ? this.personalityService.getById(personality, {
@@ -113,7 +113,8 @@ export class HomeController {
                 return {
                     title: debateRevision.title,
                     claimId: debateRevision.claimId,
-                    personalities,
+                    // The look-up leaves out the hidden ones
+                    personalities: speakers.filter(Boolean),
                 };
             })
         );

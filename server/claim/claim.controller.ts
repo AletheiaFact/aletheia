@@ -46,8 +46,12 @@ import type {
 } from "./dto/claim.dto";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { CaptchaService } from "../captcha/captcha.service";
-import { toPublicReviewTask } from "../review-task/public-review-task";
+import { toVisibleReviewTask } from "../review-task/public-review-task";
 import { varyBySession } from "../common/response-cache";
+import {
+    toVisiblePersonalities,
+    withVisiblePersonalities,
+} from "../personality/visible-personalities";
 import {
     toVisibleContent,
     toVisibleReview,
@@ -321,11 +325,17 @@ export class ClaimController {
     @Get("api/claim/:id")
     @Header("Cache-Control", "max-age=60, must-revalidate")
     @ApiTags("claim")
-    getById(
+    async getById(
         @ZodParam("id", entityId) claimId: string,
-        @ZodQuery(GetClaimQuerySchema) query: GetClaimQueryDto
+        @ZodQuery(GetClaimQuerySchema) query: GetClaimQueryDto,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
     ) {
-        return this.claimService.getById(claimId, query.nameSpace);
+        varyBySession(req, res);
+        return withVisiblePersonalities(
+            await this.claimService.getById(claimId, query.nameSpace),
+            req
+        );
     }
 
     @ApiTags("claim")
@@ -445,13 +455,13 @@ export class ClaimController {
         const parsedUrl = parse(req.url, true);
         const queryObject = Object.assign(parsedUrl.query, {
             personality,
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             content: await toVisibleContent(
                 content,
                 req,
                 async () => storedReview
             ),
-            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
+            reviewTask: toVisibleReviewTask(reviewTask, req),
             claimReview,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
@@ -544,8 +554,9 @@ export class ClaimController {
         const enableViewReportPreview =
             this.featureFlagService.isEnableViewReportPreview();
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             websocketUrl: this.configService.get<string>("websocketUrl"),
@@ -677,10 +688,11 @@ export class ClaimController {
         const enableViewReportPreview =
             this.featureFlagService.isEnableViewReportPreview();
 
-        this.redirectBasedOnPersonality(res, claim, namespace);
+        this.redirectBasedOnPersonality(req, res, claim, namespace);
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             enableCollaborativeEditor,
@@ -720,8 +732,9 @@ export class ClaimController {
             revisionId
         );
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             enableCollaborativeEditor,
@@ -779,9 +792,10 @@ export class ClaimController {
                 TargetModel.Claim
             );
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
             personality,
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             enableCollaborativeEditor,
@@ -832,9 +846,10 @@ export class ClaimController {
             revisionId
         );
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
             personality,
-            claim,
+            claim: withVisiblePersonalities(claim, req),
             enableCollaborativeEditor,
             enableEditorAnnotations,
             enableCopilotChatBot: enableCopilotChatBot,
@@ -1039,21 +1054,30 @@ export class ClaimController {
             undefined,
             false
         );
-        this.redirectBasedOnPersonality(res, claim, namespace, data_hash);
+        this.redirectBasedOnPersonality(req, res, claim, namespace, data_hash);
         const sentence = await this.sentenceService.getByDataHash(data_hash);
 
         await this.returnClaimReviewPage(data_hash, req, res, claim, sentence);
     }
 
     private redirectBasedOnPersonality(
+        req: BaseRequest,
         res: Response,
         claim: any,
         namespace: string,
         data_hash: string | null = null
     ) {
-        const { personalities, slug } = claim;
-        if (personalities.length <= 0) {
+        const { slug } = claim;
+        if (claim.personalities.length <= 0) {
             return;
+        }
+        // The page of a hidden personality is only there for admins
+        const personalities = toVisiblePersonalities<any>(
+            claim.personalities,
+            req
+        );
+        if (personalities.length <= 0) {
+            throw new NotFoundException();
         }
 
         const personalitySlug = slugify(personalities[0].name, {

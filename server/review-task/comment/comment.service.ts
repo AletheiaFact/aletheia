@@ -5,12 +5,7 @@ import {
     Logger,
     NotFoundException,
 } from "@nestjs/common";
-import {
-    ClientSession,
-    isValidObjectId,
-    Model,
-    Types,
-} from "mongoose";
+import { ClientSession, isValidObjectId, Model, Types } from "mongoose";
 import { InjectModel } from "@nestjs/mongoose";
 import { Comment, CommentDocument } from "./schema/comment.schema";
 import { UsersService } from "../../users/users.service";
@@ -43,6 +38,27 @@ export class CommentService {
         };
     }
 
+    /** Of these comments, the ones already linked to the target or made on it. */
+    async keepCommentsOf(
+        targetId: Types.ObjectId,
+        linkedComments: any[],
+        comments: any[]
+    ): Promise<any[]> {
+        const idOf = (comment: any) => String(comment?._id ?? comment);
+        const ownIds = new Set(linkedComments.map(idOf));
+        const otherIds = comments
+            .map(idOf)
+            .filter((id) => !ownIds.has(id) && isValidObjectId(id));
+        if (otherIds.length > 0) {
+            const found = await this.CommentModel.find(
+                { _id: { $in: otherIds }, targetId },
+                "_id"
+            );
+            found.forEach((comment) => ownIds.add(idOf(comment)));
+        }
+        return comments.filter((comment) => ownIds.has(idOf(comment)));
+    }
+
     async updateManyComments(comments: any[]) {
         await Promise.all(
             comments.map((comment) => this.update(comment?._id, comment))
@@ -59,8 +75,15 @@ export class CommentService {
                 );
             }
 
-            // The author stays the person who wrote the comment
-            const { user: _author, ...updateData } = UpdateCommentDto;
+            // The author stays the person who wrote the comment, and the
+            // comment stays where it was made; replies have their own routes
+            const {
+                user: _author,
+                targetId: _target,
+                replies: _replies,
+                isReply: _isReply,
+                ...updateData
+            } = UpdateCommentDto as UpdateCommentDTO & Partial<Comment>;
 
             const updatedComment = await this.CommentModel.findByIdAndUpdate(
                 id,

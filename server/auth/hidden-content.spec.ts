@@ -144,3 +144,52 @@ describe("Review page", () => {
         );
     });
 });
+
+describe("Hidden personalities of a claim", () => {
+    const shown = { _id: "p1", name: "Ana" };
+    const hidden = { _id: "p2", name: "Rui", isHidden: true };
+    const claimPage = (personalities: unknown[]) => {
+        const render = vi.fn();
+        const controller = controllerWith(ClaimController, {
+            claimService: {
+                getById: async () => ({ _id: "c", slug: "s", personalities }),
+                getByClaimSlug: async () => ({ slug: "s", personalities }),
+            },
+            viewService: { render },
+        });
+        const res = { ...response(), redirect: vi.fn() };
+        return { controller, res, render };
+    };
+
+    it("leaves them out for everyone but admins", async () => {
+        for (const [req, expected] of [
+            [visitor, [shown]],
+            [regular, [shown]],
+            [admin, [shown, hidden]],
+        ]) {
+            const { controller, res, render } = claimPage([shown, hidden]);
+            const claim = await controller.getById("c", {}, req, res);
+            expect(claim.personalities).toEqual(expected);
+
+            await controller.getDebate(req, res);
+            expect(render.mock.calls[0][3].claim.personalities).toEqual(
+                expected
+            );
+            expect(res.vary).toHaveBeenCalledWith("Cookie");
+        }
+    });
+
+    it("sends the reader to the page of a personality they may see", async () => {
+        const { controller, res } = claimPage([hidden, shown]);
+        await controller.imageClaimPage(visitor, res);
+        expect(res.redirect).toHaveBeenCalledWith("/personality/ana/claim/s");
+    });
+
+    it("has no page for a claim of a hidden personality", async () => {
+        const { controller, res } = claimPage([hidden]);
+        await expect(
+            controller.imageClaimPage(visitor, res)
+        ).rejects.toBeInstanceOf(NotFoundException);
+        expect(res.redirect).not.toHaveBeenCalled();
+    });
+});

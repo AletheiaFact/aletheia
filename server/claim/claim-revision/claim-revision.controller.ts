@@ -11,6 +11,7 @@ import { Public } from "../../auth/decorators/auth.decorator";
 import type { Response } from "express";
 import type { BaseRequest } from "../../types";
 import { administersAnyNameSpace } from "../../auth/viewer";
+import { withVisiblePersonalities } from "../../personality/visible-personalities";
 import { varyBySession } from "../../common/response-cache";
 import type { IClaimService } from "../../interfaces/claim.service.interface";
 import { withoutTranscriptTurns } from "../shared/claim.rules";
@@ -53,7 +54,7 @@ export class ClaimRevisionController {
             throw new NotFoundException();
         }
         return {
-            ...revision,
+            ...withVisiblePersonalities(revision, req),
             content: Array.isArray(revision.content)
                 ? revision.content.map(withoutTranscriptTurns)
                 : revision.content,

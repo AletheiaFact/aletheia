@@ -17,7 +17,11 @@ import {
 } from "./permissions";
 import { ReviewTaskStates, ReportModelEnum } from "./enums";
 
-export type ReviewTaskPermissionsResult = PermissionContext & UserAssignments;
+export type ReviewTaskPermissionsResult = PermissionContext &
+    UserAssignments & {
+        /** The page holds only the public part of the task */
+        isPublicView: boolean;
+    };
 
 /**
  * Custom hook that provides centralized permission resolution for review tasks.
@@ -35,8 +39,9 @@ export function useReviewTaskPermissions(): ReviewTaskPermissionsResult {
     // Get current state and review data (flatten compound sub-states)
     const currentState = useSelector(machineService, currentStateSelector);
     const reviewData = useSelector(machineService, reviewDataSelector);
-    // A page rendered before the login has no task to work on: saving from it
-    // would replace what is stored, so it stays read-only until it is reloaded
+    // Without a session, or for an account that does not work on this task,
+    // the page has no task to work on: saving from it would replace what is
+    // stored, so it stays read-only
     const isPublicView = useSelector(
         machineService,
         (state: any) => !!state.context?.isPublicView
@@ -79,5 +84,6 @@ export function useReviewTaskPermissions(): ReviewTaskPermissionsResult {
     return {
         ...permissions,
         ...userAssignments,
+        isPublicView,
     };
 }

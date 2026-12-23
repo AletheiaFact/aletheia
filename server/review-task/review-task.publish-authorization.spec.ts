@@ -48,7 +48,8 @@ const build = (
         {} as any,
         {} as any,
         {} as any,
-        { isEnableClassificationMethodology: () => false } as any
+        { isEnableClassificationMethodology: () => false } as any,
+        { getById: async () => ({ role: { main: "reviewer" } }) } as any
     );
     const stored = storedReviewerId && {
         _id: "t1",

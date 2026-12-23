@@ -70,8 +70,9 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
     const [comments, setComments] = useState(null);
     // Use centralized permission system
     const permissions = useReviewTaskPermissions();
-    // The editor and its content are only for logged-in users
+    // The editor and its content are only for people who work on the task
     const [isLoggedIn] = useAtom(isUserLoggedIn);
+    const hasEditorAccess = isLoggedIn && !permissions.isPublicView;
 
     // Sync editorSources from machine context when it updates (e.g., after reload/hydration)
     const machineContextSources = useSelector(
@@ -92,7 +93,7 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
 
     const fetchEditorContent = useCallback(
         (cancelled: { current: boolean }) => {
-            if (!reportModel || !isLoggedIn) return;
+            if (!reportModel || !hasEditorAccess) return;
 
             const params = { reportModel, reviewTaskType };
             setIsFetchingEditor(true);
@@ -109,7 +110,7 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
                 }
             );
         },
-        [props.data_hash, reportModel, reviewTaskType, isLoggedIn]
+        [props.data_hash, reportModel, reviewTaskType, hasEditorAccess]
     );
 
     // Fetch editor content on mount
@@ -119,7 +120,7 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
         return () => {
             cancelled.current = true;
         };
-    }, [props.data_hash, reportModel, isLoggedIn]);
+    }, [props.data_hash, reportModel, hasEditorAccess]);
 
     // Re-fetch editor content when the form changes (e.g., after state transitions).
     // Also reset comments so they are re-initialized from machine context
@@ -148,7 +149,7 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
     }, [form]);
 
     const { websocketProvider, isCollaborative } = useMemo(() => {
-        if (!enableCollaborativeEdit) {
+        if (!enableCollaborativeEdit || !hasEditorAccess) {
             return { websocketProvider: null, isCollaborative: null };
         }
 
@@ -160,7 +161,7 @@ export const VisualEditorProvider = (props: VisualEditorProviderProps) => {
             websocketProvider,
             isCollaborative: websocketProvider?.awareness?.states?.size > 1,
         };
-    }, [enableCollaborativeEdit, props.data_hash, websocketUrl]);
+    }, [enableCollaborativeEdit, hasEditorAccess, props.data_hash, websocketUrl]);
 
     const getExtensions = useCallback(
         () =>

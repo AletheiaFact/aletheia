@@ -12,6 +12,11 @@ const build = () => {
             updates.push(update.$set);
             return { populate: async () => ({ _id }) };
         });
+        static find = vi.fn(async (filter: any) =>
+            filter._id.$in
+                .filter((id: string) => id === COMMENT)
+                .map((_id: string) => ({ _id }))
+        );
         constructor(private body: Record<string, unknown>) {}
         save = async () => ({ toObject: () => ({ ...this.body }) });
     }
@@ -46,6 +51,27 @@ describe("CommentService (Unit)", () => {
         const { service, updates } = build();
         await service.update(COMMENT, { resolved: true, user: OTHER } as any);
         expect(updates).toEqual([{ resolved: true }]);
+    });
+
+    it("keeps the target and the replies when a comment is updated", async () => {
+        const { service, updates } = build();
+        await service.update(COMMENT, {
+            text: "t",
+            targetId: OTHER,
+            replies: [OTHER],
+        } as any);
+        expect(updates).toEqual([{ text: "t" }]);
+    });
+
+    it("picks the comments that belong to a target", async () => {
+        const { service } = build();
+        const linked = "5f0000000000000000000004";
+        const kept = await service.keepCommentsOf(
+            "5f0000000000000000000005" as any,
+            [{ _id: linked }],
+            [{ _id: linked }, { _id: COMMENT }, { _id: OTHER }, null]
+        );
+        expect(kept).toEqual([{ _id: linked }, { _id: COMMENT }]);
     });
 
     it("writes comments in the name of the person with the session", async () => {

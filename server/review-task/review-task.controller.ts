@@ -20,14 +20,16 @@ import { parse } from "url";
 import type { Request, Response } from "express";
 import { ViewService } from "../view/view.service";
 import { GetTasksQuerySchema, GetTasksQueryDto } from "./dto/get-tasks.dto";
-import { ZodQuery } from "../common/validation";
+import { ZodParam, ZodQuery } from "../common/validation";
+import { dataHash } from "../../lib/schemas";
 import { ConfigService } from "@nestjs/config";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
+import { SkipThrottle } from "@nestjs/throttler";
 import { ApiTags } from "@nestjs/swagger";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { Public } from "../auth/decorators/auth.decorator";
 import type { BaseRequest } from "../types";
-import { toPublicReviewTask } from "./public-review-task";
+import { toVisibleReviewTask } from "./public-review-task";
 import { ReviewTaskDocument } from "./schemas/review-task.schema";
 import { UpdateWriteOpResult } from "mongoose";
 
@@ -112,8 +114,11 @@ export class ReviewTaskController {
     @ApiTags("review-task")
     @Get("api/reviewtask/:id")
     @Header("Cache-Control", "private, no-cache")
-    async getById(@Param("id") id: string) {
-        return this.reviewTaskService.getById(id);
+    async getById(@Param("id") id: string, @Req() req: BaseRequest) {
+        return toVisibleReviewTask(
+            await this.reviewTaskService.getById(id),
+            req
+        );
     }
 
     @ApiTags("review-task")
@@ -164,10 +169,19 @@ export class ReviewTaskController {
         const reviewTask = await this.reviewTaskService.getReviewTaskByDataHash(
             data_hash
         );
-        if (!req.user) return toPublicReviewTask(reviewTask);
+        if (req.user) res.setHeader("Cache-Control", "private, no-cache");
+        return toVisibleReviewTask(reviewTask, req);
+    }
 
-        res.setHeader("Cache-Control", "private, no-cache");
-        return reviewTask;
+    /** Asked by the collaborative editor before it opens a document. */
+    @ApiTags("review-task")
+    // Every editor's question comes from the address of that server
+    @SkipThrottle()
+    @Get("api/reviewtask/edit-access/:data_hash")
+    @Header("Cache-Control", "private, no-store")
+    async getEditAccess(@ZodParam("data_hash", dataHash) data_hash: string) {
+        await this.reviewTaskService.assertEditAccess(data_hash);
+        return { allowed: true };
     }
 
     @ApiTags("review-task")
@@ -175,10 +189,12 @@ export class ReviewTaskController {
     @Header("Cache-Control", "private, no-cache")
     async getEditorContentByDataHash(
         @Param("data_hash") data_hash: string,
-        @Query() query: { reportModel: string; reviewTaskType: string }
+        @Query() query: { reportModel: string; reviewTaskType: string },
+        @Req() req: BaseRequest
     ) {
-        const reviewTask = await this.reviewTaskService.getReviewTaskByDataHash(
-            data_hash
+        const reviewTask = toVisibleReviewTask(
+            await this.reviewTaskService.getReviewTaskByDataHash(data_hash),
+            req
         );
 
         return this.reviewTaskService.getEditorContentObject(
