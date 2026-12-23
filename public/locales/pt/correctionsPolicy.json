@@ -20,7 +20,7 @@
         "title": "O que a plataforma faz hoje",
         "final": "A publicação é a etapa final do fluxo de revisão: depois de publicada, a checagem não tem, na plataforma, uma função para editar o relatório. Os administradores podem tomar as seguintes ações:",
         "hide": "Ocultar uma checagem. O formulário do site pede o motivo; o servidor não o exige. Quem não está logado vê a frase sem classificação e sem nenhum aviso de que a checagem foi ocultada; quem está logado e não é administrador vê o aviso “Este relatório está oculto”, com o motivo, se ele foi informado. O relatório continua legível no endereço da frase. A checagem pode ser restaurada depois.",
-        "delete": "Excluir uma checagem. Ela deixa de aparecer no site, nada é exibido no seu lugar para ninguém, e o seu registro é mantido no banco de dados.",
+        "delete": "Excluir uma checagem. Ela sai das listas do site, e o seu registro é mantido no banco de dados.",
         "claimText": "Corrigir o texto de uma afirmação, por exemplo um erro de transcrição. As checagens das suas frases são mantidas, e uma frase com checagem publicada não pode ser removida. O texto corrigido passa a aparecer nas checagens publicadas, sem aviso para ninguém.",
         "history": "Cada uma dessas ações é registrada no histórico da plataforma com data e autor, como toda etapa de uma checagem. O histórico só pode ser consultado por quem está logado na plataforma; quem não está logado não tem uma página que mostre o histórico de uma checagem.",
         "gap": "A plataforma ainda não publica uma versão corrigida do relatório com um aviso de correção na mesma página, nem uma lista pública de correções.",
