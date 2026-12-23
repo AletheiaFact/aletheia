@@ -403,8 +403,11 @@ export class ReviewTaskService {
                 reviewTaskBody.data_hash
             );
             const newReviewTask = new this.ReviewTaskModel(reviewTaskBody);
-            void newReviewTask.save();
-            void this.effects.recordHistory(newReviewTask);
+            // After the save: the task's stateHistory, derived from the
+            // history row, is written on the stored task
+            void newReviewTask
+                .save()
+                .then(() => this.effects.recordHistory(newReviewTask));
             this.effects.recordStateEvent(newReviewTask);
             return newReviewTask;
         }

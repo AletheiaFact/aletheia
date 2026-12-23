@@ -13,6 +13,7 @@ import { HistoryModule } from "../history/history.module";
 import { SessionGuard } from "../auth/session.guard";
 import { M2MGuard } from "../auth/m2m.guard";
 import { CaptchaModule } from "../captcha/captcha.module";
+import { ReviewTaskStageHistoryModule } from "../review-task/review-task-stage-history.module";
 
 const UserModel = MongooseModule.forFeature([
     {
@@ -30,6 +31,7 @@ const UserModel = MongooseModule.forFeature([
         AbilityModule,
         NotificationModule,
         HistoryModule,
+        ReviewTaskStageHistoryModule,
         CaptchaModule,
     ],
     exports: [UsersService, UserModel],

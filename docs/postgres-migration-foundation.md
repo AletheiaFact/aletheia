@@ -421,7 +421,9 @@ hook → explicit joins.
 
 **Phase 5 — review-task + comment** [M]. XState machine is client-side; DB only
 persists state — straightforward schema. `comment` is a child entity with a
-`review_task_id` reference.
+`review_task_id` reference. Carry the two derived fields `stateHistory` and
+`stageDurations` (#2492; written only by `ReviewTaskStageHistoryService` from
+the task's `histories` rows, absent from default reads).
 
 **Phase 6 — source/topic/group/badge/history/state-event/tracking (full
 services)** [M aggregate, each S]. Mostly CRUD; bundle into one or two MRs.
@@ -432,7 +434,11 @@ query with conditional joins.
 `$lookup` pipelines: `event.service.ts:~317-358` (3× nested `$lookup` + `$facet`
 → multi-CTE), `verification-request-stats.service.ts:59-100` (`$facet` →
 `FILTER` clauses), `daily-report` → candidate for nightly-refreshed materialized
-views. Performance-critical: §8 perf gates are blocking here.
+views. Performance-critical: §8 perf gates are blocking here. `stats` also
+holds `ReviewTaskMetricsService` (`GET api/stats/review-task-metrics`), which
+reads `reviewtasks`, `histories`, `claimreviews` and `claims` straight from
+their Mongoose models with projection-only aggregations: port it as four
+column-limited selects feeding the same `buildImpactReport`.
 
 **Phase 8 — ai-task/copilot/summarization/AFC/chat-bot/files** [M]. Thin DB
 layers orchestrating external APIs (Novu, LLM providers, S3). `copilot`/`AFC`
