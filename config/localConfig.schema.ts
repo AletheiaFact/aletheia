@@ -69,7 +69,8 @@ const LocalConfigSchema = z.object({
             show: z.boolean(),
         })
         .optional(),
-    // about.show: the about page and the links to it.
+    // about.show: the about page, the methodology, corrections policy and
+    // funding pages, and the links to them.
     about: z
         .object({
             show: z.boolean(),

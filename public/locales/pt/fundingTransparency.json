@@ -1,0 +1,63 @@
+{
+    "title": "Financiamento e transparência",
+    "lead": "Quem mantém a AletheiaFact.org, como ela é governada, de onde vem o seu dinheiro e como ela se mantém independente dos seus financiadores.",
+    "identity": {
+        "title": "Identidade jurídica",
+        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. Todo o conteúdo da plataforma é produzido por voluntários; a plataforma não remunera os seus colaboradores e não cobra de leitores nem de colaboradores."
+    },
+    "governance": {
+        "title": "Governança e estrutura organizacional",
+        "volunteers": "Na plataforma, cada membro tem o papel de leitor, checador, revisor ou administrador. Checadores escrevem e cruzam relatórios, revisores os publicam e administradores gerenciam papéis e conteúdo."
+    },
+    "funding": {
+        "title": "Fontes de financiamento",
+        "donations": "A AletheiaFact.org depende de doações da sua comunidade. O site não tem anúncios nem assinaturas.",
+        "table": "Para cada exercício, listamos todas as fontes de receita, o valor recebido e a sua participação na receita do ano. Totais e participações são calculados a partir dos valores."
+    },
+    "independence": {
+        "title": "Independência em relação aos financiadores",
+        "verdicts": "Os financiadores não têm qualquer influência sobre as nossas checagens, as suas conclusões ou as suas classificações. Esse é um compromisso do nosso <0>Código de Conduta</0>, que também exige que todas as fontes de financiamento sejam públicas.",
+        "logos": "Nenhum nome ou logotipo de financiador aparece em uma checagem."
+    },
+    "licences": {
+        "title": "Licenças",
+        "code": "O <0>código-fonte</0> da plataforma é público e licenciado sob a <1>GNU General Public License v3.0</1>.",
+        "content": "O conteúdo publicado na AletheiaFact.org, incluindo as checagens, é licenciado sob a <0>Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</0>."
+    },
+    "donate": {
+        "title": "Como doar",
+        "how": "Você pode doar online ou por PIX."
+    },
+    "contact": {
+        "title": "Contato",
+        "questions": "Dúvidas sobre o nosso financiamento, as nossas contas ou a nossa governança podem ser enviadas para:"
+    },
+    "labels": {
+        "legalName": "Razão social",
+        "legalForm": "Natureza jurídica",
+        "taxId": "Registro",
+        "address": "Endereço da sede",
+        "founded": "Data de fundação",
+        "statute": "Estatuto",
+        "structure": "Órgãos de governança",
+        "board": "Membros da diretoria",
+        "editorialControl": "Controle editorial",
+        "editorialTeam": "Equipe editorial",
+        "income": "Receita em {{year}}",
+        "incomeByYear": "Receita por fonte e por ano",
+        "source": "Fonte",
+        "amount": "Valor recebido",
+        "share": "Participação na receita",
+        "total": "Total",
+        "accounts": "Prestação de contas de {{year}}"
+    },
+    "kinds": {
+        "donations": "Doações",
+        "foundation-grant": "Financiamento de fundação",
+        "public-funding": "Recursos públicos",
+        "corporate": "Financiamento de empresa",
+        "earned-income": "Receita de serviços",
+        "in-kind": "Apoio não financeiro",
+        "other": "Outros"
+    }
+}

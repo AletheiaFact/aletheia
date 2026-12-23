@@ -284,6 +284,11 @@ const locators = {
         INSTITUTIONAL_ABOUT: "[data-cy=testFooterLinkInstitutionalAbout]",
         INSTITUTIONAL_PARTNERS: "[data-cy=testFooterLinkInstitutionalPartners]",
         INSTITUTIONAL_AWARDS: "[data-cy=testFooterLinkInstitutionalAwards]",
+        INSTITUTIONAL_METHODOLOGY:
+            "[data-cy=testFooterLinkInstitutionalMethodology]",
+        INSTITUTIONAL_CORRECTIONS:
+            "[data-cy=testFooterLinkInstitutionalCorrections]",
+        INSTITUTIONAL_FUNDING: "[data-cy=testFooterLinkInstitutionalFunding]",
 
         COMMUNITY_COLLABORATION:
             "[data-cy=testFooterLinkCommunityCollaboration]",
