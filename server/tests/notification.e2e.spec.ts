@@ -185,35 +185,22 @@ describe("NotificationController (e2e)", () => {
     });
 
     /**
-     * Test: GET /api/notification/token/:subscriberId - Handle Invalid Subscriber ID
-     * 
-     * Purpose: Validates API behavior when requesting tokens with invalid subscriber ID
-     * Business Logic:
-     * - Should handle requests for invalid subscriber IDs gracefully
-     * - HMAC generation should work with any string input
-     * - Returns consistent response format even with invalid IDs
-     * 
+     * Test: GET /api/notification/token/:subscriberId - Refuse Another Subscriber
+     *
+     * Purpose: Validates that a caller gets only their own token
+     *
      * Validates:
-     * - HTTP 200 response (HMAC can be generated for any string)
-     * - Response contains HMAC hash even for invalid subscriber ID
-     * - Mock service handles edge cases gracefully
+     * - HTTP 403 response for an ID that is not the caller's
+     * - No HMAC hash is generated for that ID
      */
-    it("/api/notification/token/:subscriberId (GET) - Should handle invalid subscriber ID", () => {
-        const invalidSubscriberId = "invalid_subscriber_id";
-        const mockHash = "generated_hash_for_invalid_id";
-        
-        vi.spyOn(notificationService, "generateHmacHash").mockReturnValueOnce(
-            mockHash
-        );
+    it("/api/notification/token/:subscriberId (GET) - Should refuse the ID of another subscriber", async () => {
+        notificationService.generateHmacHash.mockClear();
 
-        return request(app.getHttpServer())
-            .get(`/api/notification/token/${invalidSubscriberId}`)
-            .expect(200)
-            .expect(({ body }) => {
-                expect(body.hmacHash).toEqual(mockHash);
-                expect(body).toHaveProperty('hmacHash');
-                // Note: applicationIdentifier may be undefined in test environment
-            });
+        await request(app.getHttpServer())
+            .get("/api/notification/token/another_subscriber_id")
+            .expect(403);
+
+        expect(notificationService.generateHmacHash).not.toHaveBeenCalled();
     });
 
     /**
