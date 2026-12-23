@@ -1,11 +1,18 @@
 import { TFunction } from "next-i18next";
 import { User } from "./User";
+import type {
+    AssignableNamespaceType,
+    NamespaceType,
+} from "../../lib/namespace-type";
 
 export type NameSpace = {
     name: string;
     users: User[];
     slug: string;
     _id: string;
+    type?: AssignableNamespaceType;
+    isCore?: boolean;
+    namespaceType?: NamespaceType;
 };
 
 export enum NameSpaceEnum {
