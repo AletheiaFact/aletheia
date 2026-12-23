@@ -82,6 +82,24 @@ function rating(review: PublicReview, language: SiteLocale) {
     });
 }
 
+/** "Verdict: summary", the text under a search result or a shared link. */
+export function reviewDescription(
+    review: PublicReview,
+    language: SiteLocale
+): string {
+    const label = getClassificationLabel(
+        review.classificationMethodology,
+        review.classification,
+        language
+    );
+    // Summaries come from the report editor and can hold markup.
+    const summary = (review.summary ?? "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    return summary ? `${label}: ${summary}` : `${label}: ${review.text}`;
+}
+
 export function reviewJsonLd(
     review: PublicReview,
     { url, language, organization }: StructuredDataContext

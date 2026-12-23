@@ -8,11 +8,15 @@ import {
 } from "@nestjs/common";
 import { Request, Response } from "express";
 import { randomUUID } from "crypto";
+import type { ViewService } from "../view/view.service";
+import { sendErrorPage } from "./error-page";
 import { DuplicateKeyError, NotImplementedError } from "../database/errors";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
     private readonly logger = new Logger(AllExceptionsFilter.name);
+
+    constructor(private readonly viewService?: ViewService) {}
 
     catch(exception: unknown, host: ArgumentsHost) {
         const ctx = host.switchToHttp();
@@ -147,13 +151,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
         // Send error response only if headers haven't been sent
         if (!response.headersSent) {
             const isApiRequest = request.originalUrl.startsWith("/api");
-            const shouldRedirect = [
+            const hasErrorPage = [
                 HttpStatus.NOT_FOUND,
                 HttpStatus.INTERNAL_SERVER_ERROR,
             ].includes(status);
 
-            if (!isApiRequest && shouldRedirect) {
-                return response.redirect("/404");
+            if (!isApiRequest && hasErrorPage) {
+                return sendErrorPage(
+                    request,
+                    response,
+                    status,
+                    this.viewService
+                );
             }
 
             response.status(status).json({

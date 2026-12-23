@@ -35,6 +35,7 @@ export interface ClaimReviewPageProps {
     enableInformativeNews: boolean;
     websocketUrl: string;
     nameSpace: string;
+    seoDescription?: string;
 }
 
 const ClaimReviewPage: NextPage<ClaimReviewPageProps> = (props) => {
@@ -82,9 +83,12 @@ const ClaimReviewPage: NextPage<ClaimReviewPageProps> = (props) => {
         <>
             <Seo
                 title={isImage ? claim.title : content.content}
-                description={t("seo:claimReviewDescription", {
-                    sentence: content.content,
-                })}
+                description={
+                    props.seoDescription ??
+                    t("seo:claimReviewDescription", {
+                        sentence: isImage ? claim.title : content.content,
+                    })
+                }
             />
 
             <ReviewTaskMachineProvider
@@ -139,6 +143,7 @@ export async function getServerSideProps({ query, locale, locales, req }) {
             enableViewReportPreview: query?.enableViewReportPreview,
             enableInformativeNews: query?.enableInformativeNews,
             websocketUrl: query?.websocketUrl,
+            seoDescription: req.documentMeta?.description ?? null,
             nameSpace: query.nameSpace ? query.nameSpace : NameSpaceEnum.Main,
         },
     };

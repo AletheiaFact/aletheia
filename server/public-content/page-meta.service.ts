@@ -16,7 +16,12 @@ import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import type { BaseRequest } from "../types";
 import { PublicContentService } from "./public-content.service";
 import { eventPath, personalityPath } from "./public-paths";
-import { claimJsonLd, personJsonLd, reviewJsonLd } from "./structured-data";
+import {
+    claimJsonLd,
+    personJsonLd,
+    reviewDescription,
+    reviewJsonLd,
+} from "./structured-data";
 
 /** 1200x630, for the pages without a picture of their own. */
 export const DEFAULT_SHARE_IMAGE = "/images/share-card.png";
@@ -38,6 +43,7 @@ type JsonLd = Record<string, unknown>;
 interface IndexablePage {
     path: string;
     type?: "website" | "article" | "profile";
+    description?: string;
     /** Built once the page's absolute URL is known. */
     jsonLd?: (url: string) => JsonLd;
 }
@@ -104,6 +110,7 @@ export class PageMetaService {
                 (locale) => locale !== language
             ).map((locale) => OPEN_GRAPH_LOCALES[locale]),
             image,
+            description: page.description,
             jsonLd: page.jsonLd?.(canonical),
         };
     }
@@ -134,6 +141,7 @@ export class PageMetaService {
                     ? {
                           path: review.path,
                           type: "article",
+                          description: reviewDescription(review, language),
                           jsonLd: (url) =>
                               reviewJsonLd(review, {
                                   url,

@@ -8,6 +8,7 @@ import loadConfig from "./configLoader";
 import * as dotenv from "dotenv";
 import { WinstonLogger } from "./winstonLogger";
 import { AllExceptionsFilter } from "./filters/http-exception.filter";
+import { ViewService } from "./view/view.service";
 import { localePrefixMiddleware } from "./middleware/locale-prefix.middleware";
 const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
@@ -83,7 +84,7 @@ async function initApp() {
     );
 
     // Global exception filter for consistent error handling and logging
-    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalFilters(new AllExceptionsFilter(app.get(ViewService)));
 
     // FIXME: not working but we need to enable in the future
     // app.use(helmet());

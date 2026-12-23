@@ -11,6 +11,8 @@ export interface DocumentMeta {
     locale?: string;
     alternateLocales?: string[];
     image: { url: string; alt: string };
+    /** Used by the page's `Seo` in place of its generic description. */
+    description?: string;
     jsonLd?: Record<string, unknown>;
 }
 

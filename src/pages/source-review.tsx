@@ -31,6 +31,7 @@ export interface SourceReviewPageProps {
     enableViewReportPreview: boolean;
     websocketUrl: string;
     nameSpace: string;
+    seoDescription?: string;
 }
 
 const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
@@ -70,9 +71,12 @@ const SourceReviewPage: NextPage<SourceReviewPageProps> = (props) => {
         <>
             <Seo
                 title={t("seo:sourceReviewTitle", { href: source.href })}
-                description={t("seo:sourceReviewDescription", {
-                    href: source.href,
-                })}
+                description={
+                    props.seoDescription ??
+                    t("seo:sourceReviewDescription", {
+                        href: source.href,
+                    })
+                }
             />
 
             <ReviewTaskMachineProvider
@@ -121,6 +125,7 @@ export async function getServerSideProps({ query, locale, locales, req }) {
             enableReviewersUpdateReport: query?.enableReviewersUpdateReport,
             enableViewReportPreview: query?.enableViewReportPreview,
             websocketUrl: query?.websocketUrl,
+            seoDescription: req.documentMeta?.description ?? null,
             nameSpace: query.nameSpace ? query.nameSpace : NameSpaceEnum.Main,
         },
     };
