@@ -9,6 +9,7 @@ import {
     nextMissingState,
     runnableMissingStates,
     stalePendingTaskFields,
+    toResponseVerificationRequest,
     validateAiTaskResult,
 } from "./verification-request.rules";
 
@@ -181,5 +182,58 @@ describe("verification-request rules", () => {
                 now
             )
         ).toEqual(["topics"]);
+    });
+});
+
+describe("toResponseVerificationRequest", () => {
+    it("keeps the content and drops server-only fields, also in the group", () => {
+        const request = (extra = {}) => ({
+            _id: "a",
+            content: "text",
+            email: "reader@example.org",
+            auditLog: [{ field: "topics" }],
+            ...extra,
+        });
+        expect(
+            toResponseVerificationRequest(
+                request({ group: { _id: "g", content: [request()] } })
+            )
+        ).toEqual({
+            _id: "a",
+            content: "text",
+            group: { _id: "g", content: [{ _id: "a", content: "text" }] },
+        });
+    });
+
+    it("follows the groups of the members", () => {
+        const member = { _id: "c", email: "reader@example.org" };
+        expect(
+            toResponseVerificationRequest({
+                _id: "a",
+                group: {
+                    content: [{ _id: "b", group: { content: [member] } }],
+                },
+            })
+        ).toEqual({
+            _id: "a",
+            group: {
+                content: [{ _id: "b", group: { content: [{ _id: "c" }] } }],
+            },
+        });
+    });
+
+    it("serializes a document through its own toJSON", () => {
+        const document = { toJSON: () => ({ _id: "a", email: "x" }) };
+        expect(toResponseVerificationRequest(document)).toEqual({ _id: "a" });
+    });
+
+    it.each([null, undefined])("passes %s through", (value) => {
+        expect(toResponseVerificationRequest(value)).toBe(value);
+    });
+
+    it("keeps a group that is only an id", () => {
+        expect(toResponseVerificationRequest({ _id: "a", group: "g" })).toEqual(
+            { _id: "a", group: "g" }
+        );
     });
 });

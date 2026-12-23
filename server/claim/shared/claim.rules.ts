@@ -5,6 +5,13 @@ export function deriveClaimSlug(title: string): string {
     return slugify(title, { lower: true, strict: true });
 }
 
+/** The turns of a debate have their own route; a claim shows its content. */
+export function withoutTranscriptTurns(content: any) {
+    if (!content?.transcriptTurns) return content;
+    const { transcriptTurns: _turns, ...debate } = content;
+    return debate;
+}
+
 export function getClaimContent(claim: any) {
     if (
         claim.contentModel === ContentModelEnum.Speech ||
@@ -12,7 +19,7 @@ export function getClaimContent(claim: any) {
     ) {
         return claim.content[0].content;
     }
-    return claim.content[0];
+    return withoutTranscriptTurns(claim.content[0]);
 }
 
 export function transformContentObject(

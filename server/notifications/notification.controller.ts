@@ -1,7 +1,17 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import {
+    Body,
+    Controller,
+    ForbiddenException,
+    Get,
+    Param,
+    Post,
+    Req,
+} from "@nestjs/common";
 import { NotificationService } from "./notifications.service";
 import { ApiTags } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
+import type { BaseRequest } from "../types";
+import { isSelf } from "../auth/viewer";
 
 @Controller()
 export class NotificationController {
@@ -31,7 +41,13 @@ export class NotificationController {
     }
 
     @Get("api/notification/token/:subscriberId")
-    async getTokens(@Param("subscriberId") subscriberId: string) {
+    async getTokens(
+        @Param("subscriberId") subscriberId: string,
+        @Req() req: BaseRequest
+    ) {
+        // The token opens a user's notification feed, so only their own
+        if (!isSelf(req, subscriberId)) throw new ForbiddenException();
+
         const hmacHash =
             this.notificationService.generateHmacHash(subscriberId);
         const applicationIdentifier = this.configService.get<string>(

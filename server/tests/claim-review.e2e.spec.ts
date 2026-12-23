@@ -8,6 +8,7 @@ import { SessionOrM2MGuardMock } from "./mocks/SessionOrM2MGuardMock";
 import { M2MGuard } from "../auth/m2m.guard";
 import { M2MGuardMock } from "./mocks/M2MGuardMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
+import { signInAsAdmin } from "./utils/signInAsAdmin";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { SeedTestPersonality } from "./utils/SeedTestPersonality";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
@@ -56,6 +57,7 @@ describe("ClaimReviewController (e2e)", () => {
     let claimReviewId: string;
 
     beforeAll(async () => {
+        signInAsAdmin();
         // Use shared MongoDB instance from global setup
         const mongoUri = process.env.MONGO_URI!;
 

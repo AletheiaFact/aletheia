@@ -25,6 +25,9 @@ import { ConfigService } from "@nestjs/config";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import { ApiTags } from "@nestjs/swagger";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { Public } from "../auth/decorators/auth.decorator";
+import type { BaseRequest } from "../types";
+import { toPublicReviewTask } from "./public-review-task";
 import { ReviewTaskDocument } from "./schemas/review-task.schema";
 import { UpdateWriteOpResult } from "mongoose";
 
@@ -145,28 +148,26 @@ export class ReviewTaskController {
         @Param("data_hash") data_hash: string,
         @Body() reviewTaskBody: UpdateReviewTaskDTO
     ) {
-        const history = false;
-        return this.reviewTaskService
-            .getReviewTaskByDataHash(data_hash)
-            .then((review) => {
-                if (review) {
-                    return this.reviewTaskService.update(
-                        data_hash,
-                        reviewTaskBody,
-                        reviewTaskBody.nameSpace ?? "",
-                        reviewTaskBody.reportModel ?? "",
-                        history
-                    );
-                }
-            });
+        return this.reviewTaskService.autoSaveDraft(data_hash, reviewTaskBody);
     }
 
     // TODO: remove hash from the url
+    @Public()
     @ApiTags("review-task")
     @Get("api/reviewtask/hash/:data_hash")
-    @Header("Cache-Control", "private, no-cache")
-    async getByDataHash(@Param("data_hash") data_hash: string) {
-        return this.reviewTaskService.getReviewTaskByDataHash(data_hash);
+    @Header("Cache-Control", "no-cache")
+    async getByDataHash(
+        @Param("data_hash") data_hash: string,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
+    ) {
+        const reviewTask = await this.reviewTaskService.getReviewTaskByDataHash(
+            data_hash
+        );
+        if (!req.user) return toPublicReviewTask(reviewTask);
+
+        res.setHeader("Cache-Control", "private, no-cache");
+        return reviewTask;
     }
 
     @ApiTags("review-task")

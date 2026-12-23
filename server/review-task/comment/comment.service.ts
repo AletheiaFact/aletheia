@@ -10,7 +10,6 @@ import {
     isValidObjectId,
     Model,
     Types,
-    UpdateQuery,
 } from "mongoose";
 import { InjectModel } from "@nestjs/mongoose";
 import { Comment, CommentDocument } from "./schema/comment.schema";
@@ -36,7 +35,11 @@ export class CommentService {
 
         return {
             ...newComment.toObject(),
-            user,
+            user: user && {
+                _id: user._id,
+                name: user.name,
+                badges: user.badges,
+            },
         };
     }
 
@@ -56,15 +59,8 @@ export class CommentService {
                 );
             }
 
-            const { user, ...otherFields } = UpdateCommentDto;
-
-            const updateData: UpdateQuery<Comment> = { ...otherFields };
-
-            if (user) {
-                updateData.user = new Types.ObjectId(
-                    typeof user === "string" ? user : user._id
-                );
-            }
+            // The author stays the person who wrote the comment
+            const { user: _author, ...updateData } = UpdateCommentDto;
 
             const updatedComment = await this.CommentModel.findByIdAndUpdate(
                 id,

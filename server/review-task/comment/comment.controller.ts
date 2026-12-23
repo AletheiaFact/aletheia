@@ -1,5 +1,6 @@
-import { Body, Controller, Param, Patch, Post, Put } from "@nestjs/common";
+import { Body, Controller, Param, Patch, Post, Put, Req } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import type { BaseRequest } from "../../types";
 import { CommentService } from "./comment.service";
 import { FactCheckerOnly } from "../../auth/decorators/auth.decorator";
 import {
@@ -16,8 +17,11 @@ export class CommentController {
     @FactCheckerOnly()
     @ApiTags("comment")
     @Post("api/comment")
-    create(@Body() body: CreateCommentDTO) {
-        return this.commentService.create(body);
+    create(@Body() body: CreateCommentDTO, @Req() req: BaseRequest) {
+        return this.commentService.create({
+            ...body,
+            user: req.user._id ?? body.user,
+        });
     }
 
     @FactCheckerOnly()
@@ -39,9 +43,13 @@ export class CommentController {
     @Put("api/comment/:id/create-reply")
     createReplyComment(
         @Param("id") id: string,
-        @Body() body: CreateReplyCommentDTO
+        @Body() body: CreateReplyCommentDTO,
+        @Req() req: BaseRequest
     ) {
-        return this.commentService.createReplyComment(id, body);
+        return this.commentService.createReplyComment(id, {
+            ...body,
+            user: req.user._id ?? body.user,
+        });
     }
 
     @FactCheckerOnly()

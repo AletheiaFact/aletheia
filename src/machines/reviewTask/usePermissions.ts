@@ -35,6 +35,12 @@ export function useReviewTaskPermissions(): ReviewTaskPermissionsResult {
     // Get current state and review data (flatten compound sub-states)
     const currentState = useSelector(machineService, currentStateSelector);
     const reviewData = useSelector(machineService, reviewDataSelector);
+    // A page rendered before the login has no task to work on: saving from it
+    // would replace what is stored, so it stays read-only until it is reloaded
+    const isPublicView = useSelector(
+        machineService,
+        (state: any) => !!state.context?.isPublicView
+    );
 
     // Determine user assignments
     const userAssignments: UserAssignments = useMemo(() => {
@@ -61,14 +67,14 @@ export function useReviewTaskPermissions(): ReviewTaskPermissionsResult {
         const input: PermissionInput = {
             state: validState,
             userRole: role,
-            isLoggedIn: loggedIn,
+            isLoggedIn: loggedIn && !isPublicView,
             userAssignments,
             reportModel: reportModel as ReportModelEnum,
             availableEvents: events || [],
         };
 
         return resolvePermissions(input);
-    }, [validState, role, loggedIn, userAssignments, reportModel, events]);
+    }, [validState, role, loggedIn, isPublicView, userAssignments, reportModel, events]);
 
     return {
         ...permissions,

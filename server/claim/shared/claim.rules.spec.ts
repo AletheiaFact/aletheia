@@ -41,6 +41,16 @@ describe("claim shared rules", () => {
         ).toBe(image);
     });
 
+    it("getClaimContent returns a debate without its transcript turns", () => {
+        const debate = { type: "Debate", isLive: true, content: [] };
+        expect(
+            getClaimContent({
+                contentModel: "Debate",
+                content: [{ ...debate, transcriptTurns: [{ text: "a" }] }],
+            })
+        ).toEqual(debate);
+    });
+
     it("transformContentObject returns the input untouched without reviews or tasks", () => {
         const paras = paragraphs();
         expect(transformContentObject(paras, [], [])).toBe(paras);

@@ -46,6 +46,13 @@ import type {
 } from "./dto/claim.dto";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { CaptchaService } from "../captcha/captcha.service";
+import { toPublicReviewTask } from "../review-task/public-review-task";
+import { varyBySession } from "../common/response-cache";
+import {
+    toVisibleContent,
+    toVisibleReview,
+} from "../claim-review/shared/review-visibility";
+import { isNameSpaceAdmin } from "../auth/viewer";
 import { ReviewTaskService } from "../review-task/review-task.service";
 import { TargetModel } from "../history/schema/history.schema";
 import type { ISentenceService } from "../interfaces/sentence.service.interface";
@@ -92,14 +99,15 @@ export class ClaimController {
         @Inject("GroupService") private groupService: IGroupService
     ) {}
 
-    _verifyInputsQuery(query: ListClaimsQueryDto) {
+    _verifyInputsQuery(query: ListClaimsQueryDto, req: BaseRequest) {
         const inputs: any = {
-            isHidden: query.isHidden,
+            // The list of hidden claims is for the admins of the name space
+            isHidden: query.isHidden && isNameSpaceAdmin(req, query.nameSpace),
         };
         if (query.nameSpace) {
             inputs.nameSpace = query.nameSpace;
         }
-        if (query.personality && !query.isHidden) {
+        if (query.personality && !inputs.isHidden) {
             inputs.personalities = query.personality;
         }
 
@@ -111,8 +119,11 @@ export class ClaimController {
     @Get("api/claim")
     @Header("Cache-Control", "max-age=60, must-revalidate")
     async listAll(
-        @ZodQuery(ListClaimsQuerySchema) getClaimsDTO: ListClaimsQueryDto
+        @ZodQuery(ListClaimsQuerySchema) getClaimsDTO: ListClaimsQueryDto,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
     ) {
+        if (getClaimsDTO.isHidden) varyBySession(req, res);
         const {
             page,
             pageSize,
@@ -125,7 +136,7 @@ export class ClaimController {
             reviewStatus,
             sortBy,
         } = getClaimsDTO;
-        const queryInputs = this._verifyInputsQuery(getClaimsDTO);
+        const queryInputs = this._verifyInputsQuery(getClaimsDTO, req);
         const filters = {
             q,
             contentModel,
@@ -398,9 +409,11 @@ export class ClaimController {
                 data_hash
             );
 
-        const claimReview = await this.claimReviewService.getReviewByDataHash(
+        const storedReview = await this.claimReviewService.getReviewByDataHash(
             data_hash
         );
+        const claimReview = toVisibleReview(storedReview, req);
+        varyBySession(req, res);
 
         const enableCollaborativeEditor =
             this.featureFlagService.isEnableCollaborativeEditor();
@@ -433,8 +446,12 @@ export class ClaimController {
         const queryObject = Object.assign(parsedUrl.query, {
             personality,
             claim,
-            content,
-            reviewTask,
+            content: await toVisibleContent(
+                content,
+                req,
+                async () => storedReview
+            ),
+            reviewTask: req.user ? reviewTask : toPublicReviewTask(reviewTask),
             claimReview,
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),

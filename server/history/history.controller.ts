@@ -7,6 +7,7 @@ import {
     Query,
 } from "@nestjs/common";
 import { HistoryService } from "./history.service";
+import { toResponseHistoryItem } from "./history.rules";
 import { toError } from "../util/error-handling";
 import { ApiTags } from "@nestjs/swagger";
 import type {
@@ -44,7 +45,10 @@ export class HistoryController {
                 `Found ${response.totalChanges} changes for targetId ${targetId}. Page ${response.page} of ${response.totalPages}`
             );
 
-            return response;
+            return {
+                ...response,
+                history: response.history.map(toResponseHistoryItem),
+            };
         } catch (error) {
             const err = toError(error);
             this.logger.error(`Error fetching history: ${err.message}`);

@@ -5,7 +5,6 @@ import { MongoSentenceService } from "./mongo/sentence.service";
 import { PostgresSentenceService } from "./postgres/sentence.service";
 import { sentenceServiceProvider } from "./sentence.provider";
 import { ReportModule } from "../../../report/report.module";
-import { SentenceController } from "./sentence.controller";
 import { UtilService } from "../../../util";
 import dbConfig from "../../../config/db.config";
 
@@ -23,7 +22,6 @@ const SentenceModel = MongooseModule.forFeature([
         ...(dbConfig.type === "mongodb" ? [SentenceModel] : []),
         ReportModule,
     ],
-    controllers: [SentenceController],
     providers: [
         sentenceServiceProvider,
         UtilService,

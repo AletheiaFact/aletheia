@@ -50,7 +50,9 @@ const HomeFeed = () => {
 
             const [personalities = [], claims = [], sentences = []] =
                 await Promise.all(promises);
-            setResults([...personalities, ...claims, ...sentences]);
+            // A claim that is no longer available comes back without its data
+            const availableClaims = claims.filter((claim) => claim._id);
+            setResults([...personalities, ...availableClaims, ...sentences]);
             setIsLoading(false);
         };
 

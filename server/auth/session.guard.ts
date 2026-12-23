@@ -1,5 +1,6 @@
 import {
     ExecutionContext,
+    HttpException,
     Injectable,
     Logger,
     ServiceUnavailableException,
@@ -126,7 +127,7 @@ export class SessionGuard extends BaseGuard {
                 // treated as anonymous; fail with 503 so clients see an
                 // outage, not a logout.
                 if (
-                    request.url.startsWith("/api") &&
+                    this.isApiUrl(request.url) &&
                     !isPublic &&
                     !this.isAllowedPublicUrl(request.url)
                 ) {
@@ -234,7 +235,9 @@ export class SessionGuard extends BaseGuard {
                     session?.identity?.state
                 );
 
+                // The override closes pages to regular users, not the API
                 const overridePublicRoutes =
+                    !this.isApiUrl(request.url) &&
                     session?.identity?.traits?.role.main === Roles.Regular &&
                     this.configService.get<string>("override_public_routes");
 
@@ -252,7 +255,8 @@ export class SessionGuard extends BaseGuard {
 
             return this.checkAndRedirect(request, response, isPublic, "/login");
         } catch (error) {
-            if (error instanceof ServiceUnavailableException) {
+            // 401 and 503 are answers, not failures of the guard
+            if (error instanceof HttpException) {
                 throw error;
             }
             const err = toError(error);

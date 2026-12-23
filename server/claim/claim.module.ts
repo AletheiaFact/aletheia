@@ -5,6 +5,9 @@ import { MongoClaimService } from "./mongo/claim.service";
 import { PostgresClaimService } from "./postgres/claim.service";
 import { claimServiceProvider } from "./claim.provider";
 import { ClaimController } from "./claim.controller";
+import { ClaimRevisionController } from "./claim-revision/claim-revision.controller";
+import { SentenceController } from "./types/sentence/sentence.controller";
+import { ImageController } from "./types/image/image.controller";
 import { ClaimReviewModule } from "../claim-review/claim-review.module";
 import { ParserModule } from "./parser/parser.module";
 import { PersonalityModule } from "../personality/personality.module";
@@ -79,7 +82,15 @@ export class ClaimModule {
             ],
             exports: ["ClaimService"],
             providers,
-            controllers: [ClaimController, DebateTranscriptController],
+            // The revision, sentence and image routes ask the claim or its
+            // review who may see them, so they are declared here.
+            controllers: [
+                ClaimController,
+                ClaimRevisionController,
+                SentenceController,
+                ImageController,
+                DebateTranscriptController,
+            ],
         };
     }
 }

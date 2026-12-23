@@ -51,6 +51,8 @@ const NotificationMenu = ({ hasSession, userId }: NotificationMenuProps) => {
     const { t } = useTranslation();
 
     useEffect(() => {
+        if (!userId) return;
+
         NotificationsApi.getTokens(userId).then(
             (data: { applicationIdentifier: string; hmacHash: string }) => {
                 setApplicationIdentifier(data?.applicationIdentifier);
