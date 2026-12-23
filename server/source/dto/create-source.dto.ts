@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, IsObject, IsOptional } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { User } from "../../users/schemas/user.schema";
+import { User } from "../../users/mongo/schemas/user.schema";
 
 export interface SourceProps {
     textRange?: string[];

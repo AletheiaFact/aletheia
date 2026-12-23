@@ -4,9 +4,9 @@ import {
     Logger,
 } from "@nestjs/common";
 import { AbilityFactory, Action } from "../../auth/ability/ability.factory";
-import { NameSpaceService } from "../../auth/name-space/name-space.service";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import { AssignmentRefused } from "../review-workflow/assignable-users";
+import type { INameSpaceService } from "../../interfaces/name-space.service.interface";
 
 const logger = new Logger("McpTools");
 
@@ -35,7 +35,7 @@ interface McpUser {
  * untrusted. Fails closed.
  */
 export async function assertNamespaceAccess(
-    nameSpaceService: NameSpaceService,
+    nameSpaceService: INameSpaceService,
     user: McpUser,
     nameSpace: string = NameSpaceEnum.Main
 ): Promise<void> {

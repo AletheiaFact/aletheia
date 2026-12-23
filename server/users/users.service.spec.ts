@@ -1,17 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { getModelToken } from "@nestjs/mongoose";
 import { REQUEST } from "@nestjs/core";
-import { UsersService } from "./users.service";
-import { User } from "./schemas/user.schema";
+import { MongoUsersService } from "./mongo/users.service";
+import { User } from "./mongo/schemas/user.schema";
 import OryService from "../auth/ory/ory.service";
 import { NotificationService } from "../notifications/notifications.service";
-import { HistoryService } from "../history/history.service";
-import { ReviewTaskStageHistoryService } from "../review-task/review-task-stage-history.service";
 import { mockOryService } from "../mocks/AuthMock";
 import { Roles, Status } from "../auth/ability/ability.factory";
 
 describe("UsersService (Unit)", () => {
-    let service: UsersService;
+    let service: MongoUsersService;
     let oryService: ReturnType<typeof mockOryService>;
 
     const mockRequest = {
@@ -62,7 +60,7 @@ describe("UsersService (Unit)", () => {
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
-                UsersService,
+                MongoUsersService,
                 { provide: REQUEST, useValue: mockRequest },
                 {
                     provide: getModelToken(User.name),
@@ -74,17 +72,17 @@ describe("UsersService (Unit)", () => {
                     useValue: mockNotificationService,
                 },
                 {
-                    provide: HistoryService,
+                    provide: "HistoryService",
                     useValue: mockHistoryService,
                 },
                 {
-                    provide: ReviewTaskStageHistoryService,
+                    provide: "ReviewTaskStageHistoryService",
                     useValue: mockStageHistoryService,
                 },
             ],
         }).compile();
 
-        service = await module.resolve<UsersService>(UsersService);
+        service = await module.resolve<MongoUsersService>(MongoUsersService);
     });
 
     beforeEach(() => {
@@ -412,12 +410,12 @@ describe("UsersService (Unit)", () => {
     });
 
     describe("findAll - unauthenticated", () => {
-        let unauthService: UsersService;
+        let unauthService: MongoUsersService;
 
         beforeAll(async () => {
             const module: TestingModule = await Test.createTestingModule({
                 providers: [
-                    UsersService,
+                    MongoUsersService,
                     { provide: REQUEST, useValue: { user: null, params: {} } },
                     {
                         provide: getModelToken(User.name),
@@ -429,17 +427,19 @@ describe("UsersService (Unit)", () => {
                         useValue: mockNotificationService,
                     },
                     {
-                        provide: HistoryService,
+                        provide: "HistoryService",
                         useValue: mockHistoryService,
                     },
                     {
-                        provide: ReviewTaskStageHistoryService,
+                        provide: "ReviewTaskStageHistoryService",
                         useValue: mockStageHistoryService,
                     },
                 ],
             }).compile();
 
-            unauthService = await module.resolve<UsersService>(UsersService);
+            unauthService = await module.resolve<MongoUsersService>(
+                MongoUsersService
+            );
         });
 
         it("should throw UnauthorizedException when user is not authenticated", async () => {

@@ -16,18 +16,14 @@ import {
     UpdateWriteOpResult,
 } from "mongoose";
 import { Claim, ClaimDocument } from "./schemas/claim.schema";
-import { ClaimReviewService } from "../../claim-review/claim-review.service";
 import type { IClaimRevisionService } from "../../interfaces/claim-revision.service.interface";
-import { HistoryService } from "../../history/history.service";
-import { StateEventService } from "../../state-event/state-event.service";
-import { HistoryType, TargetModel } from "../../history/schema/history.schema";
-import { TypeModel } from "../../state-event/schema/state-event.schema";
+import { HistoryType, TargetModel } from "../../history/mongo/schemas/history.schema";
+import { TypeModel } from "../../state-event/mongo/schemas/state-event.schema";
 import { ISoftDeletedModel } from "mongoose-softdelete-typescript";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../../types";
-import { ReviewTaskService } from "../../review-task/review-task.service";
 import { UtilService } from "../../util";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import type { IGroupService } from "../../interfaces/group.service.interface";
 import type {
     ClaimListFilters,
@@ -42,6 +38,10 @@ import {
     getClaimContent,
 } from "../shared/claim.rules";
 import { toError } from "../../util/error-handling";
+import type { IStateEventService } from "../../interfaces/state-event.service.interface";
+import type { IHistoryService } from "../../interfaces/history.service.interface";
+import type { IClaimReviewService } from "../../interfaces/claim-review.service.interface";
+import type { IReviewTaskService } from "../../interfaces/review-task.service.interface";
 
 function buildDateRange(startDate?: string, endDate?: string) {
     if (!startDate && !endDate) {
@@ -95,12 +95,12 @@ export class MongoClaimService implements IClaimService {
         @InjectModel(Claim.name)
         private readonly ClaimModel: ISoftDeletedModel<ClaimDocument> &
             Model<ClaimDocument>,
-        private readonly claimReviewService: ClaimReviewService,
-        private readonly historyService: HistoryService,
-        private readonly stateEventService: StateEventService,
+        @Inject("ClaimReviewService") private readonly claimReviewService: IClaimReviewService,
+        @Inject("HistoryService") private readonly historyService: IHistoryService,
+        @Inject("StateEventService") private readonly stateEventService: IStateEventService,
         @Inject("ClaimRevisionService")
         private readonly claimRevisionService: IClaimRevisionService,
-        private readonly reviewTaskService: ReviewTaskService,
+        @Inject("ReviewTaskService") private readonly reviewTaskService: IReviewTaskService,
         private readonly util: UtilService,
         @Inject("GroupService") private readonly groupService: IGroupService
     ) {}

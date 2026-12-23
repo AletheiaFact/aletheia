@@ -8,7 +8,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { IClaimService } from "../../interfaces/claim.service.interface";
-import { ReviewTaskQueueService } from "../../review-task/review-task-queue.service";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../../types/enums";
 import { isAdmin, isReviewerOrAdmin, toObjectId, WorkflowUser } from "./access";
 import {
@@ -23,6 +22,7 @@ import {
     CROSS_CHECKING_VALUES,
 } from "./machine";
 import { ReviewNotifierService } from "./review-notifier.service";
+import type { IReviewTaskQueueService } from "../../interfaces/review-task-queue.service.interface";
 
 const DEFAULT_MAX_OPEN_PER_USER = 1;
 const DEFAULT_MAX_RELEASES = 2;
@@ -38,7 +38,8 @@ const DEFAULT_MAX_RELEASES = 2;
 export class ReviewQueueService {
     constructor(
         @Inject("ClaimService") private readonly claimService: IClaimService,
-        private readonly reviewTaskQueue: ReviewTaskQueueService,
+        @Inject("ReviewTaskQueueService")
+        private readonly reviewTaskQueue: IReviewTaskQueueService,
         @Optional() private readonly configService?: ConfigService,
         @Optional() private readonly notifier?: ReviewNotifierService
     ) {}

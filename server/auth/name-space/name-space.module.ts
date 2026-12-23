@@ -1,14 +1,17 @@
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
-import { NameSpace, NameSpaceSchema } from "./schemas/name-space.schema";
+import { NameSpace, NameSpaceSchema } from "./mongo/schemas/name-space.schema";
 import { NameSpaceController } from "./name-space.controller";
-import { NameSpaceService } from "./name-space.service";
 import { UsersModule } from "../../users/users.module";
 import { ViewModule } from "../../view/view.module";
 import { AbilityModule } from "../../auth/ability/ability.module";
 import { ConfigModule } from "@nestjs/config";
 import { NotificationModule } from "../../notifications/notifications.module";
 import { CaptchaModule } from "../../captcha/captcha.module";
+import { nameSpaceServiceProvider } from "./name-space.provider";
+import { MongoNameSpaceService } from "./mongo/name-space.service";
+import { PostgresNameSpaceService } from "./postgres/name-space.service";
+import dbConfig from "../../config/db.config";
 
 const NameSpaceModel = MongooseModule.forFeature([
     {
@@ -19,7 +22,7 @@ const NameSpaceModel = MongooseModule.forFeature([
 
 @Module({
     imports: [
-        NameSpaceModel,
+        ...(dbConfig.type === "mongodb" ? [NameSpaceModel] : []),
         UsersModule,
         ViewModule,
         AbilityModule,
@@ -27,8 +30,13 @@ const NameSpaceModel = MongooseModule.forFeature([
         NotificationModule,
         CaptchaModule,
     ],
-    providers: [NameSpaceService],
-    exports: [NameSpaceService],
+    providers: [
+        nameSpaceServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresNameSpaceService
+            : MongoNameSpaceService,
+    ],
+    exports: ["NameSpaceService"],
     controllers: [NameSpaceController],
 })
 export class NameSpaceModule {}

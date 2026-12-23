@@ -5,7 +5,7 @@ import {
     nonEmptyText,
     objectId,
 } from "../../../../../lib/schemas";
-import { TranscriptTurnStatus } from "../schemas/debate.schema";
+import { TranscriptTurnStatus } from "../mongo/schemas/debate.schema";
 
 export const DEBATE_TRANSCRIPT_MAX_TURNS = 50;
 const TURN_TEXT_MAX = 20_000;

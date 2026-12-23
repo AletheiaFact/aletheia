@@ -1,6 +1,5 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ManagementService } from "./management.service";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import {
     NotFoundException,
     InternalServerErrorException,
@@ -27,7 +26,7 @@ describe("ManagementService (Unit)", () => {
                 },
                 { provide: "ClaimService", useValue: claimServiceMock },
                 {
-                    provide: ClaimReviewService,
+                    provide: "ClaimReviewService",
                     useValue: claimReviewServiceMock,
                 },
             ],
@@ -36,7 +35,7 @@ describe("ManagementService (Unit)", () => {
         service = testingModule.get<ManagementService>(ManagementService);
         personalityService = testingModule.get("PersonalityService");
         claimService = testingModule.get("ClaimService");
-        claimReviewService = testingModule.get(ClaimReviewService);
+        claimReviewService = testingModule.get("ClaimReviewService");
     });
 
     beforeEach(() => {

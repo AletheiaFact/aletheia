@@ -5,8 +5,16 @@ import {
 } from "./wikidata.service";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ConfigModule } from "@nestjs/config";
-import { WikidataCache, WikidataCacheSchema } from "./schemas/wikidata.schema";
+import {
+    WikidataCache,
+    WikidataCacheSchema,
+} from "./mongo/schemas/wikidata.schema";
 import { IndexOptions } from "mongoose";
+
+import { wikidataCacheStoreProvider } from "./wikidata-cache.provider";
+import { MongoWikidataCacheStore } from "./mongo/wikidata-cache.store";
+import { PostgresWikidataCacheStore } from "./postgres/wikidata-cache.store";
+import dbConfig from "../config/db.config";
 
 const WikidataCacheModel = MongooseModule.forFeatureAsync([
     {
@@ -34,8 +42,17 @@ const WikidataCacheModel = MongooseModule.forFeatureAsync([
 ]);
 
 @Module({
-    imports: [WikidataCacheModel, ConfigModule],
+    imports: [
+        ...(dbConfig.type === "mongodb" ? [WikidataCacheModel] : []),
+        ConfigModule,
+    ],
     exports: [WikidataService],
-    providers: [WikidataService],
+    providers: [
+        wikidataCacheStoreProvider,
+        dbConfig.type === "postgres"
+            ? PostgresWikidataCacheStore
+            : MongoWikidataCacheStore,
+        WikidataService,
+    ],
 })
 export class WikidataModule {}

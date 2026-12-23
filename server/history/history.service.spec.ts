@@ -1,6 +1,6 @@
 import { Mock } from "vitest";
 import { getModelToken } from "@nestjs/mongoose";
-import { HistoryService } from "./history.service";
+import { MongoHistoryService } from "./mongo/history.service";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Model, Types } from "mongoose";
 import {
@@ -9,24 +9,24 @@ import {
   mockHistoryItem,
   mockHistoryModel,
 } from "../mocks/HistoryMock";
-import { TargetModel, HistoryType } from "./schema/history.schema";
-import { HistoryDocument } from "./schema/history.schema";
+import { TargetModel, HistoryType } from "./mongo/schemas/history.schema";
+import { HistoryDocument } from "./mongo/schemas/history.schema";
 
 describe("HistoryService (Unit)", () => {
-  let service: HistoryService;
+  let service: MongoHistoryService;
   let testingModule: TestingModule;
   let model: Model<HistoryDocument>;
 
   beforeAll(async () => {
     testingModule = await Test.createTestingModule({
       providers: [
-        HistoryService,
+        MongoHistoryService,
         { provide: getModelToken("History"), useValue: mockHistoryModel },
       ],
     }).compile();
 
     model = testingModule.get(getModelToken("History"));
-    service = testingModule.get<HistoryService>(HistoryService);
+    service = testingModule.get<MongoHistoryService>(MongoHistoryService);
   });
 
   beforeEach(() => {

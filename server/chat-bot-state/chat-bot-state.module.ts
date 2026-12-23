@@ -1,7 +1,13 @@
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
-import { ChatBotState, ChatBotStateSchema } from "./chat-bot-state.schema";
-import { ChatBotStateService } from "./chat-bot-state.service";
+import {
+    ChatBotState,
+    ChatBotStateSchema,
+} from "./mongo/schemas/chat-bot-state.schema";
+import { chatBotStateServiceProvider } from "./chat-bot-state.provider";
+import { MongoChatBotStateService } from "./mongo/chat-bot-state.service";
+import { PostgresChatBotStateService } from "./postgres/chat-bot-state.service";
+import dbConfig from "../config/db.config";
 
 const ChatBotStateModel = MongooseModule.forFeature([
     {
@@ -11,8 +17,13 @@ const ChatBotStateModel = MongooseModule.forFeature([
 ]);
 
 @Module({
-    imports: [ChatBotStateModel],
-    exports: [ChatBotStateService],
-    providers: [ChatBotStateService],
+    imports: [...(dbConfig.type === "mongodb" ? [ChatBotStateModel] : [])],
+    exports: ["ChatBotStateService"],
+    providers: [
+        chatBotStateServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresChatBotStateService
+            : MongoChatBotStateService,
+    ],
 })
 export class ChatBotStateModule {}

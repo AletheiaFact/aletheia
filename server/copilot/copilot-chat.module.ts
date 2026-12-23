@@ -6,19 +6,29 @@ import { AutomatedFactCheckingModule } from "../automated-fact-checking/automate
 import { EditorParseModule } from "../editor-parse/editor-parse.module";
 import { AbilityModule } from "../auth/ability/ability.module";
 import { ConfigModule } from "@nestjs/config";
-import { CopilotSessionService } from "./copilot-session.service";
 import { CopilotSourceService } from "./copilot-source.service";
 import {
     CopilotSession,
     CopilotSessionSchema,
-} from "./schemas/copilot-session.schema";
+} from "./mongo/schemas/copilot-session.schema";
 import { SourceModule } from "../source/source.module";
+import { copilotSessionServiceProvider } from "./copilot-session.provider";
+import { MongoCopilotSessionService } from "./mongo/copilot-session.service";
+import { PostgresCopilotSessionService } from "./postgres/copilot-session.service";
+import dbConfig from "../config/db.config";
 
 @Module({
     imports: [
-        MongooseModule.forFeature([
-            { name: CopilotSession.name, schema: CopilotSessionSchema },
-        ]),
+        ...(dbConfig.type === "mongodb"
+            ? [
+                  MongooseModule.forFeature([
+                      {
+                          name: CopilotSession.name,
+                          schema: CopilotSessionSchema,
+                      },
+                  ]),
+              ]
+            : []),
         AutomatedFactCheckingModule,
         EditorParseModule,
         AbilityModule,
@@ -28,7 +38,10 @@ import { SourceModule } from "../source/source.module";
     controllers: [CopilotChatController],
     providers: [
         CopilotChatService,
-        CopilotSessionService,
+        copilotSessionServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresCopilotSessionService
+            : MongoCopilotSessionService,
         CopilotSourceService,
     ],
 })

@@ -1,12 +1,10 @@
-import { Controller, Get, Header } from "@nestjs/common";
+import { Controller, Get, Header, Inject } from "@nestjs/common";
 import { StatsService } from "./stats.service";
 import { ApiTags } from "@nestjs/swagger";
 import { AdminOnly } from "../auth/decorators/auth.decorator";
 import { ZodQuery } from "../common/validation";
-import {
-    ReviewTaskMetricsService,
-    selectMetrics,
-} from "./review-task-metrics.service";
+import { selectMetrics } from "./shared/review-task-metrics.service";
+import type { ReviewTaskMetricsService } from "./shared/review-task-metrics.service";
 import { ReviewTaskMetricsQuerySchema } from "./dto/review-task-metrics.dto";
 import type { ReviewTaskMetricsQueryDto } from "./dto/review-task-metrics.dto";
 
@@ -14,6 +12,7 @@ import type { ReviewTaskMetricsQueryDto } from "./dto/review-task-metrics.dto";
 export class StatsController {
     constructor(
         private statsService: StatsService,
+        @Inject("ReviewTaskMetricsService")
         private reviewTaskMetricsService: ReviewTaskMetricsService
     ) {}
 

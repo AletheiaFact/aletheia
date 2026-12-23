@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { ISourceService } from "../interfaces/source.service.interface";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import { toError } from "../util/error-handling";
 
 /**

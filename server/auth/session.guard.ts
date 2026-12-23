@@ -3,15 +3,16 @@ import {
     Injectable,
     Logger,
     ServiceUnavailableException,
+    Inject,
 } from "@nestjs/common";
 import { Configuration, FrontendApi } from "@ory/client";
 import { Roles } from "./ability/ability.factory";
 import { BaseGuard } from "./base.guard";
 import { Reflector } from "@nestjs/core";
-import { UsersService } from "../../server/users/users.service";
 import { ConfigService } from "@nestjs/config";
 import { toError } from "../util/error-handling";
 import { TokenIdentityService } from "./token-identity.service";
+import type { IUsersService } from "../interfaces/users.service.interface";
 
 /**
  * Hard deadline for the Ory session lookup. It is an abort signal, not the
@@ -60,7 +61,7 @@ export class SessionGuard extends BaseGuard {
     constructor(
         protected configService: ConfigService,
         protected reflector: Reflector,
-        private readonly usersService: UsersService,
+        @Inject("UsersService") private readonly usersService: IUsersService,
         private readonly tokenIdentity: TokenIdentityService
     ) {
         super(configService, reflector);

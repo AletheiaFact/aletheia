@@ -7,13 +7,12 @@ import {
     Get,
     Header,
     Delete,
+    Inject,
 } from "@nestjs/common";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
 import { CaptchaService } from "../captcha/captcha.service";
-import { ClaimReviewService } from "./claim-review.service";
 import { ApiTags } from "@nestjs/swagger";
-import { HistoryService } from "../history/history.service";
-import { TargetModel } from "../history/schema/history.schema";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 import {
     ListClaimReviewsQuerySchema,
     ListClaimReviewsQueryDto,
@@ -22,13 +21,16 @@ import { ZodQuery } from "../common/validation";
 import { listAllResponse } from "./types/claim-review.interfaces";
 import { UpdateClaimReviewDTO } from "./dto/update-claim-review.dto";
 import { UpdateWriteOpResult } from "mongoose";
+import type { IHistoryService } from "../interfaces/history.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
 
 @Controller()
 export class ClaimReviewController {
     constructor(
-        private claimReviewService: ClaimReviewService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
         private captchaService: CaptchaService,
-        private historyService: HistoryService
+        @Inject("HistoryService") private historyService: IHistoryService
     ) {}
 
     @Public()

@@ -1,6 +1,13 @@
-import { Body, Controller, Param, Patch, Post, Put } from "@nestjs/common";
+import {
+    Body,
+    Controller,
+    Param,
+    Patch,
+    Post,
+    Put,
+    Inject,
+} from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { CommentService } from "./comment.service";
 import { FactCheckerOnly } from "../../auth/decorators/auth.decorator";
 import {
     CreateCommentDTO,
@@ -8,10 +15,13 @@ import {
     UpdateCommentDTO,
     DeleteReplyDTO,
 } from "./dto/create-comment.dto";
+import type { ICommentService } from "../../interfaces/comment.service.interface";
 
 @Controller()
 export class CommentController {
-    constructor(private commentService: CommentService) {}
+    constructor(
+        @Inject("CommentService") private commentService: ICommentService
+    ) {}
 
     @FactCheckerOnly()
     @ApiTags("comment")

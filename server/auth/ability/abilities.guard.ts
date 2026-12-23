@@ -9,7 +9,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { CHECK_ABILITY, RequiredRule } from "./ability.decorator";
 import { AbilityFactory } from "./ability.factory";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../name-space/mongo/schemas/name-space.schema";
 import { User } from "../../entities/user.entity";
 import { M2M } from "../../entities/m2m.entity";
 import { toError } from "../../util/error-handling";

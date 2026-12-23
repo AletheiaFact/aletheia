@@ -1,8 +1,14 @@
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ConfigModule } from "@nestjs/config";
-import { StateEventService } from "./state-event.service";
-import { StateEvent, StateEventSchema } from "./schema/state-event.schema";
+import {
+    StateEvent,
+    StateEventSchema,
+} from "./mongo/schemas/state-event.schema";
+import { stateEventServiceProvider } from "./state-event.provider";
+import { MongoStateEventService } from "./mongo/state-event.service";
+import { PostgresStateEventService } from "./postgres/state-event.service";
+import dbConfig from "../config/db.config";
 
 const StateEventModel = MongooseModule.forFeature([
     {
@@ -12,8 +18,16 @@ const StateEventModel = MongooseModule.forFeature([
 ]);
 
 @Module({
-    imports: [StateEventModel, ConfigModule],
-    exports: [StateEventService],
-    providers: [StateEventService],
+    imports: [
+        ...(dbConfig.type === "mongodb" ? [StateEventModel] : []),
+        ConfigModule,
+    ],
+    exports: ["StateEventService"],
+    providers: [
+        stateEventServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresStateEventService
+            : MongoStateEventService,
+    ],
 })
 export class StateEventModule {}

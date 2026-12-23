@@ -10,8 +10,8 @@ import {
     STAGE_HISTORY_ROW_PROJECTION,
 } from "../../lib/review-task-metrics";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
-import { ReviewTaskStageHistoryService } from "./review-task-stage-history.service";
-import { ReviewTaskService } from "./review-task.service";
+import { MongoReviewTaskStageHistoryService } from "./mongo/review-task-stage-history.service";
+import { MongoReviewTaskService } from "./mongo/review-task.service";
 
 const TASK = task();
 
@@ -21,7 +21,7 @@ function build(storedTask: unknown = TASK, rows: unknown[] = []) {
         collection: { updateOne: vi.fn(async () => ({})) },
     };
     const historyModel = { find: vi.fn(() => ({ lean: async () => rows })) };
-    const service = new ReviewTaskStageHistoryService(
+    const service = new MongoReviewTaskStageHistoryService(
         reviewTaskModel as any,
         historyModel as any
     );
@@ -182,7 +182,7 @@ describe("the stage history follows the history row", () => {
             recordHistory: vi.fn(async () => undefined),
             recordStateEvent: vi.fn(),
         };
-        const service = new ReviewTaskService(
+        const service = new MongoReviewTaskService(
             { user: { _id: "u1", role: { main: "admin" } } } as any,
             FakeReviewTaskModel as any,
             effects as any,

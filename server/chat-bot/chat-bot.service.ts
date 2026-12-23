@@ -1,10 +1,9 @@
-import { Injectable, Scope, Logger } from "@nestjs/common";
+import { Injectable, Scope, Logger, Inject } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { catchError } from "rxjs/operators";
 import { lastValueFrom, throwError } from "rxjs";
 import { createChatBotMachine, ChatBotContext } from "./chat-bot.machine";
 import { ConfigService } from "@nestjs/config";
-import { ChatBotStateService } from "../chat-bot-state/chat-bot-state.service";
 import { VerificationRequestStateMachineService } from "../verification-request/state-machine/verification-request.state-machine.service";
 import { Roles } from "../auth/ability/ability.factory";
 import { M2M } from "../entities/m2m.entity";
@@ -12,6 +11,7 @@ import * as crypto from "crypto";
 import { toError } from "../util/error-handling";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import { VerificationRequestSourceChannel } from "../verification-request/dto/types";
+import type { IChatBotStateService } from "../interfaces/chat-bot-state.service.interface";
 
 const diacriticsRegex = /[\u0300-\u036f]/g;
 const MESSAGE_MAP: Record<string, string> = {
@@ -40,7 +40,8 @@ export class ChatbotService {
         private configService: ConfigService,
         private readonly httpService: HttpService,
         private readonly verificationRequestStateMachineService: VerificationRequestStateMachineService,
-        private chatBotStateService: ChatBotStateService,
+        @Inject("ChatBotStateService")
+        private chatBotStateService: IChatBotStateService,
         private readonly featureFlagService: FeatureFlagService
     ) {}
 

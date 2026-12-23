@@ -1,12 +1,7 @@
-import { Model } from "mongoose";
-import { Injectable, Logger, Optional } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { InjectModel } from "@nestjs/mongoose";
 import { z } from "zod";
-import {
-    WikidataCache,
-    WikidataCacheDocument,
-} from "./schemas/wikidata.schema";
+import type { IWikidataCacheStore } from "../interfaces/wikidata-cache.store.interface";
 
 const axios = require("axios");
 
@@ -118,8 +113,8 @@ export class WikidataService {
     private readonly logger = new Logger(WikidataService.name);
 
     constructor(
-        @InjectModel(WikidataCache.name)
-        private wikidataCache: Model<WikidataCacheDocument>,
+        @Inject("WikidataCacheStore")
+        private readonly wikidataCache: IWikidataCacheStore,
         @Optional() private readonly configService?: ConfigService
     ) {}
 
@@ -149,29 +144,14 @@ export class WikidataService {
             params
         ) as WikidataParams;
 
-        const wikidataCache = await this.wikidataCache
-            .findOne({
-                wikidataId: validatedParams.wikidataId,
-                language: validatedParams.language,
-            })
-            .exec();
+        const cached = await this.wikidataCache.get(validatedParams);
+        if (cached) return cached as WikidataProperties;
 
-        if (!wikidataCache) {
-            // Throws WikidataUnavailableError when Wikimedia does not answer
-            // with entity data, so a failed request is never cached.
-            const props = await this.requestProperties(validatedParams);
-            await this.wikidataCache.findOneAndUpdate(
-                {
-                    wikidataId: validatedParams.wikidataId,
-                    language: validatedParams.language,
-                },
-                { $setOnInsert: { ...validatedParams, props } },
-                { upsert: true }
-            );
-            return props;
-        }
-
-        return wikidataCache.props as WikidataProperties;
+        // Throws WikidataUnavailableError when Wikimedia does not answer
+        // with entity data, so a failed request is never cached.
+        const props = await this.requestProperties(validatedParams);
+        await this.wikidataCache.putIfAbsent(validatedParams, props);
+        return props;
     }
 
     /**

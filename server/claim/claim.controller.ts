@@ -12,7 +12,6 @@ import {
     Inject,
     NotFoundException,
 } from "@nestjs/common";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import { ConfigService } from "@nestjs/config";
 import type { Request, Response } from "express";
@@ -46,8 +45,7 @@ import type {
 } from "./dto/claim.dto";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { CaptchaService } from "../captcha/captcha.service";
-import { ReviewTaskService } from "../review-task/review-task.service";
-import { TargetModel } from "../history/schema/history.schema";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 import type { ISentenceService } from "../interfaces/sentence.service.interface";
 import type { BaseRequest } from "../types";
 import slugify from "slugify";
@@ -55,24 +53,28 @@ import type { IImage, ISentence } from "../interfaces/claim-content.interface";
 import type { IImageService } from "../interfaces/image.service.interface";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
-import { DebateService } from "./types/debate/debate.service";
-import { EditorService } from "../editor/editor.service";
 import { ParserService } from "./parser/parser.service";
 import { Roles } from "../auth/ability/ability.factory";
 import { ApiTags } from "@nestjs/swagger";
-import { HistoryService } from "../history/history.service";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import type { IClaimRevisionService } from "../interfaces/claim-revision.service.interface";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import type { IGroupService } from "../interfaces/group.service.interface";
 import { GetByDataHashDto } from "../claim/dto/get-by-datahash.dto";
+import type { IHistoryService } from "../interfaces/history.service.interface";
+import type { IEditorService } from "../interfaces/editor.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
+import type { IReviewTaskService } from "../interfaces/review-task.service.interface";
+import type { IDebateService } from "../interfaces/debate.service.interface";
 
 @Controller(":namespace?")
 export class ClaimController {
     private readonly logger = new Logger("ClaimController");
     constructor(
-        private claimReviewService: ClaimReviewService,
-        private reviewTaskService: ReviewTaskService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
+        @Inject("ReviewTaskService")
+        private reviewTaskService: IReviewTaskService,
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
         @Inject("ClaimService") private claimService: IClaimService,
@@ -82,10 +84,10 @@ export class ClaimController {
         private captchaService: CaptchaService,
         @Inject("ImageService")
         private imageService: IImageService,
-        private debateService: DebateService,
-        private editorService: EditorService,
+        @Inject("DebateService") private debateService: IDebateService,
+        @Inject("EditorService") private editorService: IEditorService,
         private parserService: ParserService,
-        private historyService: HistoryService,
+        @Inject("HistoryService") private historyService: IHistoryService,
         @Inject("ClaimRevisionService")
         private claimRevisionService: IClaimRevisionService,
         private featureFlagService: FeatureFlagService,

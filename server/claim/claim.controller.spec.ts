@@ -5,15 +5,10 @@ import {
     mockImageService,
     mockPersonalityService,
 } from "../mocks/ClaimMock";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
-import { ReviewTaskService } from "../review-task/review-task.service";
 import { ConfigService } from "@nestjs/config";
 import { ViewService } from "../view/view.service";
 import { CaptchaService } from "../captcha/captcha.service";
-import { DebateService } from "./types/debate/debate.service";
-import { EditorService } from "../editor/editor.service";
 import { ParserService } from "./parser/parser.service";
-import { HistoryService } from "../history/history.service";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
@@ -34,8 +29,8 @@ describe("ClaimController (Unit)", () => {
         testingModule = await Test.createTestingModule({
             controllers: [ClaimController],
             providers: [
-                { provide: ClaimReviewService, useValue: {} },
-                { provide: ReviewTaskService, useValue: {} },
+                { provide: "ClaimReviewService", useValue: {} },
+                { provide: "ReviewTaskService", useValue: {} },
                 { provide: "PersonalityService", useValue: personalityService },
                 { provide: "ClaimService", useValue: claimService },
                 { provide: "SentenceService", useValue: {} },
@@ -43,10 +38,10 @@ describe("ClaimController (Unit)", () => {
                 { provide: ViewService, useValue: {} },
                 { provide: CaptchaService, useValue: {} },
                 { provide: "ImageService", useValue: imageService },
-                { provide: DebateService, useValue: {} },
-                { provide: EditorService, useValue: {} },
+                { provide: "DebateService", useValue: {} },
+                { provide: "EditorService", useValue: {} },
                 { provide: ParserService, useValue: {} },
-                { provide: HistoryService, useValue: {} },
+                { provide: "HistoryService", useValue: {} },
                 { provide: "ClaimRevisionService", useValue: {} },
                 { provide: FeatureFlagService, useValue: {} },
                 { provide: "GroupService", useValue: {} },

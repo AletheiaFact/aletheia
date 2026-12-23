@@ -1,8 +1,7 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { TrackingService } from "./tracking.service";
-import { HistoryService } from "../history/history.service";
 import { NotFoundException } from "@nestjs/common";
-import { TargetModel } from "../history/schema/history.schema";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 import {
     historyServiceMock,
     mockHistoryItem,
@@ -20,7 +19,7 @@ describe("TrackingService (Unit)", () => {
             providers: [
                 TrackingService,
                 {
-                    provide: HistoryService,
+                    provide: "HistoryService",
                     useValue: historyServiceMock,
                 },
                 {
@@ -31,7 +30,7 @@ describe("TrackingService (Unit)", () => {
         }).compile();
 
         service = testingModule.get<TrackingService>(TrackingService);
-        historyService = testingModule.get(HistoryService);
+        historyService = testingModule.get("HistoryService");
     });
 
     beforeEach(() => {

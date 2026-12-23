@@ -1,19 +1,16 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { getModelToken } from "@nestjs/mongoose";
 import { Types } from "mongoose";
-import { CascadeService } from "./cascade.service";
-import { ReviewTaskService } from "../../review-task/review-task.service";
-import { ClaimReviewService } from "../../claim-review/claim-review.service";
-import { CommentService } from "../../review-task/comment/comment.service";
+import { CascadeService } from "./mongo/cascade.service";
 import {
     ClaimReview,
     ClaimReviewSchema,
-} from "../../claim-review/schemas/claim-review.schema";
+} from "../../claim-review/mongo/schemas/claim-review.schema";
 import { Report } from "../../report/mongo/schemas/report.schema";
 import {
     ReviewTask,
     ReviewTaskSchema,
-} from "../../review-task/schemas/review-task.schema";
+} from "../../review-task/mongo/schemas/review-task.schema";
 
 describe("CascadeService (Unit)", () => {
     let service: CascadeService;
@@ -35,9 +32,9 @@ describe("CascadeService (Unit)", () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 CascadeService,
-                { provide: ReviewTaskService, useValue: reviewTask },
-                { provide: ClaimReviewService, useValue: claimReview },
-                { provide: CommentService, useValue: comment },
+                { provide: "ReviewTaskService", useValue: reviewTask },
+                { provide: "ClaimReviewService", useValue: claimReview },
+                { provide: "CommentService", useValue: comment },
                 {
                     provide: getModelToken(ClaimReview.name),
                     useValue: ClaimReviewModel,

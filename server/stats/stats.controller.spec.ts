@@ -5,7 +5,6 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AbilityFactory, Roles } from "../auth/ability/ability.factory";
 import { StatsController } from "./stats.controller";
 import { StatsService } from "./stats.service";
-import { ReviewTaskMetricsService } from "./review-task-metrics.service";
 
 const ROUTE = "/api/stats/review-task-metrics";
 const REPORT = {
@@ -28,7 +27,10 @@ describe("GET api/stats/review-task-metrics", () => {
             controllers: [StatsController],
             providers: [
                 { provide: StatsService, useValue: {} },
-                { provide: ReviewTaskMetricsService, useValue: metricsService },
+                {
+                    provide: "ReviewTaskMetricsService",
+                    useValue: metricsService,
+                },
                 // The route's own guard (M2MOrAbilitiesGuard) runs for real.
                 AbilityFactory,
             ],

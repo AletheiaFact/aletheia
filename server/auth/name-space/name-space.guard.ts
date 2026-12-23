@@ -5,16 +5,17 @@ import {
     NotFoundException,
     Scope,
     UnauthorizedException,
+    Inject,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Configuration, FrontendApi } from "@ory/client";
-import { NameSpaceService } from "./name-space.service";
+import type { INameSpaceService } from "../../interfaces/name-space.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
 export class NameSpaceGuard implements CanActivate {
     constructor(
         private configService: ConfigService,
-        private nameSpaceService: NameSpaceService
+        @Inject("NameSpaceService") private nameSpaceService: INameSpaceService
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -46,7 +47,7 @@ export class NameSpaceGuard implements CanActivate {
             }
 
             const userHasAccess = namespace.users.some(
-                (user) => user._id.toString() === user_id
+                (user: any) => user._id.toString() === user_id
             );
             if (!userHasAccess) {
                 throw new UnauthorizedException();

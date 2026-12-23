@@ -1,6 +1,8 @@
 import { Module, forwardRef } from "@nestjs/common";
-import { ClaimReview, ClaimReviewSchema } from "./schemas/claim-review.schema";
-import { ClaimReviewService } from "./claim-review.service";
+import {
+    ClaimReview,
+    ClaimReviewSchema,
+} from "./mongo/schemas/claim-review.schema";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ClaimReviewController } from "./claim-review.controller";
 import { UtilService } from "../util";
@@ -12,6 +14,10 @@ import { AbilityModule } from "../auth/ability/ability.module";
 import { ImageModule } from "../claim/types/image/image.module";
 import { EditorParseModule } from "../editor-parse/editor-parse.module";
 import { WikidataModule } from "../wikidata/wikidata.module";
+import { claimReviewServiceProvider } from "./claim-review.provider";
+import { MongoClaimReviewService } from "./mongo/claim-review.service";
+import { PostgresClaimReviewService } from "./postgres/claim-review.service";
+import dbConfig from "../config/db.config";
 
 export const ClaimReviewModel = MongooseModule.forFeature([
     {
@@ -22,7 +28,7 @@ export const ClaimReviewModel = MongooseModule.forFeature([
 
 @Module({
     imports: [
-        ClaimReviewModel,
+        ...(dbConfig.type === "mongodb" ? [ClaimReviewModel] : []),
         HistoryModule,
         ConfigModule,
         forwardRef(() => SentenceModule),
@@ -32,8 +38,14 @@ export const ClaimReviewModel = MongooseModule.forFeature([
         EditorParseModule,
         WikidataModule,
     ],
-    providers: [UtilService, ClaimReviewService],
-    exports: [ClaimReviewService],
+    providers: [
+        UtilService,
+        claimReviewServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresClaimReviewService
+            : MongoClaimReviewService,
+    ],
+    exports: ["ClaimReviewService"],
     controllers: [ClaimReviewController],
 })
 export class ClaimReviewModule {}

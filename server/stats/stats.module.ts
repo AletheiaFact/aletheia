@@ -5,18 +5,24 @@ import { PersonalityModule } from "../personality/personality.module";
 import { ClaimModule } from "../claim/claim.module";
 import { ClaimReviewModule } from "../claim-review/claim-review.module";
 import { StatsService } from "./stats.service";
-import { ReviewTaskMetricsService } from "./review-task-metrics.service";
+import { reviewTaskMetricsServiceProvider } from "./review-task-metrics.provider";
+import { MongoReviewTaskMetricsService } from "./mongo/review-task-metrics.service";
+import { PostgresReviewTaskMetricsService } from "./postgres/review-task-metrics.service";
+import dbConfig from "../config/db.config";
 import { AbilityModule } from "../auth/ability/ability.module";
 import { Claim, ClaimSchema } from "../claim/mongo/schemas/claim.schema";
 import {
     ClaimReview,
     ClaimReviewSchema,
-} from "../claim-review/schemas/claim-review.schema";
-import { History, HistorySchema } from "../history/schema/history.schema";
+} from "../claim-review/mongo/schemas/claim-review.schema";
+import {
+    History,
+    HistorySchema,
+} from "../history/mongo/schemas/history.schema";
 import {
     ReviewTask,
     ReviewTaskSchema,
-} from "../review-task/schemas/review-task.schema";
+} from "../review-task/mongo/schemas/review-task.schema";
 
 // Read-only models for ReviewTaskMetricsService. The services that own
 // these collections are request-scoped, and injecting one would make the
@@ -33,11 +39,17 @@ const ReviewTaskMetricsModels = MongooseModule.forFeature([
         PersonalityModule.register(),
         ClaimModule.register(),
         ClaimReviewModule,
-        ReviewTaskMetricsModels,
+        ...(dbConfig.type === "mongodb" ? [ReviewTaskMetricsModels] : []),
         AbilityModule,
     ],
     controllers: [StatsController],
-    providers: [StatsService, ReviewTaskMetricsService],
+    providers: [
+        StatsService,
+        reviewTaskMetricsServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresReviewTaskMetricsService
+            : MongoReviewTaskMetricsService,
+    ],
     exports: [StatsService],
 })
 export class StatsModule {}

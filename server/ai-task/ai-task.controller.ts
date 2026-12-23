@@ -6,20 +6,23 @@ import {
     Param,
     Query,
     Body,
+    Inject,
 } from "@nestjs/common";
 import { ApiTags, ApiOperation } from "@nestjs/swagger";
-import { AiTaskService } from "./ai-task.service";
 import type { CreateAiTaskDto } from "./dto/create-ai-task.dto";
 import type { UpdateAiTaskDto } from "./dto/update-ai-task.dto";
-import { AiTask } from "./schemas/ai-task.schema";
+import { AiTask } from "./mongo/schemas/ai-task.schema";
 import { AiTaskState } from "./constants/ai-task.constants";
 import { ObjectIdValidationPipe } from "./pipes/objectid-validation.pipe";
 import { AdminOnly } from "../auth/decorators/auth.decorator";
+import type { IAiTaskService } from "../interfaces/ai-task.service.interface";
 
 @ApiTags("ai-tasks")
 @Controller("api/ai-tasks")
 export class AiTaskController {
-    constructor(private readonly aiTaskService: AiTaskService) {}
+    constructor(
+        @Inject("AiTaskService") private readonly aiTaskService: IAiTaskService
+    ) {}
 
     @AdminOnly({ allowM2M: true })
     @ApiOperation({ summary: "Enqueue a new AI task" })

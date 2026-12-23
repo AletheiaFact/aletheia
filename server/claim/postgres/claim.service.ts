@@ -25,7 +25,7 @@ import { rethrowUniqueViolation } from "../../database/postgres/unique-violation
 import { isInvalidUuidError } from "../../database/postgres/invalid-uuid";
 import { orderedBy } from "../../database/postgres/ordered-by";
 import { UtilService } from "../../util";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import { deriveClaimSlug } from "../shared/claim.rules";
 import { claim } from "./schema/claim.schema";
 import type { ClaimRow } from "./schema/claim.schema";

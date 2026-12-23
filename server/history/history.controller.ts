@@ -5,8 +5,8 @@ import {
     Logger,
     Param,
     Query,
+    Inject,
 } from "@nestjs/common";
-import { HistoryService } from "./history.service";
 import { toError } from "../util/error-handling";
 import { ApiTags } from "@nestjs/swagger";
 import type {
@@ -14,12 +14,15 @@ import type {
     HistoryQuery,
     HistoryResponse,
 } from "./types/history.interfaces";
+import type { IHistoryService } from "../interfaces/history.service.interface";
 
 @ApiTags("history")
 @Controller("api/history")
 export class HistoryController {
     private readonly logger = new Logger(HistoryController.name);
-    constructor(private historyService: HistoryService) {}
+    constructor(
+        @Inject("HistoryService") private historyService: IHistoryService
+    ) {}
 
     @Get(":targetModel/:targetId")
     public async getHistory(

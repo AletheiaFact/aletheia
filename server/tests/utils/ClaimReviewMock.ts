@@ -1,4 +1,4 @@
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 
 const { ObjectId } = require("mongodb");
 

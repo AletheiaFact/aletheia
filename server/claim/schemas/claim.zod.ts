@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ContentModelEnum } from "../../types/enums";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 
 export const ClaimCreateZodSchema = z.object({
     title: z.string().min(3),

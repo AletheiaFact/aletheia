@@ -1,7 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../app.module";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { UsersService } from "../users/users.service";
 import { NotificationService } from "../notifications/notifications.service";
 import { WinstonLogger } from "../winstonLogger";
 import loadConfig from "../configLoader";
@@ -41,7 +40,7 @@ async function initApp() {
 
     logger.log(`AppModule loaded`);
 
-    const userService = await app.resolve(UsersService);
+    const userService = await app.resolve("UsersService");
     const novuService = await app.resolve(NotificationService);
 
     try {

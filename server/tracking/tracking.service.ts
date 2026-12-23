@@ -5,18 +5,22 @@ import {
     Logger,
     NotFoundException,
 } from "@nestjs/common";
-import { HistoryService } from "../history/history.service";
-import { HistoryType, TargetModel } from "../history/schema/history.schema";
+import {
+    HistoryType,
+    TargetModel,
+} from "../history/mongo/schemas/history.schema";
 import { TrackingResponseDTO } from "./types/tracking.interfaces";
 import type { IVerificationRequestService } from "../interfaces/verification-request.service.interface";
 import { toError } from "../util/error-handling";
+import type { IHistoryService } from "../interfaces/history.service.interface";
 
 @Injectable()
 export class TrackingService {
     private readonly logger = new Logger(TrackingService.name);
 
     constructor(
-        private readonly historyService: HistoryService,
+        @Inject("HistoryService")
+        private readonly historyService: IHistoryService,
         @Inject("VerificationRequestService")
         private verificationRequestService: IVerificationRequestService
     ) {}
@@ -56,12 +60,12 @@ export class TrackingService {
 
             const tracking = history
                 .filter(
-                    (history) =>
+                    (history: any) =>
                         history.details?.after?.status &&
                         history.details?.before?.status !==
                             history.details?.after?.status
                 )
-                .map((history) => ({
+                .map((history: any) => ({
                     id: history._id,
                     status: history.details?.after?.status,
                     date: new Date(history.date as string | Date),

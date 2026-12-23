@@ -10,10 +10,9 @@ import { M2MGuardMock } from "./mocks/M2MGuardMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { SeedTestPersonality } from "./utils/SeedTestPersonality";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
-import { HistoryService } from "../history/history.service";
 import { HistoryServiceMock } from "./mocks/HistoryServiceMock";
 import { SeedTestClaimReview } from "./utils/SeedTestClaimReview";
 import { SeedTestReport } from "./utils/SeedTestReport";
@@ -119,7 +118,7 @@ describe("ClaimReviewController (e2e)", () => {
             .useValue(M2MGuardMock)
             .overrideGuard(AbilitiesGuard)
             .useValue(AbilitiesGuardMock)
-            .overrideProvider(HistoryService)
+            .overrideProvider("HistoryService")
             .useValue(HistoryServiceMock)
             .compile();
 

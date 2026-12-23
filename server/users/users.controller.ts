@@ -12,9 +12,9 @@ import {
     Req,
     Res,
     UnprocessableEntityException,
+    Inject,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { UsersService } from "./users.service";
 import { parse } from "url";
 import { ViewService } from "../view/view.service";
 import { ConfigService } from "@nestjs/config";
@@ -27,12 +27,13 @@ import { UtilService } from "../util";
 import { GetUsersDTO } from "./dto/get-users.dto";
 import { Public, AdminOnly, Auth } from "../auth/decorators/auth.decorator";
 import { CaptchaService } from "../captcha/captcha.service";
+import type { IUsersService } from "../interfaces/users.service.interface";
 
 // TODO: check permissions for routes
 @Controller(":namespace?")
 export class UsersController {
     constructor(
-        private readonly usersService: UsersService,
+        @Inject("UsersService") private readonly usersService: IUsersService,
         private viewService: ViewService,
         private configService: ConfigService,
         private readonly util: UtilService,

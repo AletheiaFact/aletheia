@@ -163,7 +163,9 @@ All completion items landed on 2026-09-18:
 10. ✅ `drizzle-orm@0.36.4` / `drizzle-kit@0.28.1` pinned exactly (D1).
 11. ✅ Bonus fix on the Mongo path (documented move-only exception): `create()` without a wikidata id no longer restores an arbitrary soft-deleted row.
 
-**Descoped — boot smoke test (D4.3):** a full-app boot under `DB_TYPE=postgres` is structurally impossible until every module has a postgres branch — each unported module's `@InjectModel` fails without a Mongoose root connection. The `DB_TYPE=postgres` boot switch is therefore *theoretical* until later phases; dark shipping is unaffected (prod runs mongodb). Revisit per phase; add the smoke test once the module graph can boot.
+**Boot smoke test (D4.3) — landed.** It was descoped in Phase 0 because each unported module's `@InjectModel` fails without a Mongoose root connection. That made the boot wait for the last port, and hid wiring bugs until then (the first run found that `SentenceModule` never imported the `ConfigModule` its Postgres service injects). Amended: every remaining service moved behind its interface token at once (move-only on the Mongo side), with a Postgres sibling whose methods all throw `NotImplementedError` until its phase ports it. `server/tests/app-boot.postgres.spec.ts` starts the whole `AppModule` under `DB_TYPE=postgres` and asserts no Mongoose connection or model is left in the graph.
+
+Structure notes for the remaining ports: the modules stay static with the `dbConfig.type` branch inline (they sit in `forwardRef` cycles); `WikidataService` keeps its single implementation and only its cache is swappable (`"WikidataCacheStore"`), because the rest of it has no database code (D2); `CascadeService` and `TransactionHelper` are Mongo-only collaborators of the admin editor and live in `admin-editor/mongo/`.
 
 ### Known divergences (documented, intentional)
 

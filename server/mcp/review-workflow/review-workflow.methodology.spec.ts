@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
 import { ReviewWorkflowService } from "./review-workflow.service";
-import { ReviewTaskQueueService } from "../../review-task/review-task-queue.service";
+import { MongoReviewTaskQueueService } from "../../review-task/mongo/review-task-queue.service";
 
 const DATA_HASH = "a".repeat(32);
 const USER = { _id: "507f1f77bcf86cd799439011", role: { main: "reviewer" } };
@@ -239,7 +239,10 @@ describe("ReviewWorkflowService classification methodology", () => {
 describe("ReviewTaskQueueService.publishSubmitted", () => {
     it("hands the task's methodology to the report", async () => {
         const effects = { createReportAndClaimReview: vi.fn(async () => {}) };
-        const queue = new ReviewTaskQueueService({} as any, effects as any);
+        const queue = new MongoReviewTaskQueueService(
+            {} as any,
+            effects as any
+        );
         vi.spyOn(queue, "transitionAtomically").mockResolvedValue({
             data_hash: DATA_HASH,
             reportModel: "Fact-checking",

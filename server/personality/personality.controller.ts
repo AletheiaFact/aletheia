@@ -20,15 +20,15 @@ import { ViewService } from "../view/view.service";
 import { GetPersonalities } from "./dto/get-personalities.dto";
 import { CreatePersonalityDTO } from "./dto/create-personality.dto";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
-import { TargetModel } from "../history/schema/history.schema";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 import type { BaseRequest } from "../types";
 import { ApiTags } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
 import { CaptchaService } from "../captcha/captcha.service";
-import { HistoryService } from "../history/history.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
 import { toError } from "../util/error-handling";
 import { DuplicateKeyError } from "../database/errors";
+import type { IHistoryService } from "../interfaces/history.service.interface";
 
 @Controller(":namespace?")
 export class PersonalityController {
@@ -39,7 +39,7 @@ export class PersonalityController {
         private viewService: ViewService,
         private configService: ConfigService,
         private captchaService: CaptchaService,
-        private historyService: HistoryService
+        @Inject("HistoryService") private historyService: IHistoryService
     ) {}
 
     @Public()

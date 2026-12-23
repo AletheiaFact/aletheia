@@ -13,16 +13,16 @@ import { parse } from "url";
 import { StatsService } from "../stats/stats.service";
 import { Public } from "../auth/decorators/auth.decorator";
 import type { BaseRequest } from "../types";
-import { DebateService } from "../claim/types/debate/debate.service";
 import type { IClaimRevisionService } from "../interfaces/claim-revision.service.interface";
 import { ApiTags } from "@nestjs/swagger";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
-import { EventsService } from "../events/event.service";
 import { EventsStatus } from "../types/enums";
 import type { FindAllResponse } from "../events/types/event.interfaces";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
+import type { IEventsService } from "../interfaces/event.service.interface";
+import type { IDebateService } from "../interfaces/debate.service.interface";
 
 @Controller("/")
 export class HomeController {
@@ -31,11 +31,12 @@ export class HomeController {
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
         private statsService: StatsService,
-        private debateService: DebateService,
+        @Inject("DebateService") private debateService: IDebateService,
         @Inject("ClaimRevisionService")
         private claimRevisionService: IClaimRevisionService,
-        private claimReviewService: ClaimReviewService,
-        private readonly eventsService: EventsService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
+        @Inject("EventsService") private readonly eventsService: IEventsService,
         private featureFlagService: FeatureFlagService
     ) {}
 
@@ -92,7 +93,7 @@ export class HomeController {
         });
 
         const claims = await Promise.all(
-            liveDebates.map(async (debate) => {
+            liveDebates.map(async (debate: any) => {
                 const debateRevision =
                     await this.claimRevisionService.getByContentId(debate._id);
                 if (!debateRevision) {

@@ -10,12 +10,12 @@ import type { IClaimRevisionService } from "../../../../interfaces/claim-revisio
 import type { IClaimRevision } from "../../../../interfaces/claim-revision.interface";
 import { ParserService } from "../../../parser/parser.service";
 import { ContentModelEnum } from "../../../../types/enums";
-import { DebateService } from "../debate.service";
-import { TranscriptTurnStatus } from "../schemas/debate.schema";
+import { TranscriptTurnStatus } from "../mongo/schemas/debate.schema";
 import type {
     AppendDebateTranscriptDto,
     EditTranscriptTurnDto,
 } from "./debate-transcript.dto";
+import type { IDebateService } from "../../../../interfaces/debate.service.interface";
 
 /**
  * Debate transcript drafts. Turns sent by a transcriber or an editor are
@@ -27,7 +27,7 @@ export class DebateTranscriptService {
     constructor(
         @Inject("ClaimRevisionService")
         private readonly claimRevisionService: IClaimRevisionService,
-        private readonly debateService: DebateService,
+        @Inject("DebateService") private readonly debateService: IDebateService,
         private readonly parserService: ParserService
     ) {}
 

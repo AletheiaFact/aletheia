@@ -5,10 +5,6 @@ import { REQUEST } from "@nestjs/core";
 import { Types } from "mongoose";
 import { MongoClaimService } from "./mongo/claim.service";
 import { Claim } from "./mongo/schemas/claim.schema";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
-import { HistoryService } from "../history/history.service";
-import { StateEventService } from "../state-event/state-event.service";
-import { ReviewTaskService } from "../review-task/review-task.service";
 import { UtilService } from "../util";
 
 describe("ClaimService (Unit)", () => {
@@ -97,16 +93,22 @@ describe("ClaimService (Unit)", () => {
                     useValue: ClaimModelConstructor,
                 },
                 {
-                    provide: ClaimReviewService,
+                    provide: "ClaimReviewService",
                     useValue: mockClaimReviewService,
                 },
                 {
                     provide: "ClaimRevisionService",
                     useValue: mockClaimRevisionService,
                 },
-                { provide: HistoryService, useValue: mockHistoryService },
-                { provide: StateEventService, useValue: mockStateEventService },
-                { provide: ReviewTaskService, useValue: mockReviewTaskService },
+                { provide: "HistoryService", useValue: mockHistoryService },
+                {
+                    provide: "StateEventService",
+                    useValue: mockStateEventService,
+                },
+                {
+                    provide: "ReviewTaskService",
+                    useValue: mockReviewTaskService,
+                },
                 { provide: UtilService, useValue: mockUtilService },
                 { provide: "GroupService", useValue: mockGroupService },
             ],

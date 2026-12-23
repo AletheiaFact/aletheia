@@ -1,4 +1,4 @@
-import { sortBySpokenOrder } from "./debate.service";
+import { sortBySpokenOrder } from "./mongo/debate.service";
 
 const at = (iso: string) => new Date(iso);
 

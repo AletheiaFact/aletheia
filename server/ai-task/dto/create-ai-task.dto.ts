@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AiTaskType, CallbackRoute } from "../constants/ai-task.constants";
-import { validateTaskContent } from "../schemas/ai-task.schema";
+import { validateTaskContent } from "../mongo/schemas/ai-task.schema";
 
 export const CreateAiTaskDtoZ = z
     .object({

@@ -1,5 +1,5 @@
 import { GetTasksQuerySchema } from "./get-tasks.dto";
-import { ReviewTaskService } from "../review-task.service";
+import { MongoReviewTaskService } from "../mongo/review-task.service";
 
 // What axios + qs deliver for the kanban column request.
 const kanbanQuery = {
@@ -59,7 +59,7 @@ describe("GetTasksQuerySchema", () => {
 });
 
 describe("ReviewTaskService.getQueryObject date range", () => {
-    const service = Object.create(ReviewTaskService.prototype);
+    const service = Object.create(MongoReviewTaskService.prototype);
     const noUserFilter = { assigned: false };
 
     it("adds no createdAt clause without dates", () => {

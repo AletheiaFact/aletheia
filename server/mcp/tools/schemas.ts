@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import { ReviewTaskTypeEnum } from "../../types/enums";
 import { ClassificationEnum } from "../../claim-review/dto/create-claim-review.dto";
 import { dataHash, nonEmptyText, objectId } from "../../../lib/schemas";

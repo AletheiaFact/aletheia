@@ -24,11 +24,11 @@ import { Public } from "../auth/decorators/auth.decorator";
 import { CreateSourceDTO } from "./dto/create-source.dto";
 import { CaptchaService } from "../captcha/captcha.service";
 import { UnleashService } from "nestjs-unleash";
-import { TargetModel } from "../history/schema/history.schema";
-import { HistoryService } from "../history/history.service";
-import { ReviewTaskService } from "../review-task/review-task.service";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
+import type { IHistoryService } from "../interfaces/history.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
+import type { IReviewTaskService } from "../interfaces/review-task.service.interface";
 
 @Controller(":namespace?")
 export class SourceController {
@@ -39,9 +39,11 @@ export class SourceController {
         private viewService: ViewService,
         private configService: ConfigService,
         private captchaService: CaptchaService,
-        private claimReviewService: ClaimReviewService,
-        private reviewTaskService: ReviewTaskService,
-        private historyService: HistoryService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
+        @Inject("ReviewTaskService")
+        private reviewTaskService: IReviewTaskService,
+        @Inject("HistoryService") private historyService: IHistoryService,
         private featureFlagService: FeatureFlagService,
         @Optional() private readonly unleash: UnleashService
     ) {}

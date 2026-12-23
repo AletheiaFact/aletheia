@@ -8,21 +8,24 @@ import {
     computeStageDurations,
     reconstructTimeline,
 } from "../../lib/review-task-metrics";
-import { HistoryService } from "../history/history.service";
-import { History, HistorySchema } from "../history/schema/history.schema";
+import { MongoHistoryService } from "../history/mongo/history.service";
+import {
+    History,
+    HistorySchema,
+} from "../history/mongo/schemas/history.schema";
 import {
     Comment,
     CommentSchema,
-} from "../review-task/comment/schema/comment.schema";
+} from "../review-task/comment/mongo/schemas/comment.schema";
 import { ReviewTaskEffectsService } from "../review-task/review-task-effects.service";
-import { ReviewTaskQueueService } from "../review-task/review-task-queue.service";
-import { ReviewTaskStageHistoryService } from "../review-task/review-task-stage-history.service";
-import { ReviewTaskService } from "../review-task/review-task.service";
+import { MongoReviewTaskQueueService } from "../review-task/mongo/review-task-queue.service";
+import { MongoReviewTaskStageHistoryService } from "../review-task/mongo/review-task-stage-history.service";
+import { MongoReviewTaskService } from "../review-task/mongo/review-task.service";
 import {
     ReviewTask,
     ReviewTaskSchema,
-} from "../review-task/schemas/review-task.schema";
-import { User, UserSchema } from "../users/schemas/user.schema";
+} from "../review-task/mongo/schemas/review-task.schema";
+import { User, UserSchema } from "../users/mongo/schemas/user.schema";
 
 /**
  * `stateHistory` and `stageDurations` on a review task (#2492): what the
@@ -408,16 +411,16 @@ describe("live transitions", () => {
 
     let ReviewTaskModel: Model<any>;
     let HistoryModel: Model<any>;
-    let stageHistory: ReviewTaskStageHistoryService;
-    let queue: ReviewTaskQueueService;
-    let web: ReviewTaskService;
+    let stageHistory: MongoReviewTaskStageHistoryService;
+    let queue: MongoReviewTaskQueueService;
+    let web: MongoReviewTaskService;
 
     beforeAll(() => {
         ReviewTaskModel = connection.model(ReviewTask.name, ReviewTaskSchema);
         HistoryModel = connection.model(History.name, HistorySchema);
         connection.model(Comment.name, CommentSchema);
         connection.model(User.name, UserSchema);
-        stageHistory = new ReviewTaskStageHistoryService(
+        stageHistory = new MongoReviewTaskStageHistoryService(
             ReviewTaskModel,
             HistoryModel
         );
@@ -425,12 +428,12 @@ describe("live transitions", () => {
             req as any,
             { create: async () => ({}) } as any,
             { create: async (report: unknown) => report } as any,
-            new HistoryService(HistoryModel),
+            new MongoHistoryService(HistoryModel),
             stateEvents as any,
             stageHistory
         );
-        queue = new ReviewTaskQueueService(ReviewTaskModel, effects);
-        web = new ReviewTaskService(
+        queue = new MongoReviewTaskQueueService(ReviewTaskModel, effects);
+        web = new MongoReviewTaskService(
             req as any,
             ReviewTaskModel,
             effects,
@@ -623,7 +626,7 @@ describe("live transitions", () => {
             .findOne({ "machine.value": "published" }))!;
         const { updatedAt } = task;
 
-        await new HistoryService(HistoryModel).scrubUserReferences(
+        await new MongoHistoryService(HistoryModel).scrubUserReferences(
             WRITER.toHexString()
         );
         await stageHistory.scrubUser(WRITER.toHexString());

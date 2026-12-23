@@ -38,7 +38,6 @@ import type { DrizzleClient } from "../../database/postgres/connection";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { NotImplementedError } from "../../database/errors";
 import { uniqueViolationField } from "../../database/postgres/unique-violation";
-import { AiTaskService } from "../../ai-task/ai-task.service";
 import { CreateAiTaskDto } from "../../ai-task/dto/create-ai-task.dto";
 import { VerificationRequestStateMachineService } from "../state-machine/verification-request.state-machine.service";
 import { EMBEDDINGS_PROVIDER } from "../../llm/llm.tokens";
@@ -85,6 +84,7 @@ import {
     PopulateField,
     toVerificationRequestEntity,
 } from "./verification-request.entity";
+import type { IAiTaskService } from "../../interfaces/ai-task.service.interface";
 
 const POPULATABLE: PopulateField[] = [
     "source",
@@ -154,7 +154,7 @@ export class PostgresVerificationRequestService
         private readonly sourceService: ISourceService,
         @Inject("GroupService")
         private readonly groupService: IGroupService,
-        private readonly aiTaskService: AiTaskService,
+        @Inject("AiTaskService") private readonly aiTaskService: IAiTaskService,
         @Inject("TopicService")
         private readonly topicService: ITopicService,
         @Inject("PersonalityService")

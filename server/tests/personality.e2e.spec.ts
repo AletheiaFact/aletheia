@@ -12,7 +12,6 @@ import { TestConfigOptions } from "./utils/TestConfigOptions";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
-import { HistoryService } from "../history/history.service";
 import { HistoryServiceMock } from "./mocks/HistoryServiceMock";
 import { CleanupDatabase } from "./utils/CleanupDatabase";
 
@@ -67,7 +66,7 @@ describe("PersonalityController (e2e)", () => {
             .useValue(M2MGuardMock)
             .overrideGuard(AbilitiesGuard)
             .useValue(AbilitiesGuardMock)
-            .overrideProvider(HistoryService)
+            .overrideProvider("HistoryService")
             .useValue(HistoryServiceMock)
             .compile();
 

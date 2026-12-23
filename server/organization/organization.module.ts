@@ -8,6 +8,9 @@ import {
     Organization,
     OrganizationSchema,
 } from "./mongo/schemas/organization.schema";
+import { organizationServiceProvider } from "./organization.provider";
+import { PostgresOrganizationService } from "./postgres/organization.service";
+import dbConfig from "../config/db.config";
 import { OrganizationController } from "./organization.controller";
 
 const OrganizationModel = MongooseModule.forFeature([
@@ -15,13 +18,18 @@ const OrganizationModel = MongooseModule.forFeature([
 ]);
 
 @Module({
-    imports: [OrganizationModel, ImageModule, AbilityModule, FeatureFlagModule],
+    imports: [
+        ...(dbConfig.type === "mongodb" ? [OrganizationModel] : []),
+        ImageModule,
+        AbilityModule,
+        FeatureFlagModule,
+    ],
     controllers: [OrganizationController],
     providers: [
-        {
-            provide: "OrganizationService",
-            useClass: MongoOrganizationService,
-        },
+        organizationServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresOrganizationService
+            : MongoOrganizationService,
     ],
     exports: ["OrganizationService"],
 })

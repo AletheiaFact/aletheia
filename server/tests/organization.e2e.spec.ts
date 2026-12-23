@@ -17,7 +17,6 @@ import { TestConfigOptions } from "./utils/TestConfigOptions";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { CleanupDatabase } from "./utils/CleanupDatabase";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
-import { EventsService } from "../events/event.service";
 import { OrganizationDocument } from "../organization/mongo/schemas/organization.schema";
 
 describe("OrganizationController (e2e)", () => {
@@ -222,7 +221,7 @@ describe("OrganizationController (e2e)", () => {
     });
 
     it("exposes populated participants on the event page and hides deleted ones", async () => {
-        const eventsService = await moduleFixture.resolve(EventsService);
+        const eventsService = await moduleFixture.resolve("EventsService");
         const { body: list } = await request(app.getHttpServer())
             .get("/api/event")
             .expect(200);
@@ -275,7 +274,7 @@ describe("OrganizationController (e2e)", () => {
     });
 
     it("updates participants via PATCH and rejects deleted organizations", async () => {
-        const eventsService = await moduleFixture.resolve(EventsService);
+        const eventsService = await moduleFixture.resolve("EventsService");
         const { body: list } = await request(app.getHttpServer())
             .get("/api/event")
             .expect(200);

@@ -1,19 +1,22 @@
-import { Controller, Get, Logger, Param, Post } from "@nestjs/common";
+import { Controller, Get, Logger, Param, Post, Inject } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { AdminOnly } from "../../auth/decorators/auth.decorator";
 import { ZodBody } from "../../common/validation";
-import { AdminEditorService } from "./admin-editor.service";
 import {
     ClaimEditCommitRequestDto,
     ClaimEditCommitRequestSchema,
 } from "./dto/claim-edit-commit-request.dto";
+import type { IAdminEditorService } from "../../interfaces/admin-editor.service.interface";
 
 @ApiTags("admin-claim-editor")
 @Controller(":namespace?/api/claim/:id/admin-edit")
 export class AdminEditorController {
     private readonly logger = new Logger(AdminEditorController.name);
 
-    constructor(private readonly service: AdminEditorService) {}
+    constructor(
+        @Inject("AdminEditorService")
+        private readonly service: IAdminEditorService
+    ) {}
 
     @AdminOnly()
     @Get("view")

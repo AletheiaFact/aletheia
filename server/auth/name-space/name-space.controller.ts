@@ -9,11 +9,10 @@ import {
     Query,
     Req,
     Res,
+    Inject,
 } from "@nestjs/common";
-import { NameSpaceService } from "./name-space.service";
 import type { Request, Response } from "express";
 import { ApiTags } from "@nestjs/swagger";
-import { UsersService } from "../../users/users.service";
 import { parse } from "url";
 import { ViewService } from "../../view/view.service";
 import { CreateNameSpaceDTO } from "./dto/create-namespace.dto";
@@ -25,12 +24,14 @@ import { NotificationService } from "../../notifications/notifications.service";
 import slugify from "slugify";
 import { ConfigService } from "@nestjs/config";
 import { CaptchaService } from "../../captcha/captcha.service";
+import type { IUsersService } from "../../interfaces/users.service.interface";
+import type { INameSpaceService } from "../../interfaces/name-space.service.interface";
 
 @Controller()
 export class NameSpaceController {
     constructor(
-        private nameSpaceService: NameSpaceService,
-        private usersService: UsersService,
+        @Inject("NameSpaceService") private nameSpaceService: INameSpaceService,
+        @Inject("UsersService") private usersService: IUsersService,
         private viewService: ViewService,
         private notificationService: NotificationService,
         private configService: ConfigService,

@@ -16,13 +16,14 @@ import {
 import { Personality, PersonalityDocument } from "./schemas/personality.schema";
 import { WikidataService } from "../../wikidata/wikidata.service";
 import { UtilService } from "../../util";
-import { ClaimReviewService } from "../../claim-review/claim-review.service";
-import { HistoryService } from "../../history/history.service";
-import { HistoryType, TargetModel } from "../../history/schema/history.schema";
+import {
+    HistoryType,
+    TargetModel,
+} from "../../history/mongo/schemas/history.schema";
 import { ISoftDeletedModel } from "mongoose-softdelete-typescript";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../../types";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import {
     ICombinedListResult,
     IFindAllOptions,
@@ -31,6 +32,8 @@ import {
 import { escapeRegex } from "../../util/regex.util";
 import { toError } from "../../util/error-handling";
 import { CreatePersonalityDTO } from "../dto/create-personality.dto";
+import type { IHistoryService } from "../../interfaces/history.service.interface";
+import type { IClaimReviewService } from "../../interfaces/claim-review.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
 export class MongoPersonalityService {
@@ -45,8 +48,10 @@ export class MongoPersonalityService {
         @InjectModel(Personality.name)
         private readonly PersonalityModel: ISoftDeletedModel<PersonalityDocument> &
             Model<PersonalityDocument>,
-        private readonly claimReview: ClaimReviewService,
-        private readonly historyService: HistoryService,
+        @Inject("ClaimReviewService")
+        private readonly claimReview: IClaimReviewService,
+        @Inject("HistoryService")
+        private readonly historyService: IHistoryService,
         private readonly wikidata: WikidataService,
         private readonly util: UtilService
     ) {}

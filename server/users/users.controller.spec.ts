@@ -1,6 +1,5 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { UsersController } from "./users.controller";
-import { UsersService } from "./users.service";
 import { ViewService } from "../view/view.service";
 import { ConfigService } from "@nestjs/config";
 import { UtilService } from "../util";
@@ -17,7 +16,7 @@ describe("UsersController — deleteMyAccount", () => {
         const module: TestingModule = await Test.createTestingModule({
             controllers: [UsersController],
             providers: [
-                { provide: UsersService, useValue: usersService },
+                { provide: "UsersService", useValue: usersService },
                 { provide: ViewService, useValue: {} },
                 { provide: ConfigService, useValue: { get: vi.fn() } },
                 { provide: UtilService, useValue: {} },
