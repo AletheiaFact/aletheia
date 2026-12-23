@@ -54,9 +54,9 @@ export class SitemapService {
     /** `/sitemaps/<section>-<n>.xml` */
     async getFile(file: string): Promise<string> {
         const [, name, number] = /^([a-z]+)-([1-9]\d{0,4})$/.exec(file) ?? [];
-        const sections = this.sections();
-        const load =
-            name && Object.hasOwn(sections, name) ? sections[name] : null;
+        const load = Object.entries(this.sections()).find(
+            ([section]) => section === name
+        )?.[1];
         const entries = load ? pageOf(await load(), Number(number)) : [];
         if (!entries.length) {
             throw new NotFoundException();
