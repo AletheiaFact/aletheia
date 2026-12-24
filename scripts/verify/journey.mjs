@@ -21,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 
 const PW_HOME = process.env.VERIFY_PW_HOME;
 if (!PW_HOME) {
@@ -97,7 +98,7 @@ const recordVideo = !!(flags.video || flags.gif);
 const baseURL = flags["base-url"] || "http://localhost:3000";
 const [width, height] = (flags.viewport || "1280x800").split("x").map(Number);
 // A short id to name what the journey creates, so runs never collide.
-const uid = `v${stamp.replace("-", "")}${Math.random().toString(36).slice(2, 4)}`;
+const uid = `v${stamp.replace("-", "")}${randomBytes(2).toString("hex")}`;
 
 fs.copyFileSync(journeyPath, path.join(out, "journey.mjs"));
 
