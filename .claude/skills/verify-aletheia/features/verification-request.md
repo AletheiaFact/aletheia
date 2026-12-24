@@ -16,13 +16,13 @@ A fact-checker, reviewer or admin records content that should be fact-checked (a
 - Header link `Denúncias` (`testVerificationRequestNavLink`) opens the list. It is hidden on narrow viewports.
 - A request page: `/verification-request/<data_hash>`. The edit button (`testVerificationRequestEditButton`) shows only to admins.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
 - Logged in as `fact-checker` or above: the create page is for staff only. A visitor who opens it is sent to `/login`; a `regular` user is refused (see Gotchas). Editing needs `admin`.
 
-- **Shipped journeys.** `$SKILL/bin/journey $SKILL/journeys/verification-request.mjs --video` covers every sub-feature as `fact-checker` and `admin` (7 steps). `$SKILL/journeys/roles.mjs` checks that `regular` cannot create one and gets the dashboard.
+- **Shipped journeys.** `$ALETHEIA verify journey $SKILL/journeys/verification-request.mjs --video` covers every sub-feature as `fact-checker` and `admin` (7 steps). `$SKILL/journeys/roles.mjs` checks that `regular` cannot create one and gets the dashboard.
 - **Required fields.** Open the form, click `testSaveButton` at once. `testClaimReviewErrorcontent` and `testClaimReviewErrorpublicationDate` are visible and the URL stays on `/create`.
 - **Create.** Fill `field("testClaimReviewcontent")`, the date (`testSelectDate`, then today's `button[role="gridcell"]`), report type (click `testClaimReviewreportType`, then the text `Discurso`), impact area (click `testClaimReviewimpactArea`, then the `li` `Ciência e Tecnologia`), `field("testClaimReviewheardFrom")`, `field("testClaimReviewsource")` with an `https://` URL, `field("testClaimReviewemail")`. Click `testSaveButton`. Wait for a URL that is not `/create`: `/\/verification-request\/(?!create)[\w-]+$/`.
 - **Detail.** `testVerificationRequestContent`, `testVerificationRequestReportType`, `testVerificationRequestImpactArea`, `testVerificationRequestSourceChannel` (`Web`), `testVerificationRequestHeardFrom`, `testVerificationRequestPublicationDate` and `testVerificationRequestSource0` show the saved values. A fact-checker sees no `testVerificationRequestEditButton`.

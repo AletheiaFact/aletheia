@@ -15,14 +15,14 @@
 - Tabs `testRepositoryReviewsTab` and `testRepositoryClaimsTab`.
 - On a phone viewport the filters move into a sheet opened by `testRepositoryOpenFilters`.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
-- `$SKILL/bin/stack doctor` has no `FAIL`. Visitors can use it; the journey logs in as `admin` only to create claims.
+- `$ALETHEIA verify doctor` has no `FAIL`. Visitors can use it; the journey logs in as `admin` only to create claims.
 - An empty database shows empty tabs. Create claims first; the fact-checks tab needs a published review (see [review-task](./review-task.md)).
 
-- **Shipped journey.** Run `$SKILL/bin/journey $SKILL/journeys/repository.mjs --video`. It creates a speech and an image claim, then drives the tabs, the `Imagem` filter, a reload and the empty search (8 steps).
+- **Shipped journey.** Run `$ALETHEIA verify journey $SKILL/journeys/repository.mjs --video`. It creates a speech and an image claim, then drives the tabs, the `Imagem` filter, a reload and the empty search (8 steps).
 - **Tabs.** `page.goto("/claim")`: `testRepositoryReviewsTab` has `aria-selected="true"`. Click `testRepositoryClaimsTab`: the URL gets `tab=claims` and `testRepositoryResults` lists the claims.
 - **Filter.** `page.locator("[data-cy=testRepositoryContentModel-Image] input").check()`. The URL gets `contentModel=Image`, the chip `testRepositoryActiveFilter-contentModel-Image` shows, and only image claims stay. After `page.reload()` the box is still checked.
 - **Clear.** `testRepositoryClearFilters` brings the URL back to `?tab=claims`. A chip's delete icon clears only that filter.

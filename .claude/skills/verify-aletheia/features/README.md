@@ -4,16 +4,16 @@ This directory is the maintained source for verifying what an Aletheia user sees
 
 ## Baseline preconditions
 
-- An isolated stack started by `$SKILL/bin/stack up` from the checkout under test, and `$SKILL/bin/stack doctor` with no `FAIL` (`$SKILL` is this skill's folder, see SKILL.md).
+- An isolated stack started by `$ALETHEIA verify up` from the checkout under test, and `$ALETHEIA verify doctor` with no `FAIL` (`$SKILL` is this skill's folder, see SKILL.md).
 - The database is empty except the four seeded users. Every journey creates the data it needs through the UI.
-- Seeded users, one per role (`$SKILL/bin/stack users`): `admin`, `fact-checker`, `reviewer`, `regular`. Journeys log in with `login("<role>")`.
+- Seeded users, one per role (`$ALETHEIA verify users`): `admin`, `fact-checker`, `reviewer`, `regular`. Journeys log in with `login("<role>")`.
 - Captcha is off when `config.yaml` sets `captcha.provider: none` (doctor warns otherwise). With it on, review actions and forms wait for a reCAPTCHA click: ask the user to turn it off rather than clicking Google's widget.
 - Unleash is not configured locally, so every feature flag is off.
 - The browser runs in `pt-BR`, so the UI text is Portuguese.
 
 ## Driving conventions
 
-- Drive the UI through `$SKILL/bin/journey <file>`. Write one journey file per feature or acceptance check group.
+- Drive the UI through `$ALETHEIA verify journey <file>`. Write one journey file per feature or acceptance check group.
 - Prefer `page.getByTestId("<data-cy>")` (the test id attribute is `data-cy`), then ARIA roles and accessible names. Never use coordinates or DOM position.
 - Name everything a journey creates with the `uid` helper (for example `` `Claim ${uid}` ``), so runs never collide.
 - Log in through the login page with `login(role)`. Never set cookies, call `/api` directly, or stub responses to reach a state.
@@ -29,7 +29,7 @@ This directory is the maintained source for verifying what an Aletheia user sees
 
 ## Feature entry contract
 
-Each feature file starts with an H1 title and one paragraph describing the user-visible behavior, then exactly four H2 sections in this order: `Sub-features`, `How to get to it (user POV)`, `Driving it with bin/journey`, `Gotchas`. Keep implementation details out. Name only user paths, stable handles, required state, journey code and observable proof.
+Each feature file starts with an H1 title and one paragraph describing the user-visible behavior, then exactly four H2 sections in this order: `Sub-features`, `How to get to it (user POV)`, `Driving it with aletheia verify journey`, `Gotchas`. Keep implementation details out. Name only user paths, stable handles, required state, journey code and observable proof.
 
 ## Features
 

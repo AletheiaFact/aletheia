@@ -16,13 +16,13 @@ A fact-checker, reviewer or admin records something a personality said (a speech
 - A speech claim's page: `/personality/<personality-slug>/claim/<claim-slug>`. An image claim without a personality: `/claim/<claim-slug>`.
 - `/claim` opens on the fact-checks tab; claims are on the `testRepositoryClaimsTab` tab (`/claim?tab=claims`). See [repository](./repository.md).
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
 - Logged in as `fact-checker` or above. A speech claim needs the personality (`addPersonality()` from `journeys/lib/claim.mjs`).
 
-- **Shipped journeys.** `$SKILL/bin/journey $SKILL/journeys/personality-claim.mjs --video` creates a speech claim and passes with 5 steps. `$SKILL/journeys/repository.mjs` also creates an image claim.
+- **Shipped journeys.** `$ALETHEIA verify journey $SKILL/journeys/personality-claim.mjs --video` creates a speech claim and passes with 5 steps. `$SKILL/journeys/repository.mjs` also creates an image claim.
 - **Shared helpers.** `createSpeechClaim(ctx, title)` and `createImageClaim(ctx, title, uid)` from `journeys/lib/claim.mjs` run each path and return the claim path.
 - **Open the form.** Click `testFloatButton`, `testFloatButtonAddClaim`, `testSelectTypeSpeech`, then `testSelectPersonality` (the page's personality is already chosen).
 - **Fill.** `field("testTitleClaimForm")`, `field("testContentClaim")`, the date (`testSelectDate`, then the `button[role="gridcell"]` with today's day), `field("testSource1")`, then click `testCheckboxAcceptTerms`.

@@ -19,14 +19,14 @@ A sentence goes through the fact-check workflow: a staff user assigns a fact-che
 - The same drawer, or `Ver página completa` (`testSeeFullReview`, the sentence page `/personality/<slug>/claim/<slug>/sentence/<hash>`), for every later stage.
 - `/kanban` (user menu item `testKanbanItem`) shows review tasks by stage.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
 - A claim whose content is unique (`createSpeechClaim()` puts the title in it).
 - The seeded users `admin`, `fact-checker` (`Verify Checker`) and `reviewer` (`Verify Reviewer`).
 
-- **Shipped journeys.** `$SKILL/bin/journey $SKILL/journeys/review-publish.mjs --gif` drives every stage, from assignment to the visitor's view of the published review (8 steps). `$SKILL/journeys/review-assign.mjs` stops when the fact-checker sees the report form (7 steps).
+- **Shipped journeys.** `$ALETHEIA verify journey $SKILL/journeys/review-publish.mjs --gif` drives every stage, from assignment to the visitor's view of the published review (8 steps). `$SKILL/journeys/review-assign.mjs` stops when the fact-checker sees the report form (7 steps).
 - **Assign.** As admin, click `frase1`, then `testAddFactCheckReviewButton`. Fill `field("testClaimReviewusersId")` with `Verify Checker`, click the option with that name, click `testClaimReviewASSIGN_USER`, then `testRecaptchaConfirm`. `testClassificationText` appears and the drawer shows `Responsável: Verify Checker`.
 - **Fact-checker view.** Close the drawer (`testCloseReviewDrawer`), `logout()`, `login("fact-checker")`, open the claim, click `frase1`. `testClassificationText`, `testClaimReviewsummary` and `testClaimReviewFINISH_REPORT` are visible.
 - **Report.** Click `testClassificationText`, then the option `[data-cy=<classification key>]` (for example `arguable`). Type into `testClaimReviewsummary`, `testClaimReviewquestions0`, `testClaimReviewreport` and `testClaimReviewverification` (see Gotchas). Add a source with `testAddEditorSources`, `field("testClaimReviewSourcesInput")`, `testClaimReviewSourcesButton`. Click `testClaimReviewFINISH_REPORT`, then `testRecaptchaConfirm`. `testClaimReviewSELECTED_REVIEW` appears.

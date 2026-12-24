@@ -1,4 +1,4 @@
-# Overlay used by bin/stack for the isolated verification stack
+# Overlay used by scripts/verify/stack for the isolated verification stack
 # (compose project "aletheia-verify"). docker-compose.yaml pins
 # container_name on mongodb and localstack; a developer's own stack keeps
 # those names even when stopped, so the verify stack drops them. Nothing

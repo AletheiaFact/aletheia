@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # journey - run a verification journey with Playwright and save its evidence.
 #
-#   journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed]
+#   aletheia verify journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed]
 #           [--base-url URL] [--viewport WxH] [--locale pt-BR] [--shared]
 #
 # Playwright is installed once into a cache outside the repo, so no
-# package.json or yarn.lock changes. See bin/journey.mjs for the journey API.
+# package.json or yarn.lock changes. See scripts/verify/journey.mjs for the journey API.
 set -euo pipefail
 
 PW_VERSION=1.65.2
-BIN_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 export VERIFY_PW_HOME="${VERIFY_PW_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/aletheia-verify/playwright-$PW_VERSION}"
 
 command -v npm >/dev/null || { echo "[verify] npm is required" >&2; exit 1; }
@@ -27,4 +27,4 @@ fi
 # Downloads Chromium only when this Playwright version has none yet.
 "$VERIFY_PW_HOME/node_modules/.bin/playwright" install chromium >/dev/null
 
-exec node "$BIN_DIR/journey.mjs" "$@"
+exec node "$SCRIPT_DIR/journey.mjs" "$@"

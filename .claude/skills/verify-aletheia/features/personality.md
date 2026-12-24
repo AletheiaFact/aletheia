@@ -15,13 +15,13 @@ A logged-in user adds a public figure to Aletheia by searching Wikidata and choo
 - `/personality`, button `Incluir personalidade` (`testButtonCreatePersonality`), also shown to visitors.
 - A visitor who opens `/personality/search` is sent to `/login`.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
 - Logged in, any role: visitors have no float button, and `regular` users see only `testFloatButtonAddPersonality` in it. The journeys use `login("admin")`. The server reaches Wikidata over the internet.
 
-- **Shipped journeys.** `$SKILL/bin/journey $SKILL/journeys/personality-claim.mjs --video`: steps 1 and 2 add the person. `$SKILL/journeys/repository.mjs` adds them, searches again, and opens the existing page through `Veja o perfil`.
+- **Shipped journeys.** `$ALETHEIA verify journey $SKILL/journeys/personality-claim.mjs --video`: steps 1 and 2 add the person. `$SKILL/journeys/repository.mjs` adds them, searches again, and opens the existing page through `Veja o perfil`.
 - **Shared helper.** `addPersonality({ page, expect, field })` from `journeys/lib/claim.mjs` runs the whole path for `Oprah Winfrey`, for a new or an existing personality.
 - **Search.** On `/personality/search`, `field("testInputSearchPersonality").fill("Oprah Winfrey")`. Within 60 s a button whose `data-cy` is the name (`getByTestId("Oprah Winfrey")`) appears. It reads `Inserir` under `Personalidades disponíveis para adição`, or `Veja o perfil` under `Personalidades no site` once the person was added.
 - **Add.** Click that button. The URL becomes `/personality/oprah-winfrey` and the heading `Oprah Winfrey` is visible with the Wikidata description and picture.

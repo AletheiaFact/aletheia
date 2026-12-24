@@ -1,4 +1,4 @@
-// Config helper for bin/stack. Run from the checkout under test.
+// Config helper for scripts/verify/stack. Run from the checkout under test.
 //
 //   node config.cjs check        print ok/FAIL/warn lines; exit 1 on a FAIL
 //   node config.cjs seed STATE   write STATE/seed.yaml and STATE/users.json

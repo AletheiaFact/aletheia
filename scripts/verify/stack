@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# stack - start, check and remove an isolated Aletheia stack for verification.
+# aletheia verify - start, check and remove an isolated Aletheia stack.
 #
-#   stack up       start containers, install, migrate, seed role users, run `yarn dev`
-#   stack doctor   read-only: is the running stack worth driving?
-#   stack down     stop what `up` started and delete its data (never the evidence)
-#   stack users    print the seeded role users (no passwords)
-#   stack logs [n] print the last n lines of the app log (default 100)
+#   aletheia verify up       start containers, install, migrate, seed role users, run `yarn dev`
+#   aletheia verify doctor   read-only: is the running stack worth driving?
+#   aletheia verify down     stop what `up` started and delete its data (never the evidence)
+#   aletheia verify users    print the seeded role users (no passwords)
+#   aletheia verify logs [n] print the last n lines of the app log (default 100)
+#   aletheia verify journey <file.mjs>  run a browser journey and save its evidence
 #
 # Run `up` and `doctor` from inside the checkout under test (the main
 # checkout or a worktree): the stack runs that checkout. It uses the compose
@@ -15,7 +16,9 @@
 # so only one stack can run per machine: `up` refuses when ports are busy.
 set -euo pipefail
 
-SKILL_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# The CLI of the checkout that holds these scripts, for the hints below.
+CLI="$(cd "$SCRIPT_DIR/../.." && pwd)/aletheia"
 STATE="${VERIFY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/aletheia-verify}"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/aletheia-verify.lock"
 PROJECT=aletheia-verify
@@ -48,7 +51,7 @@ main_checkout() {
 
 compose() {
   (cd "$(state_get CHECKOUT)" && DATA_PATH="$STATE/data" DATA_DIR="$STATE/data/localstack" \
-    docker compose -p "$PROJECT" -f docker-compose.yaml -f "$SKILL_DIR/bin/compose.verify.yaml" "$@")
+    docker compose -p "$PROJECT" -f docker-compose.yaml -f "$SCRIPT_DIR/compose.verify.yaml" "$@")
 }
 
 # step <label> <command...>: run a command quietly, log to $STATE/<label>.log,
@@ -58,7 +61,7 @@ step() {
   log "$label..."
   if ! "$@" >"$STATE/$label.log" 2>&1; then
     tail -n 40 "$STATE/$label.log" >&3
-    die "$label failed (full log: $STATE/$label.log). Clean up with: $SKILL_DIR/bin/stack down"
+    die "$label failed (full log: $STATE/$label.log). Clean up with: $CLI verify down"
   fi
 }
 
@@ -75,7 +78,7 @@ wait_for() {
 
 lock() {
   exec 9>"$LOCK"
-  flock -n 9 || die "another 'stack up' or 'stack down' is running"
+  flock -n 9 || die "another 'aletheia verify up' or 'down' is running"
 }
 
 # PGID reaches stack.env a moment after app.pgid: read either.
@@ -134,12 +137,12 @@ copy_local_files() {
       case "$file" in
         .env) src="$dir/.env.example" ;;
         config/localConfig.ts) src="$dir/config/localConfig.example.ts" ;;
-        *) die "$file is missing in $dir and $main. Create it as SKILL.md, 'Developer install', says" ;;
+        *) die "$file is missing in $dir and $main. Create it as the verify-aletheia SKILL.md, 'Developer install', says" ;;
       esac
     fi
     cp "$src" "$dir/$file"
     printf '%s\t%s\n' "$dir/$file" "$src" >>"$STATE/copied.tsv"
-    log "copied $src -> $dir/$file (stack down removes it)"
+    log "copied $src -> $dir/$file (verify down removes it)"
   done
 }
 
@@ -155,20 +158,20 @@ cmd_up() {
 
   if [ -f "$STATE/stack.env" ]; then
     if [ "$(state_get CHECKOUT)" != "$dir" ]; then
-      die "a stack is up for $(state_get CHECKOUT), not $dir. Run: $SKILL_DIR/bin/stack down, then up again from $dir"
+      die "a stack is up for $(state_get CHECKOUT), not $dir. Run: $CLI verify down, then up again from $dir"
     fi
     if app_alive && cmd_doctor >/dev/null 2>&1; then
       log "stack already up for $dir (started $(state_get STARTED))"
       cmd_users
       return 0
     fi
-    die "a previous stack left state in $STATE. Run: $SKILL_DIR/bin/stack down"
+    die "a previous stack left state in $STATE. Run: $CLI verify down"
   fi
 
   holders="$(port_holders)"
   if [ -n "$holders" ]; then
     printf '%s\n' "$holders" >&3
-    die "ports are busy. Another Aletheia stack is running (often the developer's own 'aletheia -r'). Do not stop it yourself: ask the user, or drive it in shared mode (see SKILL.md)."
+    die "ports are busy. Another Aletheia stack is running (often the developer's own 'aletheia -r'). Do not stop it yourself: ask the user, or drive it in shared mode (see the verify-aletheia SKILL.md)."
   fi
 
   main="$(main_checkout "$dir")"
@@ -191,12 +194,12 @@ EOF
 
   (cd "$dir" && step yarn-install yarn install --immutable)
   # Checked after install: it needs js-yaml from node_modules.
-  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" check >&3) ||
-    die "config points outside the local stack; fix it as SKILL.md, 'Developer install', says, then run: $SKILL_DIR/bin/stack down"
+  (cd "$dir" && node "$SCRIPT_DIR/config.cjs" check >&3) ||
+    die "config points outside the local stack; fix it as the verify-aletheia SKILL.md, 'Developer install', says, then run: $CLI verify down"
   # Legacy migrations do not pass the root tsconfig, as in the aletheia CLI.
   (cd "$dir" && step migrate env TS_NODE_TRANSPILE_ONLY=true yarn migrate)
   (cd "$dir" && step build-nest yarn build-nest)
-  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" seed "$STATE")
+  (cd "$dir" && node "$SCRIPT_DIR/config.cjs" seed "$STATE")
   (cd "$dir" && step seed node dist/server/scripts/seed.js -c "$STATE/seed.yaml")
   if grep -q 'Error while seeding' "$STATE/seed.log"; then
     grep -B2 'Error while seeding' "$STATE/seed.log" >&3
@@ -227,13 +230,13 @@ cmd_doctor() {
   check() { if "${@:2}" >/dev/null 2>&1; then echo "ok    $1"; else echo "FAIL  $1"; ok=false; fi; }
 
   if [ ! -f "$STATE/stack.env" ]; then
-    echo "FAIL  no verify stack (state $STATE missing). Run: $SKILL_DIR/bin/stack up"
+    echo "FAIL  no verify stack (state $STATE missing). Run: $CLI verify up"
     return 1
   fi
   dir="$(state_get CHECKOUT)"
   head="$(git -C "$dir" rev-parse --short HEAD 2>/dev/null || echo '?')"
   echo "info  checkout $dir, launched at $(state_get BRANCH)@$(state_get HEAD), now $(git -C "$dir" branch --show-current 2>/dev/null)@$head"
-  [ "$head" = "$(state_get HEAD)" ] || echo "warn  HEAD moved since launch: yarn dev reloads server and pages, but new migrations or dependencies need stack down + up"
+  [ "$head" = "$(state_get HEAD)" ] || echo "warn  HEAD moved since launch: yarn dev reloads server and pages, but new migrations or dependencies need verify down + up"
   cwd="$(here)"
   [ -z "$cwd" ] || check "the stack runs this checkout ($cwd)" test "$cwd" = "$dir"
 
@@ -247,7 +250,7 @@ cmd_doctor() {
   check "kratos ready" http_ok http://localhost:4433/health/ready
   check "mongodb healthy (project $PROJECT)" mongo_healthy
   check "seeded admin exists in kratos" bash -c "curl -fsS 'http://localhost:4434/admin/identities?credentials_identifier=verify-admin@aletheiafact.org' | jq -e 'length == 1'"
-  (cd "$dir" && node "$SKILL_DIR/bin/config.cjs" check) || ok=false
+  (cd "$dir" && node "$SCRIPT_DIR/config.cjs" check) || ok=false
   $ok
 }
 
@@ -295,7 +298,7 @@ cmd_down() {
       if [ -f "$dest" ] && cmp -s "$dest" "$src"; then
         rm -f "$dest"
       elif [ -f "$dest" ]; then
-        log "kept $dest: it changed after stack up copied it"
+        log "kept $dest: it changed after verify up copied it"
       fi
     done <"$STATE/copied.tsv"
   fi
@@ -305,7 +308,7 @@ cmd_down() {
 }
 
 cmd_users() {
-  [ -f "$STATE/users.json" ] || die "no seeded users (run stack up)"
+  [ -f "$STATE/users.json" ] || die "no seeded users (run: $CLI verify up)"
   jq -r 'to_entries[] | "\(.key)\t\(.value.email)\t\(.value.name)"' "$STATE/users.json"
 }
 
@@ -317,5 +320,5 @@ case "${1:-}" in
   down) cmd_down ;;
   users) cmd_users ;;
   logs) shift; cmd_logs "$@" ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

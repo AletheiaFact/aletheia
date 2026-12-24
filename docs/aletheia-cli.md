@@ -58,6 +58,21 @@ aletheia -d -q          # Stop quietly
 
 Background run logs to `${XDG_STATE_HOME:-$HOME/.local/state}/aletheia/dev.log`; stop it with `aletheia down`.
 
+## Verify
+
+`aletheia verify <command>` runs an isolated stack and browser journeys to check a change. `verify` must be the first argument and does not combine with other commands or flags. It runs the checkout of the current directory, so call a checkout's `aletheia` by path from another worktree. It never changes the `aletheia` link on `PATH`.
+
+| Command | Action |
+| --- | --- |
+| `up` | Start containers, install, migrate, seed one user per role, run `yarn dev`. |
+| `doctor` | Read-only health check of the running stack. |
+| `down` | Stop the stack and delete its data. Evidence stays. |
+| `users` | Print the seeded users. |
+| `logs [n]` | Print the last `n` lines of the app log (default 100). |
+| `journey <file.mjs>` | Run a Playwright journey and save its evidence. |
+
+The scripts are in `scripts/verify/`. See `.claude/skills/verify-aletheia/SKILL.md` for the full workflow.
+
 ## Reset
 
 Both `--install --force` and `--seed --force` clear local MongoDB, Postgres/DocumentDB, and LocalStack data, remove Compose volumes, then migrate and seed. Force install also removes `dist`, `.next`, and Compose images before reinstalling packages. Force seed stops dev watchers and does not reinstall packages or start the app. Check `DATA_PATH` and `DATA_DIR` (environment or `.env`) before resetting; local configuration files remain.

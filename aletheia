@@ -29,6 +29,10 @@
 #                             only when a step fails. With run, `yarn dev` goes
 #                             to the background and logs to
 #                             ~/.local/state/aletheia/dev.log
+#   verify <command>          Isolated stack and browser journeys to check a
+#                             change: up, doctor, down, users, logs [n],
+#                             journey <file.mjs>. Runs the checkout of the
+#                             current directory. Must be the first argument
 #   -h, --help                Show the help
 #
 # Layout:
@@ -92,6 +96,9 @@ Usage: aletheia [command] [options]
                           only when a step fails. With run, 'yarn dev' goes to
                           the background and logs to
                           ~/.local/state/aletheia/dev.log
+  verify <command>        Isolated stack and browser journeys to check a change:
+                          up, doctor, down, users, logs [n], journey <file.mjs>.
+                          Runs the checkout of the current directory
   -h, --help              Show this help
 USAGE
 }
@@ -332,6 +339,16 @@ cmd_run() {
   exec yarn dev
 }
 
+# cmd_verify <command...>: hand over to scripts/verify. No cd, so the checkout
+# under test and relative journey paths come from the current directory.
+cmd_verify() {
+  if [ "${1:-}" = journey ]; then
+    shift
+    exec "$ROOT/scripts/verify/journey" "$@"
+  fi
+  exec "$ROOT/scripts/verify/stack" "$@"
+}
+
 # ---------------------------------------------------------------------------
 # 4. Argument parsing and dispatch
 # ---------------------------------------------------------------------------
@@ -340,6 +357,17 @@ cmd_run() {
 # run the selected command. Combinations: install (+ force) (+ run), run,
 # up and down; up and down cannot be combined with anything else.
 main() {
+  # Before link_cli: verify also runs from throwaway worktrees, and linking one
+  # would leave the global `aletheia` broken once it is removed.
+  if [ "${1:-}" = verify ]; then
+    shift
+    cmd_verify "$@"
+  fi
+  local word
+  for word in "$@"; do
+    [ "$word" != verify ] || die "verify must be the first argument"
+  done
+
   link_cli
 
   local install_mode=false run_mode=false down_mode=false up_mode=false seed_mode=false force=false arg

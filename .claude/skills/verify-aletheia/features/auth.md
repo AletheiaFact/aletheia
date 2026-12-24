@@ -17,13 +17,13 @@ A visitor logs in from the header user menu with email and password, sees an err
 - Logged in: header `Minha conta` menu, then `Encerrar Sessão` (`testLogoutItem`).
 - Logged out: header `Minha conta` menu, then `Registre-se` (`testRegisterItem`), or `/sign-up`.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
-- `$SKILL/bin/stack doctor` has no `FAIL`; the seeded users exist (`$SKILL/bin/stack users`).
+- `$ALETHEIA verify doctor` has no `FAIL`; the seeded users exist (`$ALETHEIA verify users`).
 
-- **Shipped journeys.** `$SKILL/bin/journey $SKILL/journeys/login.mjs --gif` passes with 4 steps and 4 screenshots. `$SKILL/journeys/roles.mjs` checks the menu and the float button of each role, the sign-up page, and the pages a visitor or `regular` user cannot open (10 steps).
+- **Shipped journeys.** `$ALETHEIA verify journey $SKILL/journeys/login.mjs --gif` passes with 4 steps and 4 screenshots. `$SKILL/journeys/roles.mjs` checks the menu and the float button of each role, the sign-up page, and the pages a visitor or `regular` user cannot open (10 steps).
 - **Visitor menu.** `page.goto("/")`, click `testMyAccountItem`. `testLoginItem` and `testRegisterItem` are visible.
 - **Wrong password.** Click `testLoginItem`, fill `emailFormLogin` and `field("passwordFormLogin")` with a wrong password, click `loginButton`. The `POST /api/.ory/self-service/login` answers 400 and the text `Erro ao fazer login` is visible.
 - **Login.** `await login("admin")` (or `fact-checker`, `reviewer`, `regular`). It drives the same form and waits for `/api/.ory/sessions/whoami` to answer 200.

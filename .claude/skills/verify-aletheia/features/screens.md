@@ -14,13 +14,13 @@ Every main screen of the web app opens and shows its content, for a visitor and 
 - The footer links only to `/about` and its sections. Nothing in the header or footer links to `/source`.
 - The admin items in the `Minha conta` menu once logged in as admin.
 
-## Driving it with bin/journey
+## Driving it with aletheia verify journey
 
 Preconditions:
 
-- `$SKILL/bin/stack doctor` has no `FAIL`. An empty database is fine: each screen has a handle that also shows when it has no data.
+- `$ALETHEIA verify doctor` has no `FAIL`. An empty database is fine: each screen has a handle that also shows when it has no data.
 
-- **Shipped journey.** Run `$SKILL/bin/journey $SKILL/journeys/smoke.mjs`. It takes about 3 minutes on a fresh stack, because `yarn dev` compiles each page on its first visit.
+- **Shipped journey.** Run `$ALETHEIA verify journey $SKILL/journeys/smoke.mjs`. It takes about 3 minutes on a fresh stack, because `yarn dev` compiles each page on its first visit.
 - **Each screen.** `page.goto(path)` answers below 400 and the screen's handle is visible. The handles are in the journey: for example `/` shows the button `Ver checagens recentes`, `/personality` the link `Incluir personalidade`, `/claim` the tab `testRepositoryClaimsTab`, `/admin` the heading `Área administrativa`.
 - **Failures do not stop the run.** A screen that fails marks its step `failed`, the run goes on, and the journey fails at the end with the list of failed screens.
 - **Not in the journey.** These screens exist and are not opened by `smoke.mjs`; add them to a task journey when a change touches them:
@@ -33,7 +33,7 @@ Preconditions:
 ## Gotchas
 
 - Baseline noise on every page with the header: `404 GET /api/notification/token/` (the notification menu asks for tokens before it knows the user id) and React dev warnings in `console.log`. Report only what is new against the base branch.
-- After many compiled pages the dev server runs out of heap (`JavaScript heap out of memory` in `$SKILL/bin/stack logs`, then `ERR_CONNECTION_REFUSED` and doctor fails on port 3000). The default 4 GB lasted about 15 pages; the 8 GB that `bin/stack up` gives (`VERIFY_NODE_HEAP_MB`) lasted the smoke journey plus five feature journeys, about 15 minutes. When it happens, `$SKILL/bin/stack down`, `$SKILL/bin/stack up`, and rerun the journey that failed.
+- After many compiled pages the dev server runs out of heap (`JavaScript heap out of memory` in `$ALETHEIA verify logs`, then `ERR_CONNECTION_REFUSED` and doctor fails on port 3000). The default 4 GB lasted about 15 pages; the 8 GB that `aletheia verify up` gives (`VERIFY_NODE_HEAP_MB`) lasted the smoke journey plus five feature journeys, about 15 minutes. When it happens, `$ALETHEIA verify down`, `$ALETHEIA verify up`, and rerun the journey that failed.
 - With data, the home page also shows personality cards (`testSeeMorePersonality`). On an empty database it does not, so the journey uses the hero button.
 - `/verification-request` throws React hydration errors (`Hydration failed because the initial UI does not match what was rendered on the server`) in `yarn dev` for logged-in users, of any role. As a visitor (the smoke journey) it does not. This is a known product bug, also seen in a production build: report it only if it changes.
 - The cookie banner (`Aceitar`) stays at the bottom of the window and shows over the middle of full-page screenshots. It does not block clicks.

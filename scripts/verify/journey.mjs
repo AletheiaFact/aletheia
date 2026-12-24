@@ -1,7 +1,7 @@
 // Runs one verification journey against a running Aletheia and writes its
-// evidence. Start it through bin/journey, which installs Playwright first.
+// evidence. Start it through aletheia verify journey, which installs Playwright first.
 //
-//   bin/journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed]
+//   aletheia verify journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed]
 //               [--base-url URL] [--viewport 1280x800] [--locale pt-BR]
 //               [--shared]
 //
@@ -24,7 +24,7 @@ import { execFileSync } from "node:child_process";
 
 const PW_HOME = process.env.VERIFY_PW_HOME;
 if (!PW_HOME) {
-    console.error("Run this through bin/journey (VERIFY_PW_HOME is not set).");
+    console.error("Run this through aletheia verify journey (VERIFY_PW_HOME is not set).");
     process.exit(2);
 }
 const pw = createRequire(path.join(PW_HOME, "node_modules", "noop.js"))(
@@ -61,7 +61,7 @@ function parseArgs(argv) {
 
 const { file, flags } = parseArgs(process.argv.slice(2));
 if (!file) {
-    console.error("usage: bin/journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed] [--base-url URL] [--viewport WxH] [--locale pt-BR] [--shared]");
+    console.error("usage: aletheia verify journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed] [--base-url URL] [--viewport WxH] [--locale pt-BR] [--shared]");
     process.exit(2);
 }
 const journeyPath = path.resolve(file);
@@ -108,7 +108,7 @@ function loadUsers() {
     const seeded = path.join(STATE, "users.json");
     if (!flags.shared) {
         if (!fs.existsSync(seeded)) {
-            throw new Error(`No ${seeded}. Run bin/stack up, or pass --shared to drive the developer's own stack.`);
+            throw new Error(`No ${seeded}. Run ${path.resolve(import.meta.dirname, "../../aletheia")} verify up, or pass --shared to drive the developer's own stack.`);
         }
         return JSON.parse(fs.readFileSync(seeded, "utf8"));
     }
