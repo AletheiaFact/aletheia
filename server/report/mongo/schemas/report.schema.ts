@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { ClassificationEnum } from "../../../claim-review/dto/create-claim-review.dto";
 import * as mongoose from "mongoose";
-import { User } from "../../../users/schemas/user.schema";
+import { User } from "../../../users/mongo/schemas/user.schema";
 import { ReportModelEnum } from "../../../types/enums";
 import { METHODOLOGY_IDS } from "../../../../lib/classification-methodology";
 

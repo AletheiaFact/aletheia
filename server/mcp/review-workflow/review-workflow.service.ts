@@ -7,8 +7,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { IClaimService } from "../../interfaces/claim.service.interface";
-import { ReviewTaskQueueService } from "../../review-task/review-task-queue.service";
-import { ReviewTaskService } from "../../review-task/review-task.service";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../../types/enums";
 import { isAssignee, toObjectId, WorkflowUser } from "./access";
 import {
@@ -29,6 +27,8 @@ import {
     resolveMethodologyId,
 } from "../../../lib/classification-methodology";
 import { assertAllowedClassification } from "../../review-task/classification-methodology.rules";
+import type { IReviewTaskService } from "../../interfaces/review-task.service.interface";
+import type { IReviewTaskQueueService } from "../../interfaces/review-task-queue.service.interface";
 
 export type { ReleaseReason } from "./review-writing";
 
@@ -64,8 +64,10 @@ export class ReviewWorkflowService {
 
     constructor(
         @Inject("ClaimService") private readonly claimService: IClaimService,
-        private readonly reviewTaskService: ReviewTaskService,
-        private readonly reviewTaskQueue: ReviewTaskQueueService,
+        @Inject("ReviewTaskService")
+        private readonly reviewTaskService: IReviewTaskService,
+        @Inject("ReviewTaskQueueService")
+        private readonly reviewTaskQueue: IReviewTaskQueueService,
         @Optional() configService?: ConfigService,
         @Optional() notifier?: ReviewNotifierService
     ) {

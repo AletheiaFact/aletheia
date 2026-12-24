@@ -10,7 +10,7 @@ import { METHODOLOGY_IDS } from "../../../lib/classification-methodology";
 
 import { ClassificationEnum } from "../../claim-review/dto/create-claim-review.dto";
 import { Personality } from "../../personality/mongo/schemas/personality.schema";
-import { User } from "../../users/schemas/user.schema";
+import { User } from "../../users/mongo/schemas/user.schema";
 import { ApiProperty } from "@nestjs/swagger";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../../types/enums";
 

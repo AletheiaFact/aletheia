@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Sentence, SentenceSchema } from "./mongo/schemas/sentence.schema";
 import { MongoSentenceService } from "./mongo/sentence.service";
@@ -22,6 +23,7 @@ const SentenceModel = MongooseModule.forFeature([
     imports: [
         ...(dbConfig.type === "mongodb" ? [SentenceModel] : []),
         ReportModule,
+        ConfigModule,
     ],
     controllers: [SentenceController],
     providers: [

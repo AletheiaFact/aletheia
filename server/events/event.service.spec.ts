@@ -7,8 +7,8 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 import * as crypto from "crypto";
-import { EventsService } from "./event.service";
-import { Event } from "./schema/event.schema";
+import { MongoEventsService } from "./mongo/event.service";
+import { Event } from "./mongo/schemas/event.schema";
 import {
     mockCreateEventDto,
     mockEventModel,
@@ -19,7 +19,6 @@ import {
     mockTopicModel,
 } from "../mocks/EventMock";
 import { EventsStatus } from "../types/enums";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import { REQUEST } from "@nestjs/core";
 import { Types } from "mongoose";
 import { Topic } from "../topic/mongo/schemas/topic.schema";
@@ -34,12 +33,12 @@ const mockExistingSlugs = (slugs: string[] = []) =>
     });
 
 describe("EventsService (Unit)", () => {
-    let service: EventsService;
+    let service: MongoEventsService;
 
     beforeAll(async () => {
         const testingModule: TestingModule = await Test.createTestingModule({
             providers: [
-                EventsService,
+                MongoEventsService,
                 {
                     provide: REQUEST,
                     useValue: mockRequest,
@@ -53,7 +52,7 @@ describe("EventsService (Unit)", () => {
                     useValue: mockTopicModel,
                 },
                 {
-                    provide: ClaimReviewService,
+                    provide: "ClaimReviewService",
                     useValue: mockClaimReviewService,
                 },
                 {
@@ -67,7 +66,9 @@ describe("EventsService (Unit)", () => {
             ],
         }).compile();
 
-        service = await testingModule.resolve<EventsService>(EventsService);
+        service = await testingModule.resolve<MongoEventsService>(
+            MongoEventsService
+        );
     });
 
     beforeEach(() => {

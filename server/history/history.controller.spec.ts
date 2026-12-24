@@ -1,8 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { HistoryController } from "./history.controller";
-import { HistoryService } from "./history.service";
 import { historyServiceMock, mockHistoryItem } from "../mocks/HistoryMock";
-import { TargetModel } from "./schema/history.schema";
+import { TargetModel } from "./mongo/schemas/history.schema";
 
 describe("HistoryController (Unit)", () => {
   let controller: HistoryController;
@@ -11,11 +10,11 @@ describe("HistoryController (Unit)", () => {
   beforeEach(async () => {
     const testingModule = await Test.createTestingModule({
       controllers: [HistoryController],
-      providers: [{ provide: HistoryService, useValue: historyServiceMock }],
+      providers: [{ provide: "HistoryService", useValue: historyServiceMock }],
     }).compile();
 
     controller = testingModule.get(HistoryController);
-    historyService = testingModule.get(HistoryService);
+    historyService = testingModule.get("HistoryService");
   });
 
   beforeEach(() => {

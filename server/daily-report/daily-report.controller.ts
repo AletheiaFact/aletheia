@@ -6,11 +6,11 @@ import {
     Post,
 } from "@nestjs/common";
 import { AdminOnly } from "../auth/decorators/auth.decorator";
-import { DailyReportService } from "../daily-report/daily-report.service";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import { NotificationService } from "../notifications/notifications.service";
 import type { ISourceService } from "../interfaces/source.service.interface";
 import { SourceProps } from "../source/dto/create-source.dto";
+import type { IDailyReportService } from "../interfaces/daily-report.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
 
 interface DailyReportQuery {
     date?: object;
@@ -24,8 +24,10 @@ interface DailyReportQuery {
 @Controller()
 export class DailyReportController {
     constructor(
-        private readonly dailyReportService: DailyReportService,
-        private claimReviewService: ClaimReviewService,
+        @Inject("DailyReportService")
+        private readonly dailyReportService: IDailyReportService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
         private notificationService: NotificationService,
         @Inject("SourceService")
         private sourceService: ISourceService

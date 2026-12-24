@@ -1,6 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
 import { DebateTranscriptController } from "./debate-transcript.controller";
-import { TranscriptTurnStatus } from "../schemas/debate.schema";
+import { TranscriptTurnStatus } from "../mongo/schemas/debate.schema";
 
 const debateId = "64b7f0c2e1a2b3c4d5e6f700";
 const turnId = "64b7f0c2e1a2b3c4d5e6f710";

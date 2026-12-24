@@ -16,9 +16,10 @@ import { InjectModel } from "@nestjs/mongoose";
 import type { IGroupService } from "../../interfaces/group.service.interface";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../../types";
-import { HistoryService } from "../../history/history.service";
-import { HistoryType, TargetModel } from "../../history/schema/history.schema";
-import { AiTaskService } from "../../ai-task/ai-task.service";
+import {
+    HistoryType,
+    TargetModel,
+} from "../../history/mongo/schemas/history.schema";
 import { CreateAiTaskDto } from "../../ai-task/dto/create-ai-task.dto";
 import { VerificationRequestStateMachineService } from "../state-machine/verification-request.state-machine.service";
 import { buildDateQuery } from "../../../src/utils/date.utils";
@@ -58,6 +59,8 @@ import {
     topicWikidataKey,
     validateAiTaskResult,
 } from "../shared/verification-request.rules";
+import type { IHistoryService } from "../../interfaces/history.service.interface";
+import type { IAiTaskService } from "../../interfaces/ai-task.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
 export class MongoVerificationRequestService
@@ -72,8 +75,9 @@ export class MongoVerificationRequestService
         @Inject("SourceService")
         private readonly sourceService: ISourceService,
         @Inject("GroupService") private readonly groupService: IGroupService,
-        private readonly historyService: HistoryService,
-        private readonly aiTaskService: AiTaskService,
+        @Inject("HistoryService")
+        private readonly historyService: IHistoryService,
+        @Inject("AiTaskService") private readonly aiTaskService: IAiTaskService,
         @Inject("TopicService")
         private readonly topicService: ITopicService,
         @Inject("PersonalityService")

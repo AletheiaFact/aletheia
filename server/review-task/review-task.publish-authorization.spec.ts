@@ -1,5 +1,5 @@
 import { ForbiddenException } from "@nestjs/common";
-import { ReviewTaskService } from "./review-task.service";
+import { MongoReviewTaskService } from "./mongo/review-task.service";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
 
 const SELF = "5f0000000000000000000001";
@@ -31,7 +31,7 @@ const build = (role: string, storedReviewerId?: string) => {
     );
     vi.spyOn(effects, "recordHistory").mockResolvedValue(undefined);
     vi.spyOn(effects, "recordStateEvent").mockReturnValue(undefined);
-    const service = new ReviewTaskService(
+    const service = new MongoReviewTaskService(
         req as any,
         FakeReviewTaskModel as any,
         effects,

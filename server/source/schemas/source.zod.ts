@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 
 export const SourcePropsZodSchema = z.object({
     textRange: z.array(z.string()).optional(),

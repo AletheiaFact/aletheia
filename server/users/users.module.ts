@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
-import { User, UserSchema } from "./schemas/user.schema";
-import { UsersService } from "./users.service";
+import { User, UserSchema } from "./mongo/schemas/user.schema";
 import { UsersController } from "./users.controller";
 import { ViewModule } from "../view/view.module";
 import OryModule from "../auth/ory/ory.module";
@@ -14,6 +13,10 @@ import { SessionGuard } from "../auth/session.guard";
 import { M2MGuard } from "../auth/m2m.guard";
 import { CaptchaModule } from "../captcha/captcha.module";
 import { ReviewTaskStageHistoryModule } from "../review-task/review-task-stage-history.module";
+import { usersServiceProvider } from "./users.provider";
+import { MongoUsersService } from "./mongo/users.service";
+import { PostgresUsersService } from "./postgres/users.service";
+import dbConfig from "../config/db.config";
 
 const UserModel = MongooseModule.forFeature([
     {
@@ -24,7 +27,7 @@ const UserModel = MongooseModule.forFeature([
 
 @Module({
     imports: [
-        UserModel,
+        ...(dbConfig.type === "mongodb" ? [UserModel] : []),
         ViewModule,
         OryModule,
         ConfigModule,
@@ -34,8 +37,17 @@ const UserModel = MongooseModule.forFeature([
         ReviewTaskStageHistoryModule,
         CaptchaModule,
     ],
-    exports: [UsersService, UserModel],
+    exports: [
+        "UsersService",
+        ...(dbConfig.type === "mongodb" ? [UserModel] : []),
+    ],
     controllers: [UsersController],
-    providers: [UsersService, UtilService, SessionGuard, M2MGuard],
+    providers: [
+        usersServiceProvider,
+        dbConfig.type === "postgres" ? PostgresUsersService : MongoUsersService,
+        UtilService,
+        SessionGuard,
+        M2MGuard,
+    ],
 })
 export class UsersModule {}

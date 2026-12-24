@@ -10,8 +10,8 @@ import {
     Req,
     Res,
     Header,
+    Inject,
 } from "@nestjs/common";
-import { ReviewTaskService } from "./review-task.service";
 import { CreateReviewTaskDTO } from "./dto/create-review-task.dto";
 import { UpdateReviewTaskDTO } from "./dto/update-review-task.dto";
 import { SaveDraftDTO } from "./dto/save-draft.dto";
@@ -24,14 +24,16 @@ import { ZodQuery } from "../common/validation";
 import { ConfigService } from "@nestjs/config";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import { ApiTags } from "@nestjs/swagger";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
-import { ReviewTaskDocument } from "./schemas/review-task.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
+import { ReviewTaskDocument } from "./mongo/schemas/review-task.schema";
 import { UpdateWriteOpResult } from "mongoose";
+import type { IReviewTaskService } from "../interfaces/review-task.service.interface";
 
 @Controller(":namespace?")
 export class ReviewTaskController {
     constructor(
-        private reviewTaskService: ReviewTaskService,
+        @Inject("ReviewTaskService")
+        private reviewTaskService: IReviewTaskService,
         private captchaService: CaptchaService,
         private viewService: ViewService,
         private configService: ConfigService,

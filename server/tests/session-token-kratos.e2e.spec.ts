@@ -2,9 +2,9 @@ import { Reflector } from "@nestjs/core";
 import { SessionGuard } from "../auth/session.guard";
 import { TokenIdentityService } from "../auth/token-identity.service";
 import type OryService from "../auth/ory/ory.service";
-import type { UsersService } from "../users/users.service";
 import type { ConfigService } from "@nestjs/config";
 import type { ExecutionContext } from "@nestjs/common";
+import type { IUsersService } from "../interfaces/users.service.interface";
 
 /**
  * SessionGuard ⇄ real Ory Kratos integration test.
@@ -167,7 +167,7 @@ describe.skipIf(!kratosReady)("SessionGuard ⇄ real Kratos (native token)", () 
         // The guard resolves the Mongo user from the token's `user_id` trait.
         // A native token is a real user session, so this lookup succeeds.
         getById = vi.fn().mockResolvedValue({ _id: userId });
-        const usersService = { getById } as unknown as UsersService;
+        const usersService = { getById } as unknown as IUsersService;
 
         const tokenIdentity = new TokenIdentityService(
             configService,

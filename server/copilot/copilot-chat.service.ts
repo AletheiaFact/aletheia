@@ -29,8 +29,8 @@ import {
 import { HumanMessage, AIMessage } from "@langchain/core/messages";
 import { AutomatedFactCheckingService } from "../automated-fact-checking/automated-fact-checking.service";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
-import { CopilotSessionService } from "./copilot-session.service";
 import { CopilotSourceService } from "./copilot-source.service";
+import type { ICopilotSessionService } from "../interfaces/copilot-session.service.interface";
 
 enum SearchType {
     online = "online",
@@ -43,7 +43,8 @@ export class CopilotChatService {
     constructor(
         private automatedFactCheckingService: AutomatedFactCheckingService,
         private editorParseService: EditorParseService,
-        private copilotSessionService: CopilotSessionService,
+        @Inject("CopilotSessionService")
+        private copilotSessionService: ICopilotSessionService,
         private copilotSourceService: CopilotSourceService,
         @Inject(LLM_PROVIDER) private readonly llmProvider: LLMProvider
     ) {}
@@ -226,7 +227,7 @@ export class CopilotChatService {
             });
 
             // Build chat history from stored session messages (excluding the one we just added)
-            const messagesHistory = session.messages.map((msg) =>
+            const messagesHistory = session.messages.map((msg: any) =>
                 this.transformMessage(msg)
             );
 

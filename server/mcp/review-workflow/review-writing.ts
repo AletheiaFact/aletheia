@@ -1,5 +1,4 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
-import { ReviewTaskQueueService } from "../../review-task/review-task-queue.service";
 import { idsEqual, isAdmin, toObjectId, WorkflowUser } from "./access";
 import { missingReportFields } from "./publish-rules";
 import { assertAllowedClassification } from "../../review-task/classification-methodology.rules";
@@ -10,6 +9,7 @@ import {
     REVIEW_DATA,
     writerFilter,
 } from "./workflow-guards";
+import type { IReviewTaskQueueService } from "../../interfaces/review-task-queue.service.interface";
 
 export type ReleaseReason =
     | "not-checkable"
@@ -22,7 +22,7 @@ const LEFT_WRITING_STATE =
 
 /** The writing stage: saving the review form, submitting it, giving the task back. */
 export class ReviewWriting {
-    constructor(private readonly reviewTaskQueue: ReviewTaskQueueService) {}
+    constructor(private readonly reviewTaskQueue: IReviewTaskQueueService) {}
 
     /** The task's review form in plain text, plus what submit still needs. */
     reviewLog(task: any) {

@@ -1,16 +1,17 @@
 import { Inject, Injectable, Scope } from "@nestjs/common";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../types";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
 export class StatsService {
     constructor(
         @Inject(REQUEST) private req: BaseRequest,
-        private claimReviewService: ClaimReviewService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
         @Inject("ClaimService") private claimService: IClaimService

@@ -12,9 +12,8 @@ import { TestConfigOptions } from "./utils/TestConfigOptions";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
-import { HistoryService } from "../history/history.service";
 import { HistoryServiceMock } from "./mocks/HistoryServiceMock";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import { SeedTestPersonality } from "./utils/SeedTestPersonality";
 import { SeedTestClaim } from "./utils/SeedTestClaim";
 import { CleanupDatabase } from "./utils/CleanupDatabase";
@@ -87,7 +86,7 @@ describe("SourceController (e2e)", () => {
             .useValue(M2MGuardMock)
             .overrideGuard(AbilitiesGuard)
             .useValue(AbilitiesGuardMock)
-            .overrideProvider(HistoryService)
+            .overrideProvider("HistoryService")
             .useValue(HistoryServiceMock)
             .compile();
 

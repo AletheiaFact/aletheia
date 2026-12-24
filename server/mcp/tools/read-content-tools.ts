@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import mongoose from "mongoose";
 import { assertNamespaceAccess, jsonResult, safeTool } from "./tool-helpers";
-import { NameSpaceEnum } from "../../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import {
     GetClaimSchema,
     GetPersonalitySchema,

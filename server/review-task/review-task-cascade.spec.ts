@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
-import { ReviewTaskService } from "./review-task.service";
-import { ReviewTaskSchema } from "./schemas/review-task.schema";
+import { MongoReviewTaskService } from "./mongo/review-task.service";
+import { ReviewTaskSchema } from "./mongo/schemas/review-task.schema";
 
 // cascadeUpdateDataHash is how the admin claim editor moves an in-progress
 // review task to an edited sentence's new hash. A filter on a field the
@@ -8,7 +8,7 @@ import { ReviewTaskSchema } from "./schemas/review-task.schema";
 describe("ReviewTaskService.cascadeUpdateDataHash", () => {
     it("filters only on fields stored by the ReviewTask schema", async () => {
         const updateMany = vi.fn().mockResolvedValue({ modifiedCount: 1 });
-        const service = Object.create(ReviewTaskService.prototype);
+        const service = Object.create(MongoReviewTaskService.prototype);
         service.ReviewTaskModel = { updateMany };
         const claimId = new Types.ObjectId();
         const session: any = { id: "session" };

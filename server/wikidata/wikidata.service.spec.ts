@@ -9,13 +9,17 @@ function makeService(
     cached: unknown = null,
     config: Record<string, string> = {}
 ) {
-    const cacheModel = {
-        findOne: vi.fn(() => ({ exec: vi.fn().mockResolvedValue(cached) })),
-        findOneAndUpdate: vi.fn().mockResolvedValue(undefined),
+    const cacheStore = {
+        get: vi
+            .fn()
+            .mockResolvedValue(
+                cached ? (cached as { props: object }).props : null
+            ),
+        putIfAbsent: vi.fn().mockResolvedValue(undefined),
     };
     const configService = { get: (key: string) => config[key] };
     const service = new WikidataService(
-        cacheModel as any,
+        cacheStore as any,
         configService as any
     );
     const get = vi.fn(async (url: string) => {
@@ -24,7 +28,7 @@ function makeService(
         return body;
     });
     (service as any).wikimediaGet = get;
-    return { service, cacheModel, get };
+    return { service, cacheStore, get };
 }
 
 const WIKIDATA = "https://www.wikidata.org/w/api.php";
@@ -43,7 +47,7 @@ const human = (id: string, extraClaims: Record<string, unknown> = {}) => ({
 describe("WikidataService", () => {
     describe("fetchProperties", () => {
         it("caches a valid entity", async () => {
-            const { service, cacheModel } = makeService({
+            const { service, cacheStore } = makeService({
                 [WIKIDATA]: { entities: { Q1: human("Q1") } },
             });
 
@@ -54,33 +58,33 @@ describe("WikidataService", () => {
 
             expect(props.name).toBe("Rosane de Oliveira");
             expect(props.isAllowedProp).toBe(true);
-            expect(cacheModel.findOneAndUpdate).toHaveBeenCalledTimes(1);
+            expect(cacheStore.putIfAbsent).toHaveBeenCalledTimes(1);
         });
 
         it("throws and does not cache a rate-limit page (plain text)", async () => {
-            const { service, cacheModel } = makeService({
+            const { service, cacheStore } = makeService({
                 [WIKIDATA]: "You are making too many requests to the API.",
             });
 
             await expect(
                 service.fetchProperties({ wikidataId: "Q1", language: "pt" })
             ).rejects.toBeInstanceOf(WikidataUnavailableError);
-            expect(cacheModel.findOneAndUpdate).not.toHaveBeenCalled();
+            expect(cacheStore.putIfAbsent).not.toHaveBeenCalled();
         });
 
         it("throws and does not cache an API error object", async () => {
-            const { service, cacheModel } = makeService({
+            const { service, cacheStore } = makeService({
                 [WIKIDATA]: { error: { code: "maxlag" } },
             });
 
             await expect(
                 service.fetchProperties({ wikidataId: "Q1", language: "pt" })
             ).rejects.toBeInstanceOf(WikidataUnavailableError);
-            expect(cacheModel.findOneAndUpdate).not.toHaveBeenCalled();
+            expect(cacheStore.putIfAbsent).not.toHaveBeenCalled();
         });
 
         it("does not cache when the Commons image request fails", async () => {
-            const { service, cacheModel } = makeService({
+            const { service, cacheStore } = makeService({
                 [WIKIDATA]: {
                     entities: {
                         Q1: human("Q1", {
@@ -100,11 +104,11 @@ describe("WikidataService", () => {
             await expect(
                 service.fetchProperties({ wikidataId: "Q1", language: "pt" })
             ).rejects.toThrow("socket hang up");
-            expect(cacheModel.findOneAndUpdate).not.toHaveBeenCalled();
+            expect(cacheStore.putIfAbsent).not.toHaveBeenCalled();
         });
 
         it("caches a disallowed type so it is not refetched on every view", async () => {
-            const { service, cacheModel } = makeService({
+            const { service, cacheStore } = makeService({
                 [WIKIDATA]: {
                     entities: {
                         Q2: {
@@ -132,7 +136,7 @@ describe("WikidataService", () => {
             });
 
             expect(props.isAllowedProp).toBe(false);
-            expect(cacheModel.findOneAndUpdate).toHaveBeenCalledTimes(1);
+            expect(cacheStore.putIfAbsent).toHaveBeenCalledTimes(1);
         });
 
         it("returns the cached props without calling Wikimedia", async () => {

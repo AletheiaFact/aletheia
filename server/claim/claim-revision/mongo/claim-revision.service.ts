@@ -10,10 +10,10 @@ import {
 } from "./schemas/claim-revision.schema";
 import { ContentModelEnum } from "../../../types/enums";
 import type { IImageService } from "../../../interfaces/image.service.interface";
-import { DebateService } from "../../types/debate/debate.service";
 import { UtilService } from "../../../util";
 import { IFindAllOptions } from "../../../interfaces/personality.interface";
 import type { ClaimContentRef } from "../../../interfaces/claim-revision.service.interface";
+import type { IDebateService } from "../../../interfaces/debate.service.interface";
 
 @Injectable()
 export class MongoClaimRevisionService {
@@ -28,7 +28,7 @@ export class MongoClaimRevisionService {
         private readonly parserService: ParserService,
         @Inject("ImageService")
         private readonly imageService: IImageService,
-        private readonly debateService: DebateService,
+        @Inject("DebateService") private readonly debateService: IDebateService,
         private readonly util: UtilService
     ) {
         this.optionsToUpdate = {

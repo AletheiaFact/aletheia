@@ -21,7 +21,6 @@ import {
     UpdateBadgeSchema,
 } from "./dto/badge.dto";
 import { ZodBody } from "../common/validation";
-import { UsersService } from "../users/users.service";
 import type { Badge } from "./mongo/schemas/badge.schema";
 import { Types } from "mongoose";
 import { ApiTags } from "@nestjs/swagger";
@@ -29,6 +28,7 @@ import { UtilService } from "../util";
 import { AdminOnly } from "../auth/decorators/auth.decorator";
 import { ConfigService } from "@nestjs/config";
 import { CaptchaService } from "../captcha/captcha.service";
+import type { IUsersService } from "../interfaces/users.service.interface";
 
 @Controller(":namespace?")
 export class BadgeController {
@@ -37,7 +37,7 @@ export class BadgeController {
         private viewService: ViewService,
         @Inject("ImageService")
         private imageService: IImageService,
-        private usersService: UsersService,
+        @Inject("UsersService") private usersService: IUsersService,
         private util: UtilService,
         private configService: ConfigService,
         private captchaService: CaptchaService
@@ -110,13 +110,13 @@ export class BadgeController {
             if (!isUserIdOnUsersList) {
                 this.usersService.updateUser(user._id, {
                     badges: user.badges.filter(
-                        (userBadge) =>
+                        (userBadge: any) =>
                             userBadge._id.toString() !==
                             updatedBadge._id.toString()
                     ) as Badge[],
                 });
                 user.badges = user.badges.filter(
-                    (userBadge) =>
+                    (userBadge: any) =>
                         userBadge._id.toString() !== updatedBadge._id.toString()
                 );
             }
@@ -129,7 +129,7 @@ export class BadgeController {
             if (isAuthorized) {
                 if (
                     !user.badges?.some(
-                        (userBadge) =>
+                        (userBadge: any) =>
                             userBadge._id !==
                             new Types.ObjectId(updatedBadge._id)
                     )

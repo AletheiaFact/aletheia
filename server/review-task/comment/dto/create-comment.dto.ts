@@ -6,8 +6,8 @@ import {
     IsOptional,
     IsString,
 } from "class-validator";
-import { UserDocument } from "../../../users/schemas/user.schema";
-import { CommentEnum } from "../schema/comment.schema";
+import { UserDocument } from "../../../users/mongo/schemas/user.schema";
+import { CommentEnum } from "../mongo/schemas/comment.schema";
 
 export class CreateCommentDTO {
     @IsOptional()

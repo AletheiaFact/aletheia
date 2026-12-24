@@ -6,8 +6,8 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 import type { IClaimService } from "../interfaces/claim.service.interface";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
 
 @Injectable()
 export class ManagementService {
@@ -17,7 +17,8 @@ export class ManagementService {
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
         @Inject("ClaimService") private readonly claimService: IClaimService,
-        private readonly claimReviewService: ClaimReviewService
+        @Inject("ClaimReviewService")
+        private readonly claimReviewService: IClaimReviewService
     ) {}
 
     /**

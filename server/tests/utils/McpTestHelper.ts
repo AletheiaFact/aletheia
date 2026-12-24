@@ -10,7 +10,6 @@ import { M2MGuard } from "../../auth/m2m.guard";
 import { M2MGuardMock } from "../mocks/M2MGuardMock";
 import { AbilitiesGuard } from "../../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "../mocks/AbilitiesGuardMock";
-import { HistoryService } from "../../history/history.service";
 import { HistoryServiceMock } from "../mocks/HistoryServiceMock";
 import { McpAuthGuard } from "../../mcp/mcp-auth.guard";
 import { TestConfigOptions } from "./TestConfigOptions";
@@ -114,7 +113,7 @@ export function useMcpTestHelper() {
             .useValue(AbilitiesGuardMock)
             .overrideGuard(McpAuthGuard)
             .useValue(McpAuthGuardMock)
-            .overrideProvider(HistoryService)
+            .overrideProvider("HistoryService")
             .useValue(HistoryServiceMock)
             .overrideProvider(VerificationRequestStateMachineService)
             .useValue(verificationRequestStateMachineMock)

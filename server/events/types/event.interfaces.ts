@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { Event, EventDocument } from "../schema/event.schema";
+import { Event, EventDocument } from "../mongo/schemas/event.schema";
 export interface TopicCountAggregation {
     _id: Types.ObjectId;
     count: number;

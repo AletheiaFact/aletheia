@@ -1,6 +1,4 @@
 import { ConflictException, ForbiddenException } from "@nestjs/common";
-import { ReviewTaskQueueService } from "../../review-task/review-task-queue.service";
-import { ReviewTaskService } from "../../review-task/review-task.service";
 import {
     idsEqual,
     isAdmin,
@@ -12,6 +10,8 @@ import { missingReportFields } from "./publish-rules";
 import { ReviewNotifierService } from "./review-notifier.service";
 import { assertAllowedClassification } from "../../review-task/classification-methodology.rules";
 import { assertWriter, REVIEW_DATA, WorkflowConfig } from "./workflow-guards";
+import type { IReviewTaskService } from "../../interfaces/review-task.service.interface";
+import type { IReviewTaskQueueService } from "../../interfaces/review-task-queue.service.interface";
 
 const MOVED_BY_SOMEONE_ELSE =
     "The task was moved by someone else meanwhile; read it again with get_review_task";
@@ -139,8 +139,8 @@ export function afterReportHint(state: string): string {
  */
 export class ReviewStages {
     constructor(
-        private readonly reviewTaskService: ReviewTaskService,
-        private readonly reviewTaskQueue: ReviewTaskQueueService,
+        private readonly reviewTaskService: IReviewTaskService,
+        private readonly reviewTaskQueue: IReviewTaskQueueService,
         private readonly config: WorkflowConfig,
         private readonly notifier?: ReviewNotifierService
     ) {}

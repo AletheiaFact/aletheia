@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { ReviewTaskQueueService } from "./review-task-queue.service";
+import { MongoReviewTaskQueueService } from "./mongo/review-task-queue.service";
 
 const doc = (value: unknown) => {
     const plain = {
@@ -26,7 +26,10 @@ function build() {
         recordStateEvent: vi.fn(),
         createReportAndClaimReview: vi.fn().mockResolvedValue(undefined),
     };
-    const service = new ReviewTaskQueueService(model as any, effects as any);
+    const service = new MongoReviewTaskQueueService(
+        model as any,
+        effects as any
+    );
     return { service, model, effects };
 }
 

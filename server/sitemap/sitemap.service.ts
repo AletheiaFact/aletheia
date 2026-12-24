@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { SitemapStream, streamToPromise } from "sitemap";
 import type { IClaimService } from "../interfaces/claim.service.interface";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
 import { toError } from "../util/error-handling";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
 import { INSTITUTIONAL_PAGES } from "../../lib/institutional-pages";
 const axios = require("axios");
 
@@ -13,7 +13,8 @@ export class SitemapService {
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
         @Inject("ClaimService") private claimService: IClaimService,
-        private claimReviewService: ClaimReviewService
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService
     ) {}
     private readonly logger = new Logger("SitemapService");
 

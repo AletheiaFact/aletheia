@@ -3,8 +3,6 @@ import { Inject, Injectable, Scope } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { REQUEST } from "@nestjs/core";
 import { AbilityFactory } from "../auth/ability/ability.factory";
-import { NameSpaceService } from "../auth/name-space/name-space.service";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IClaimRevisionService } from "../interfaces/claim-revision.service.interface";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
@@ -12,14 +10,16 @@ import type { ISentenceService } from "../interfaces/sentence.service.interface"
 import type { ISourceService } from "../interfaces/source.service.interface";
 import type { ITopicService } from "../interfaces/topic.service.interface";
 import type { IVerificationRequestService } from "../interfaces/verification-request.service.interface";
-import { ReviewTaskService } from "../review-task/review-task.service";
 import type { BaseRequest } from "../types";
-import { UsersService } from "../users/users.service";
 import { VerificationRequestStateMachineService } from "../verification-request/state-machine/verification-request.state-machine.service";
 import { ReviewQueueService } from "./review-workflow/review-queue.service";
 import { ReviewWorkflowService } from "./review-workflow/review-workflow.service";
 import { registerReadTools } from "./tools/read-tools";
 import { registerWriteTools } from "./tools/write-tools";
+import type { IUsersService } from "../interfaces/users.service.interface";
+import type { INameSpaceService } from "../interfaces/name-space.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
+import type { IReviewTaskService } from "../interfaces/review-task.service.interface";
 
 export interface McpToolDeps {
     request: BaseRequest;
@@ -28,17 +28,17 @@ export interface McpToolDeps {
     claimRevisionService: IClaimRevisionService;
     sentenceService: ISentenceService;
     personalityService: IPersonalityService;
-    claimReviewService: ClaimReviewService;
-    reviewTaskService: ReviewTaskService;
+    claimReviewService: IClaimReviewService;
+    reviewTaskService: IReviewTaskService;
     verificationRequestService: IVerificationRequestService;
     verificationRequestStateMachineService: VerificationRequestStateMachineService;
     sourceService: ISourceService;
     topicService: ITopicService;
     abilityFactory: AbilityFactory;
-    nameSpaceService: NameSpaceService;
+    nameSpaceService: INameSpaceService;
     reviewWorkflowService: ReviewWorkflowService;
     reviewQueueService: ReviewQueueService;
-    usersService: UsersService;
+    usersService: IUsersService;
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -54,8 +54,10 @@ export class McpService {
         private readonly sentenceService: ISentenceService,
         @Inject("PersonalityService")
         private readonly personalityService: IPersonalityService,
-        private readonly claimReviewService: ClaimReviewService,
-        private readonly reviewTaskService: ReviewTaskService,
+        @Inject("ClaimReviewService")
+        private readonly claimReviewService: IClaimReviewService,
+        @Inject("ReviewTaskService")
+        private readonly reviewTaskService: IReviewTaskService,
         @Inject("VerificationRequestService")
         private readonly verificationRequestService: IVerificationRequestService,
         private readonly verificationRequestStateMachineService: VerificationRequestStateMachineService,
@@ -64,10 +66,11 @@ export class McpService {
         @Inject("TopicService")
         private readonly topicService: ITopicService,
         private readonly abilityFactory: AbilityFactory,
-        private readonly nameSpaceService: NameSpaceService,
+        @Inject("NameSpaceService")
+        private readonly nameSpaceService: INameSpaceService,
         private readonly reviewWorkflowService: ReviewWorkflowService,
         private readonly reviewQueueService: ReviewQueueService,
-        private readonly usersService: UsersService
+        @Inject("UsersService") private readonly usersService: IUsersService
     ) {}
 
     buildServer(): McpServer {

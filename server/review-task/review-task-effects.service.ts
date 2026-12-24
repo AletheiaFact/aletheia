@@ -1,15 +1,18 @@
 import { Inject, Injectable, Scope } from "@nestjs/common";
 import { REQUEST } from "@nestjs/core";
 import { Types } from "mongoose";
-import { ClaimReviewService } from "../claim-review/claim-review.service";
-import { HistoryType, TargetModel } from "../history/schema/history.schema";
-import { HistoryService } from "../history/history.service";
+import {
+    HistoryType,
+    TargetModel,
+} from "../history/mongo/schemas/history.schema";
 import type { IReportService } from "../interfaces/report.service.interface";
-import { TypeModel } from "../state-event/schema/state-event.schema";
-import { StateEventService } from "../state-event/state-event.service";
+import { TypeModel } from "../state-event/mongo/schemas/state-event.schema";
 import type { BaseRequest } from "../types";
 import type { Machine } from "./dto/create-review-task.dto";
-import { ReviewTaskStageHistoryService } from "./review-task-stage-history.service";
+import type { IStateEventService } from "../interfaces/state-event.service.interface";
+import type { IHistoryService } from "../interfaces/history.service.interface";
+import type { IClaimReviewService } from "../interfaces/claim-review.service.interface";
+import type { IReviewTaskStageHistoryService } from "../interfaces/review-task-stage-history.service.interface";
 
 /**
  * What a review-task transition records besides the task itself: the
@@ -22,11 +25,14 @@ import { ReviewTaskStageHistoryService } from "./review-task-stage-history.servi
 export class ReviewTaskEffectsService {
     constructor(
         @Inject(REQUEST) private req: BaseRequest,
-        private claimReviewService: ClaimReviewService,
+        @Inject("ClaimReviewService")
+        private claimReviewService: IClaimReviewService,
         @Inject("ReportService") private reportService: IReportService,
-        private historyService: HistoryService,
-        private stateEventService: StateEventService,
-        private stageHistory: ReviewTaskStageHistoryService
+        @Inject("HistoryService") private historyService: IHistoryService,
+        @Inject("StateEventService")
+        private stateEventService: IStateEventService,
+        @Inject("ReviewTaskStageHistoryService")
+        private stageHistory: IReviewTaskStageHistoryService
     ) {}
 
     async recordHistory(newReviewTask: any, previousReviewTask: any = null) {

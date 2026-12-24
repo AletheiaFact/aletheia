@@ -2,7 +2,6 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../app.module";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { ConfigService } from "@nestjs/config";
-import { UsersService } from "../users/users.service";
 import loadConfig from "../configLoader";
 import { WinstonLogger } from "../winstonLogger";
 
@@ -16,7 +15,7 @@ async function initApp() {
 
     logger.log(`AppModule loaded`);
     const configService = app.get(ConfigService);
-    const userService = await app.resolve(UsersService);
+    const userService = await app.resolve("UsersService");
     const users = configService.get<any>("users");
 
     const seedSingleUser = async (
@@ -25,7 +24,7 @@ async function initApp() {
     ): Promise<any> => {
         return userService
             .register({ ...userData, password })
-            .then(async (user) => {
+            .then(async (user: any) => {
                 logger.log(`${userData.email} seeded`);
                 return user;
             })

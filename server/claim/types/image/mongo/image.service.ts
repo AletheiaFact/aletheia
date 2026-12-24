@@ -8,14 +8,13 @@ import {
     Scope,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { HistoryService } from "../../../../history/history.service";
 import { toError } from "../../../../util/error-handling";
 import { Model, Types } from "mongoose";
 import { Image, ImageDocument } from "./schemas/image.schema";
 import {
     TargetModel,
     HistoryType,
-} from "../../../../history/schema/history.schema";
+} from "../../../../history/mongo/schemas/history.schema";
 import { REQUEST } from "@nestjs/core";
 import type { IReportService } from "../../../../interfaces/report.service.interface";
 import type { BaseRequest } from "../../../../types";
@@ -23,6 +22,7 @@ import { GetByDataHashDto } from "../../../dto/get-by-datahash.dto";
 import type { IImageService } from "../../../../interfaces/image.service.interface";
 import { imageFromUpload } from "../../../shared/image.rules";
 import { withReportClassification } from "../../../../report/shared/report.rules";
+import type { IHistoryService } from "../../../../interfaces/history.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
 export class MongoImageService implements IImageService {
@@ -32,7 +32,7 @@ export class MongoImageService implements IImageService {
         @Inject(REQUEST) private req: BaseRequest,
         @InjectModel(Image.name)
         private ImageModel: Model<ImageDocument>,
-        private historyService: HistoryService,
+        @Inject("HistoryService") private historyService: IHistoryService,
         @Inject("ReportService") private reportService: IReportService
     ) {}
 

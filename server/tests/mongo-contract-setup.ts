@@ -69,7 +69,7 @@ import {
 import {
     Debate,
     DebateSchema,
-} from "../claim/types/debate/schemas/debate.schema";
+} from "../claim/types/debate/mongo/schemas/debate.schema";
 import {
     Report,
     ReportDocument,

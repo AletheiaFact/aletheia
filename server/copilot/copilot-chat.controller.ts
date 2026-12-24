@@ -7,6 +7,7 @@ import {
     Post,
     Query,
     Req,
+    Inject,
 } from "@nestjs/common";
 import { CopilotChatService } from "./copilot-chat.service";
 import {
@@ -14,14 +15,15 @@ import {
     SessionAgentChatDto,
 } from "./dtos/context-aware-messages.dto";
 import { FactCheckerOnly } from "../auth/decorators/auth.decorator";
-import { CopilotSessionService } from "./copilot-session.service";
 import { AutomatedFactCheckingService } from "../automated-fact-checking/automated-fact-checking.service";
+import type { ICopilotSessionService } from "../interfaces/copilot-session.service.interface";
 
 @Controller()
 export class CopilotChatController {
     constructor(
         private readonly copilotChatService: CopilotChatService,
-        private readonly copilotSessionService: CopilotSessionService,
+        @Inject("CopilotSessionService")
+        private readonly copilotSessionService: ICopilotSessionService,
         private readonly automatedFactCheckingService: AutomatedFactCheckingService
     ) {}
 

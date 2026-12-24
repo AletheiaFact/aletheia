@@ -26,11 +26,11 @@ import {
 import {
     Debate,
     DebateSchema,
-} from "../types/debate/schemas/debate.schema";
+} from "../types/debate/mongo/schemas/debate.schema";
 import {
     ClaimReview,
     ClaimReviewSchema,
-} from "../../claim-review/schemas/claim-review.schema";
+} from "../../claim-review/mongo/schemas/claim-review.schema";
 import {
     Report,
     ReportSchema,
@@ -38,19 +38,22 @@ import {
 import {
     ReviewTask,
     ReviewTaskSchema,
-} from "../../review-task/schemas/review-task.schema";
+} from "../../review-task/mongo/schemas/review-task.schema";
 import { ViewModule } from "../../view/view.module";
 import { AdminEditorController } from "./admin-editor.controller";
 import { AdminEditorPageController } from "./admin-editor-page.controller";
-import { AdminEditorService } from "./admin-editor.service";
-import { CascadeService } from "./cascade.service";
+import { CascadeService } from "./mongo/cascade.service";
 import { DiffValidatorService } from "./diff-validator.service";
 import { SentenceHashService } from "./sentence-hash.service";
-import { TransactionHelper } from "./transaction.helper";
+import { TransactionHelper } from "./mongo/transaction.helper";
+import { adminEditorServiceProvider } from "./admin-editor.provider";
+import { MongoAdminEditorService } from "./mongo/admin-editor.service";
+import { PostgresAdminEditorService } from "./postgres/admin-editor.service";
+import dbConfig from "../../config/db.config";
 
 @Module({
     imports: [
-        MongooseModule.forFeature([
+        ...(dbConfig.type === "mongodb" ? [MongooseModule.forFeature([
             { name: Claim.name, schema: ClaimSchema },
             { name: ClaimRevision.name, schema: ClaimRevisionSchema },
             { name: Sentence.name, schema: SentenceSchema },
@@ -60,7 +63,7 @@ import { TransactionHelper } from "./transaction.helper";
             { name: ClaimReview.name, schema: ClaimReviewSchema },
             { name: Report.name, schema: ReportSchema },
             { name: ReviewTask.name, schema: ReviewTaskSchema },
-        ]),
+        ])] : []),
         AbilityModule,
         HistoryModule,
         ViewModule,
@@ -71,12 +74,14 @@ import { TransactionHelper } from "./transaction.helper";
     ],
     controllers: [AdminEditorController, AdminEditorPageController],
     providers: [
-        AdminEditorService,
-        CascadeService,
+        adminEditorServiceProvider,
+        dbConfig.type === "postgres" ? PostgresAdminEditorService : MongoAdminEditorService,
+        ...(dbConfig.type === "mongodb"
+            ? [CascadeService, TransactionHelper]
+            : []),
         DiffValidatorService,
         SentenceHashService,
-        TransactionHelper,
     ],
-    exports: [SentenceHashService, TransactionHelper],
+    exports: [SentenceHashService],
 })
 export class AdminEditorModule {}

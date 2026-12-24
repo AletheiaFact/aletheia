@@ -2,7 +2,6 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { EventsController } from "./event.controller";
-import { EventsService } from "./event.service";
 import { ViewService } from "../view/view.service";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
@@ -28,7 +27,7 @@ describe("EventsController (Unit)", () => {
             controllers: [EventsController],
             providers: [
                 { provide: ConfigService, useValue: mockConfigService },
-                { provide: EventsService, useValue: mockEventsService },
+                { provide: "EventsService", useValue: mockEventsService },
                 { provide: ViewService, useValue: mockViewService },
                 {
                     provide: FeatureFlagService,

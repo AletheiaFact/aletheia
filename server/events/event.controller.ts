@@ -8,6 +8,7 @@ import {
     Post,
     Req,
     Res,
+    Inject,
 } from "@nestjs/common";
 import {
     CreateEventDto,
@@ -32,10 +33,10 @@ import { objectId } from "../../lib/schemas";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { ConfigService } from "@nestjs/config";
 import { ViewService } from "../view/view.service";
-import { EventsService } from "./event.service";
 import { toError } from "../util/error-handling";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 import { CaptchaService } from "../captcha/captcha.service";
+import type { IEventsService } from "../interfaces/event.service.interface";
 
 @Controller(":namespace?")
 export class EventsController {
@@ -53,7 +54,7 @@ export class EventsController {
 
     constructor(
         private configService: ConfigService,
-        private readonly eventsService: EventsService,
+        @Inject("EventsService") private readonly eventsService: IEventsService,
         private viewService: ViewService,
         private featureFlagService: FeatureFlagService,
         private readonly captchaService: CaptchaService

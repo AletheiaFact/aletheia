@@ -2,7 +2,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose, { Connection, Model, Types } from "mongoose";
 import { connect, factChecker, OTHER_USER_ID, USER_ID } from "./harness";
 import type { Session } from "./harness";
-import { ReviewTaskService } from "../../review-task/review-task.service";
+import { MongoReviewTaskService } from "../../review-task/mongo/review-task.service";
 
 /**
  * Regression for issue #2707: `list_review_tasks` with `mine: "assigned"` and
@@ -62,7 +62,7 @@ describe("MCP adversarial: list_review_tasks mine without a state", () => {
         });
 
         // getQueryObject only reads the request user and its field map.
-        const service: ReviewTaskService = new (ReviewTaskService as any)({
+        const service: MongoReviewTaskService = new (MongoReviewTaskService as any)({
             user: { _id: USER_ID },
         });
         const mine = { assigned: true, crossChecked: false, reviewed: false };

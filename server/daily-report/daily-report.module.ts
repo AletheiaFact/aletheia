@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
-import { DailyReport, DailyReportSchema } from "./schemas/daily-report.schema";
-import { DailyReportService } from "./daily-report.service";
+import {
+    DailyReport,
+    DailyReportSchema,
+} from "./mongo/schemas/daily-report.schema";
 import { MongooseModule } from "@nestjs/mongoose";
 import { AbilityModule } from "../auth/ability/ability.module";
 import { SummarizationCrawlerModule } from "../summarization/summarization-crawler.module";
@@ -9,6 +11,10 @@ import { NotificationModule } from "../notifications/notifications.module";
 import { DailyReportController } from "./daily-report.controller";
 import { ConfigModule } from "@nestjs/config";
 import { SourceModule } from "../source/source.module";
+import { dailyReportServiceProvider } from "./daily-report.provider";
+import { MongoDailyReportService } from "./mongo/daily-report.service";
+import { PostgresDailyReportService } from "./postgres/daily-report.service";
+import dbConfig from "../config/db.config";
 
 export const DailyReportModel = MongooseModule.forFeature([
     {
@@ -19,7 +25,7 @@ export const DailyReportModel = MongooseModule.forFeature([
 
 @Module({
     imports: [
-        DailyReportModel,
+        ...(dbConfig.type === "mongodb" ? [DailyReportModel] : []),
         ClaimReviewModule,
         SourceModule.register(),
         SummarizationCrawlerModule,
@@ -27,8 +33,13 @@ export const DailyReportModel = MongooseModule.forFeature([
         NotificationModule,
         ConfigModule,
     ],
-    providers: [DailyReportService],
+    providers: [
+        dailyReportServiceProvider,
+        dbConfig.type === "postgres"
+            ? PostgresDailyReportService
+            : MongoDailyReportService,
+    ],
     controllers: [DailyReportController],
-    exports: [DailyReportService],
+    exports: ["DailyReportService"],
 })
 export class DailyReportModule {}

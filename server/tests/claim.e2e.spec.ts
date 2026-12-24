@@ -12,13 +12,12 @@ import { TestConfigOptions } from "./utils/TestConfigOptions";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { SeedTestPersonality } from "./utils/SeedTestPersonality";
 import { ContentModelEnum } from "../types/enums";
-import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { NameSpaceEnum } from "../auth/name-space/mongo/schemas/name-space.schema";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
 import { M2MOrAbilitiesGuard } from "../auth/decorators/m2m-or-abilities.decorator";
 import { CaptchaService } from "../captcha/captcha.service";
 import { MongoPersonalityService } from "../personality/mongo/personality.service";
-import { HistoryService } from "../history/history.service";
 import { HistoryServiceMock } from "./mocks/HistoryServiceMock";
 import { CleanupDatabase } from "./utils/CleanupDatabase";
 import { getConnectionToken } from "@nestjs/mongoose";
@@ -128,7 +127,7 @@ describe("ClaimController (e2e)", () => {
             .useValue(captchaService)
             .overrideProvider("PersonalityService")
             .useValue(personalityService)
-            .overrideProvider(HistoryService)
+            .overrideProvider("HistoryService")
             .useValue(HistoryServiceMock)
             .compile();
 

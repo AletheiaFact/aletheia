@@ -2,7 +2,6 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../app.module";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { ConfigService } from "@nestjs/config";
-import { UsersService } from "../users/users.service";
 import loadConfig from "../configLoader";
 import { WinstonLogger } from "../winstonLogger";
 import OryService from "../auth/ory/ory.service";
@@ -61,7 +60,7 @@ async function initApp() {
     }
 
     const { user } = scriptOptions;
-    const userService = await app.resolve(UsersService);
+    const userService = await app.resolve("UsersService");
 
     const userFromDB = await userService.getByEmail(user);
 

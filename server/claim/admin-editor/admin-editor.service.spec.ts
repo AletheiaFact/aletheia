@@ -7,21 +7,20 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 import { Types } from "mongoose";
-import { AdminEditorService } from "./admin-editor.service";
-import { TransactionHelper } from "./transaction.helper";
+import { MongoAdminEditorService } from "./mongo/admin-editor.service";
+import { TransactionHelper } from "./mongo/transaction.helper";
 import { DiffValidatorService } from "./diff-validator.service";
-import { CascadeService } from "./cascade.service";
+import { CascadeService } from "./mongo/cascade.service";
 import { SentenceHashService } from "./sentence-hash.service";
 import { Claim } from "../mongo/schemas/claim.schema";
 import { ClaimRevision } from "../claim-revision/mongo/schemas/claim-revision.schema";
 import { Sentence } from "../types/sentence/mongo/schemas/sentence.schema";
 import { Paragraph } from "../types/paragraph/mongo/schemas/paragraph.schema";
 import { Speech } from "../types/speech/mongo/schemas/speech.schema";
-import { Debate } from "../types/debate/schemas/debate.schema";
-import { HistoryService } from "../../history/history.service";
+import { Debate } from "../types/debate/mongo/schemas/debate.schema";
 
 describe("AdminEditorService (Unit)", () => {
-    let service: AdminEditorService;
+    let service: MongoAdminEditorService;
 
     const mockRequest = { user: { _id: "user-1" } };
 
@@ -113,7 +112,7 @@ describe("AdminEditorService (Unit)", () => {
     beforeAll(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
-                AdminEditorService,
+                MongoAdminEditorService,
                 { provide: REQUEST, useValue: mockRequest },
                 { provide: getModelToken(Claim.name), useValue: ClaimModel },
                 {
@@ -134,11 +133,11 @@ describe("AdminEditorService (Unit)", () => {
                 { provide: DiffValidatorService, useValue: diffValidator },
                 { provide: CascadeService, useValue: cascade },
                 { provide: SentenceHashService, useValue: sentenceHash },
-                { provide: HistoryService, useValue: historyService },
+                { provide: "HistoryService", useValue: historyService },
             ],
         }).compile();
 
-        service = await module.resolve<AdminEditorService>(AdminEditorService);
+        service = await module.resolve<MongoAdminEditorService>(MongoAdminEditorService);
     });
 
     beforeEach(() => {

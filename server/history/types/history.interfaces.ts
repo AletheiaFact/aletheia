@@ -1,5 +1,5 @@
 import { M2M } from "../../entities/m2m.entity";
-import { HistoryType, TargetModel } from "../schema/history.schema";
+import { HistoryType, TargetModel } from "../mongo/schemas/history.schema";
 import { Types } from "mongoose";
 
 interface HistoryParams {

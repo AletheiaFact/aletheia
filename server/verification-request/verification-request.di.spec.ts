@@ -5,8 +5,6 @@ import { getModelToken } from "@nestjs/mongoose";
 import { MongoVerificationRequestService } from "./mongo/verification-request.service";
 import { VerificationRequestStateMachineService } from "./state-machine/verification-request.state-machine.service";
 import { verificationRequestServiceProvider } from "./verification-request.provider";
-import { HistoryService } from "../history/history.service";
-import { AiTaskService } from "../ai-task/ai-task.service";
 import { EMBEDDINGS_PROVIDER } from "../llm/llm.tokens";
 
 // The cycle is backend-agnostic; pin the provider to Mongo so the suite also
@@ -40,8 +38,8 @@ describe("VerificationRequestService DI resolution", () => {
                     inject: [RequestScopedDependency],
                 },
                 { provide: "GroupService", useValue: {} },
-                { provide: HistoryService, useValue: {} },
-                { provide: AiTaskService, useValue: {} },
+                { provide: "HistoryService", useValue: {} },
+                { provide: "AiTaskService", useValue: {} },
                 { provide: "TopicService", useValue: {} },
                 { provide: "PersonalityService", useValue: {} },
                 { provide: EMBEDDINGS_PROVIDER, useValue: {} },

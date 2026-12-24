@@ -21,7 +21,6 @@ import { parse } from "url";
 import { ConfigService } from "@nestjs/config";
 import { ViewService } from "../view/view.service";
 import type { Response } from "express";
-import { ReviewTaskService } from "../review-task/review-task.service";
 import {
     CreateVerificationRequestDto,
     CreateVerificationRequestSchema,
@@ -40,7 +39,7 @@ import {
 } from "./dto/verification-request.dto";
 import { ZodBody, ZodParam, ZodQuery } from "../common/validation";
 import { CaptchaService } from "../captcha/captcha.service";
-import { TargetModel } from "../history/schema/history.schema";
+import { TargetModel } from "../history/mongo/schemas/history.schema";
 
 import { VerificationRequestStateMachineService } from "./state-machine/verification-request.state-machine.service";
 import {
@@ -54,6 +53,7 @@ import { Roles } from "../auth/ability/ability.factory";
 import { WikidataService } from "../wikidata/wikidata.service";
 import { PersonalityWithWikidataDto } from "./dto/personality-with-wikidata.dto";
 import { toError } from "../util/error-handling";
+import type { IReviewTaskService } from "../interfaces/review-task.service.interface";
 
 @Controller(":namespace?")
 export class VerificationRequestController {
@@ -66,7 +66,8 @@ export class VerificationRequestController {
         private readonly verificationRequestStatsService: IVerificationRequestStatsService,
         private configService: ConfigService,
         private viewService: ViewService,
-        private reviewTaskService: ReviewTaskService,
+        @Inject("ReviewTaskService")
+        private reviewTaskService: IReviewTaskService,
         private captchaService: CaptchaService,
         private readonly verificationRequestStateMachineService: VerificationRequestStateMachineService,
         private readonly wikidataService: WikidataService

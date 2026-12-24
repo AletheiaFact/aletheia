@@ -4,8 +4,6 @@ import { getModelToken } from "@nestjs/mongoose";
 import { MongoVerificationRequestService } from "./mongo/verification-request.service";
 import { VerificationRequestDocument } from "./mongo/schemas/verification-request.schema";
 
-import { HistoryService } from "../history/history.service";
-import { AiTaskService } from "../ai-task/ai-task.service";
 import { EMBEDDINGS_PROVIDER } from "../llm/llm.tokens";
 import {
     createFakeVerificationRequest,
@@ -40,8 +38,8 @@ describe("MongoVerificationRequestService (Unit)", () => {
                 },
                 { provide: "SourceService", useValue: mockSourceService },
                 { provide: "GroupService", useValue: {} },
-                { provide: HistoryService, useValue: {} },
-                { provide: AiTaskService, useValue: {} },
+                { provide: "HistoryService", useValue: {} },
+                { provide: "AiTaskService", useValue: {} },
                 { provide: "TopicService", useValue: mockTopicService },
                 { provide: "PersonalityService", useValue: {} },
                 {

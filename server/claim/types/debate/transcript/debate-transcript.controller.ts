@@ -15,7 +15,7 @@ import {
 } from "../../../../auth/decorators/auth.decorator";
 import { FactCheckerUserAbility } from "../../../../auth/ability/ability.decorator";
 import type { BaseRequest } from "../../../../types";
-import { TranscriptTurnStatus } from "../schemas/debate.schema";
+import { TranscriptTurnStatus } from "../mongo/schemas/debate.schema";
 import { DebateTranscriptService } from "./debate-transcript.service";
 import {
     AppendDebateTranscriptSchema,

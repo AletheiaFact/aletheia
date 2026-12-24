@@ -4,7 +4,6 @@ import { Reflector } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
 import { FrontendApi } from "@ory/client";
 import { ORY_REQUEST_TIMEOUT_MS, SessionGuard } from "./session.guard";
-import { UsersService } from "../users/users.service";
 import { TokenIdentityService } from "./token-identity.service";
 import OryService from "./ory/ory.service";
 import {
@@ -95,7 +94,7 @@ describe("SessionGuard", () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 SessionGuard,
-                { provide: UsersService, useValue: usersService },
+                { provide: "UsersService", useValue: usersService },
                 { provide: ConfigService, useValue: configService },
                 Reflector,
                 TokenIdentityService,

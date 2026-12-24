@@ -11,16 +11,17 @@ import {
     task,
     USERS,
 } from "../../lib/review-task-metrics/fixtures/history-shapes";
-import { ClaimReview } from "../claim-review/schemas/claim-review.schema";
+import { ClaimReview } from "../claim-review/mongo/schemas/claim-review.schema";
 import { Claim } from "../claim/mongo/schemas/claim.schema";
-import { History } from "../history/schema/history.schema";
-import { ReviewTask } from "../review-task/schemas/review-task.schema";
+import { History } from "../history/mongo/schemas/history.schema";
+import { ReviewTask } from "../review-task/mongo/schemas/review-task.schema";
 import {
     REVIEW_TASK_METRICS_MAX_REPORTS,
     REVIEW_TASK_METRICS_TTL_MS,
     ReviewTaskMetricsReport,
     ReviewTaskMetricsService,
-} from "./review-task-metrics.service";
+} from "./shared/review-task-metrics.service";
+import { MongoReviewTaskMetricsService } from "./mongo/review-task-metrics.service";
 
 // SYNTHETIC rows (lib/review-task-metrics/fixtures): no figure here comes
 // from production or from an issue.
@@ -156,7 +157,7 @@ describe("ReviewTaskMetricsService", () => {
         };
         const testingModule = await Test.createTestingModule({
             providers: [
-                ReviewTaskMetricsService,
+                MongoReviewTaskMetricsService,
                 {
                     provide: getModelToken(ReviewTask.name),
                     useValue: models.reviewTask,
@@ -172,7 +173,7 @@ describe("ReviewTaskMetricsService", () => {
                 { provide: getModelToken(Claim.name), useValue: models.claim },
             ],
         }).compile();
-        service = testingModule.get(ReviewTaskMetricsService);
+        service = testingModule.get(MongoReviewTaskMetricsService);
     });
 
     afterEach(() => {

@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { Types } from "mongoose";
 import { DebateTranscriptService } from "./debate-transcript.service";
-import { TranscriptTurnStatus } from "../schemas/debate.schema";
+import { TranscriptTurnStatus } from "../mongo/schemas/debate.schema";
 import { ContentModelEnum } from "../../../../types/enums";
 
 const debateId = "64b7f0c2e1a2b3c4d5e6f700";

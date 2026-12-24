@@ -1,9 +1,8 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { getModelToken } from "@nestjs/mongoose";
 import { REQUEST } from "@nestjs/core";
-import { ClaimReviewService } from "./claim-review.service";
-import { ClaimReview } from "./schemas/claim-review.schema";
-import { HistoryService } from "../history/history.service";
+import { MongoClaimReviewService } from "./mongo/claim-review.service";
+import { ClaimReview } from "./mongo/schemas/claim-review.schema";
 import { UtilService } from "../util";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { WikidataService } from "../wikidata/wikidata.service";
@@ -11,7 +10,7 @@ import { ReviewTaskTypeEnum } from "../types/enums";
 import { Types } from "mongoose";
 
 describe("ClaimReviewService (Unit)", () => {
-    let service: ClaimReviewService;
+    let service: MongoClaimReviewService;
 
     const mockRequest = {
         user: { _id: "user-123", role: { main: "admin" } },
@@ -63,13 +62,13 @@ describe("ClaimReviewService (Unit)", () => {
     beforeAll(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
-                ClaimReviewService,
+                MongoClaimReviewService,
                 { provide: REQUEST, useValue: mockRequest },
                 {
                     provide: getModelToken(ClaimReview.name),
                     useValue: mockClaimReviewModel,
                 },
-                { provide: HistoryService, useValue: mockHistoryService },
+                { provide: "HistoryService", useValue: mockHistoryService },
                 { provide: UtilService, useValue: mockUtilService },
                 { provide: "SentenceService", useValue: mockSentenceService },
                 { provide: "ImageService", useValue: mockImageService },
@@ -81,7 +80,9 @@ describe("ClaimReviewService (Unit)", () => {
             ],
         }).compile();
 
-        service = await module.resolve<ClaimReviewService>(ClaimReviewService);
+        service = await module.resolve<MongoClaimReviewService>(
+            MongoClaimReviewService
+        );
     });
 
     beforeEach(() => {
