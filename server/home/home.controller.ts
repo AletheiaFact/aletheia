@@ -24,6 +24,7 @@ import { EventsStatus } from "../types/enums";
 import type { FindAllResponse } from "../events/types/event.interfaces";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
 
+import { slimHomeReview } from "./home-review";
 @Controller("/")
 export class HomeController {
     constructor(
@@ -124,7 +125,7 @@ export class HomeController {
             personalities,
             stats,
             claims,
-            reviews: reviews.data,
+            reviews: reviews.data.map(slimHomeReview),
             eventsData: eventsData,
             enableEventsFeature: isEventsEnabled,
             nameSpace: req.params.namespace || NameSpaceEnum.Main,
