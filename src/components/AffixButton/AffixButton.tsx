@@ -5,7 +5,7 @@ import {
     PersonAddAlt1Outlined,
     Source,
     Report,
-    Event
+    Event,
     // Source,
 } from "@mui/icons-material";
 import { useAtom } from "jotai";
@@ -22,17 +22,23 @@ import Fab from "./Fab";
 import { NameSpaceEnum } from "../../types/Namespace";
 import { currentNameSpace } from "../../atoms/namespace";
 import { useAppSelector } from "../../store/store";
+import { isStaff } from "../../utils/GetUserPermission";
 
 interface AffixButtonProps {
     personalitySlug?: string;
-    bottom?: string
+    bottom?: string;
     enableEventsFeature?: boolean;
 }
 
-/*** Floating action button that displays the Create Personality option
+/*** Floating action button with the creation shortcuts. Every action is staff
+ * only, so regular users do not see it.
  * @param personalitySlug if present will display the Create Claim option too
  */
-const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButtonProps) => {
+const AffixButton = ({
+    personalitySlug,
+    bottom,
+    enableEventsFeature,
+}: AffixButtonProps) => {
     const { vw, copilotDrawerCollapsed, reviewDrawerCollapsed, menuCollapsed } =
         useAppSelector((state) => ({
             vw: state?.vw,
@@ -69,9 +75,10 @@ const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButt
             {
                 icon: <NoteAdd />,
                 tooltip: t("affix:affixButtonCreateClaim"),
-                href: nameSpace !== NameSpaceEnum.Main
-                    ? `/${nameSpace}/claim/create${hrefPersonalitySlug}`
-                    : `/claim/create${hrefPersonalitySlug}`,
+                href:
+                    nameSpace !== NameSpaceEnum.Main
+                        ? `/${nameSpace}/claim/create${hrefPersonalitySlug}`
+                        : `/claim/create${hrefPersonalitySlug}`,
                 dataCy: "testFloatButtonAddClaim",
             },
 
@@ -89,9 +96,10 @@ const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButt
             {
                 icon: <Report />,
                 tooltip: t("affix:affixButtonCreateVerificationRequest"),
-                href: nameSpace !== NameSpaceEnum.Main
-                    ? `/${nameSpace}/verification-request/create`
-                    : `/verification-request/create`,
+                href:
+                    nameSpace !== NameSpaceEnum.Main
+                        ? `/${nameSpace}/verification-request/create`
+                        : `/verification-request/create`,
                 dataCy: "testFloatButtonAddVerificationRequest",
             }
         );
@@ -100,9 +108,10 @@ const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButt
             actions.push({
                 icon: <Event />,
                 tooltip: t("affix:affixButtonCreateEvent"),
-                href: nameSpace !== NameSpaceEnum.Main
-                    ? `/${nameSpace}/event/create`
-                    : `/event/create`,
+                href:
+                    nameSpace !== NameSpaceEnum.Main
+                        ? `/${nameSpace}/event/create`
+                        : `/event/create`,
                 dataCy: "testFloatButtonAddEvent",
             });
         }
@@ -129,7 +138,12 @@ const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButt
         toggleFloatingdrawer();
     };
 
-    if (!isLoggedIn || !reviewDrawerCollapsed || !menuCollapsed) {
+    if (
+        !isLoggedIn ||
+        !isStaff(userRole) ||
+        !reviewDrawerCollapsed ||
+        !menuCollapsed
+    ) {
         return null;
     }
 
@@ -167,11 +181,7 @@ const AffixButton = ({ personalitySlug, bottom, enableEventsFeature }: AffixButt
                     }}
                 >
                     <Fab
-                        tooltipText={t(
-                            userRole !== "regular"
-                                ? "affix:affixButtonTitle"
-                                : "affix:affixButtonCreatePersonality"
-                        )}
+                        tooltipText={t("affix:affixButtonTitle")}
                         size="70px"
                         onClick={handleClick}
                         data-cy={"testFloatButton"}

@@ -2,6 +2,12 @@ import { ActionTypes } from "../store/types";
 import { MessageManager } from "../components/Messages";
 import { PersonalityWithWikidata } from "../types/PersonalityWithWikidata";
 import { createApiInstance } from "./apiFactory";
+import type { TranslationFn } from "../types/ApiResponse";
+
+export interface ResolveUnmatchedResponse {
+    unmatchedPersonalities: { name: string; wikidataCandidate?: string }[];
+    identifiedData: string[];
+}
 interface SearchOptions {
     searchText?: string;
     page?: number;
@@ -215,15 +221,18 @@ const getVerificationRequestStats = () => {
  * Fetch personalities associated with a verification request, enriched with Wikidata information
  * @param verificationRequestId - The verification request ID
  * @param language - Language code for Wikidata labels (default: 'en')
+ * @param noCache - Skip the browser cache (the route sends max-age=60), for a reload after a change
  * @returns Promise resolving to array of personalities with Wikidata avatar and metadata
  */
 const getPersonalitiesWithWikidata = (
     verificationRequestId: string,
-    language: string = "en"
+    language: string = "en",
+    noCache: boolean = false
 ): Promise<PersonalityWithWikidata[]> => {
     return request
         .get(`/${verificationRequestId}/personalities`, {
             params: { language },
+            ...(noCache && { headers: { "Cache-Control": "no-cache" } }),
         })
         .then((response) => response.data)
         .catch((err) => {
@@ -231,6 +240,34 @@ const getPersonalitiesWithWikidata = (
             return [];
         });
 };
+
+const resolveUnmatchedPersonality = (
+    id: string,
+    body:
+        | { action: "link"; name: string; personalityId: string }
+        | { action: "dismiss"; name: string },
+    t: TranslationFn
+): Promise<ResolveUnmatchedResponse> =>
+    request
+        .put(`/${encodeURIComponent(id)}/personalities`, body)
+        .then((response) => {
+            MessageManager.showMessage(
+                "success",
+                t(
+                    body.action === "link"
+                        ? "verificationRequest:unmatchedLinked"
+                        : "verificationRequest:unmatchedDismissed"
+                )
+            );
+            return response.data;
+        })
+        .catch((err) => {
+            MessageManager.showMessage(
+                "error",
+                t("verificationRequest:unmatchedError")
+            );
+            throw err;
+        });
 
 const verificationRequestApi = {
     createVerificationRequest,
@@ -243,6 +280,7 @@ const verificationRequestApi = {
     deleteVerificationRequestTopic,
     getVerificationRequestStats,
     getPersonalitiesWithWikidata,
+    resolveUnmatchedPersonality,
 };
 
 export default verificationRequestApi;

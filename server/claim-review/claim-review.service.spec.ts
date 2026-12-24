@@ -367,6 +367,20 @@ describe("ClaimReviewService (Unit)", () => {
             expect(result.description).toBe("Radialista");
         });
 
+        it("does not let a cached null overwrite the stored name", async () => {
+            mockWikidataService.fetchProperties.mockResolvedValueOnce({
+                name: null,
+                description: null,
+                isAllowedProp: true,
+                twitterAccounts: [],
+            });
+
+            const result = await service.personalityPostProcess(personality);
+
+            expect(result.name).toBe("Geraldo Castro");
+            expect(result.description).toBe("Radialista");
+        });
+
         it("keeps the personality when the item is not an allowed type", async () => {
             mockWikidataService.fetchProperties.mockResolvedValueOnce({
                 isAllowedProp: false,

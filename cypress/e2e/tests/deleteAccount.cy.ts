@@ -35,16 +35,6 @@ describe("Delete account", () => {
         cy.wait("@confirmLogin", { timeout: TIMEOUT.API });
         cy.url({ timeout: TIMEOUT.API }).should("eq", `${baseUrl}/`);
 
-        // The first-visit tutorial modal only renders for a logged-in user with
-        // no `tutorial_shown` cookie (see AffixButton). It appears right after
-        // sign-up and its backdrop covers the header menu, so dismiss it first.
-        // Dismissing sets the cookie, and the user is logged out on deletion, so
-        // it never reappears later in this test.
-        cy.get(locators.claim.BTN_OK_TUTORIAL, { timeout: TIMEOUT.API })
-            .should("be.visible")
-            .click();
-        cy.get(".MuiBackdrop-root").should("not.exist");
-
         // --- Navigate to the profile page ---
         cy.get(locators.header.OPEN_USER_MENU).click();
         cy.get(locators.header.PROFILE_ITEM).click();
@@ -85,12 +75,14 @@ describe("Delete account", () => {
             const paper = $paper[0].getBoundingClientRect();
             cy.get(locators.profile.DELETE_CONFIRM_BTN).should(($confirm) => {
                 const confirm = $confirm[0].getBoundingClientRect();
-                expect(confirm.right, "confirm button within paper").to.be.at.most(
-                    paper.right + 1
-                );
-                expect(confirm.left, "confirm button within paper").to.be.at.least(
-                    paper.left - 1
-                );
+                expect(
+                    confirm.right,
+                    "confirm button within paper"
+                ).to.be.at.most(paper.right + 1);
+                expect(
+                    confirm.left,
+                    "confirm button within paper"
+                ).to.be.at.least(paper.left - 1);
             });
         });
         cy.viewport(1280, 900);

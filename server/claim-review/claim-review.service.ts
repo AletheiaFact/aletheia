@@ -725,7 +725,7 @@ export class ClaimReviewService {
 
             const definedWikidataFields = Object.fromEntries(
                 Object.entries(wikidataExtract).filter(
-                    ([, value]) => value !== undefined
+                    ([, value]) => value != null
                 )
             );
             return { ...personality, ...definedWikidataFields };

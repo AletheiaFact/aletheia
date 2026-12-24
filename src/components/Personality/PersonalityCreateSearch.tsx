@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FormControl, FormLabel, Grid } from '@mui/material';
+import { FormControl, FormLabel, Grid } from "@mui/material";
 import InputSearch from "../Form/InputSearch";
 import api from "../../api/personality";
 import { useTranslation } from "next-i18next";
@@ -13,6 +13,8 @@ import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { currentNameSpace } from "../../atoms/namespace";
 import { NameSpaceEnum } from "../../types/Namespace";
+import { currentUserRole } from "../../atoms/currentUser";
+import { isStaff } from "../../utils/GetUserPermission";
 import Loading from "../Loading";
 
 const PersonalityCreateSearch = ({
@@ -24,6 +26,7 @@ const PersonalityCreateSearch = ({
     const router = useRouter();
     const { t, i18n } = useTranslation();
     const [nameSpace] = useAtom(currentNameSpace);
+    const [role] = useAtom(currentUserRole);
     const dispatch = useDispatch();
 
     const { personalities, searchName } = useAppSelector((state) => {
@@ -37,10 +40,17 @@ const PersonalityCreateSearch = ({
         setIsLoading(true);
         try {
             setIsFormSubmitted(!isFormSubmitted);
-            const personalityCreated = await api.createPersonality(
-                personality,
-                t
-            );
+            let personalityCreated;
+            try {
+                personalityCreated = await api.createPersonality(
+                    personality,
+                    t
+                );
+            } catch (e) {
+                // The API layer already showed the error toast.
+                setIsFormSubmitted(false);
+                return;
+            }
             const { slug } = personalityCreated;
             const newPersonality = {
                 ...personality,
@@ -58,7 +68,8 @@ const PersonalityCreateSearch = ({
             } else {
                 router
                     .push(
-                        `/${nameSpace === NameSpaceEnum.Main ? "" : nameSpace
+                        `/${
+                            nameSpace === NameSpaceEnum.Main ? "" : nameSpace
                         }${path}`
                     )
                     .catch((e) => e);
@@ -100,9 +111,10 @@ const PersonalityCreateSearch = ({
     const personalitiesCreated = personalities.filter(
         (personality) => personality && personality._id
     );
-    const personalitiesAvailable = personalities.filter(
-        (personality) => personality && !personality._id
-    );
+    // Adding one creates a personality, which only staff can do.
+    const personalitiesAvailable = isStaff(role)
+        ? personalities.filter((personality) => personality && !personality._id)
+        : [];
 
     return (
         <Grid container style={{ gap: 15, margin: "15px 0" }}>
@@ -120,9 +132,7 @@ const PersonalityCreateSearch = ({
                         marginBottom: "5px",
                     }}
                 >
-                    <Label>
-                        {t("personalityCreateForm:name")}
-                    </Label>
+                    <Label>{t("personalityCreateForm:name")}</Label>
                 </FormLabel>
                 <InputSearch
                     placeholder={t("header:search_placeholder")}
