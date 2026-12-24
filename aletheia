@@ -29,6 +29,11 @@
 #                             only when a step fails. With run, `yarn dev` goes
 #                             to the background and logs to
 #                             ~/.local/state/aletheia/dev.log
+#   -y, --yes, yes            Skip the confirmation that force asks for
+#   verify <command>          Isolated stack and browser journeys to check a
+#                             change: up, doctor, down, users, logs [n],
+#                             journey <file.mjs>. Runs the checkout of the
+#                             current directory. Must be the first argument
 #   -h, --help                Show the help
 #
 # Layout:
@@ -52,6 +57,9 @@ BIN_NAME="aletheia"
 
 # Set by -q/--quiet: see run_step.
 QUIET=false
+
+# Set by -y/--yes: skip the confirmation that force asks for.
+ASSUME_YES=false
 
 # Compose services this stack needs. Skipped on purpose: consent (optional),
 # ferretdb/postgres-documentdb (optional Mongo alternative).
@@ -92,6 +100,10 @@ Usage: aletheia [command] [options]
                           only when a step fails. With run, 'yarn dev' goes to
                           the background and logs to
                           ~/.local/state/aletheia/dev.log
+  -y, --yes, yes          Skip the confirmation that force asks for
+  verify <command>        Isolated stack and browser journeys to check a change:
+                          up, doctor, down, users, logs [n], journey <file.mjs>.
+                          Runs the checkout of the current directory
   -h, --help              Show this help
 USAGE
 }
@@ -181,18 +193,39 @@ env_value() {
 # owned by the container users, so they are removed from inside a container
 # instead of needing sudo. The directories themselves are kept.
 wipe_data_dirs() {
-  local data_path dir
-  data_path="$(env_value DATA_PATH "$ROOT/..")"
-  for dir in \
-    "$(cd "$ROOT" && realpath -m "$data_path/mongodb")" \
-    "$(cd "$ROOT" && realpath -m "$data_path/postgres-documentdb")" \
-    "$(realpath -m "$(env_value DATA_DIR /data/localstack)")"; do
+  local dir
+  while IFS= read -r dir; do
     # Never wipe a root-ish path if a variable resolved to something odd
     case "$dir" in ""|/|"$HOME"|/p|/p/forks) die "refusing to wipe '$dir'" ;; esac
     [ -d "$dir" ] || continue
     log "Wiping $dir"
     run_step docker run --rm -v "$dir:/target" busybox sh -c 'rm -rf /target/* /target/.[!.]* /target/..?*'
-  done
+  done < <(data_dirs)
+}
+
+# data_dirs: print the host directories wiped by force, one per line.
+data_dirs() {
+  local data_path
+  data_path="$(env_value DATA_PATH "$ROOT/..")"
+  (cd "$ROOT" && realpath -m "$data_path/mongodb")
+  (cd "$ROOT" && realpath -m "$data_path/postgres-documentdb")
+  realpath -m "$(env_value DATA_DIR /data/localstack)"
+}
+
+# confirm_force: force destroys local data, so list what goes and ask. Skipped
+# with -y/--yes. Without a terminal and without -y it refuses instead of
+# guessing.
+confirm_force() {
+  [ "$ASSUME_YES" = true ] && return 0
+  local dir answer
+  log "Force will DELETE all local data in:" >&2
+  while IFS= read -r dir; do
+    [ -d "$dir" ] && printf '  %s\n' "$dir" >&2
+  done < <(data_dirs)
+  log "It also removes Compose volumes and, with install, dist and images." >&2
+  [ -t 0 ] || die "no terminal to confirm; pass -y/--yes to force non-interactively"
+  read -r -p "[aletheia] Type 'yes' to continue: " answer
+  [ "$answer" = yes ] || die "aborted, nothing was changed"
 }
 
 # kill_dev_watchers: stop this repo's `yarn dev` stack (concurrently, nodemon,
@@ -259,6 +292,7 @@ cmd_install() {
   cd "$ROOT"
 
   if [ "$force" = true ]; then
+    confirm_force
     log "Force install: removing dist folders, containers, images, networks, volumes and data..."
     rm -rf dist .next
     run_step docker compose down --timeout=0 --rmi all --volumes --remove-orphans
@@ -288,6 +322,7 @@ cmd_seed() {
   local force=$1
   cd "$ROOT"
   if [ "$force" = true ]; then
+    confirm_force
     kill_dev_watchers
     log "Fresh seed: erasing local database and S3 data..."
     run_step docker compose down --timeout=0 --volumes --remove-orphans
@@ -332,6 +367,16 @@ cmd_run() {
   exec yarn dev
 }
 
+# cmd_verify <command...>: hand over to scripts/verify. No cd, so the checkout
+# under test and relative journey paths come from the current directory.
+cmd_verify() {
+  if [ "${1:-}" = journey ]; then
+    shift
+    exec "$ROOT/scripts/verify/journey" "$@"
+  fi
+  exec "$ROOT/scripts/verify/stack" "$@"
+}
+
 # ---------------------------------------------------------------------------
 # 4. Argument parsing and dispatch
 # ---------------------------------------------------------------------------
@@ -340,6 +385,17 @@ cmd_run() {
 # run the selected command. Combinations: install (+ force) (+ run), run,
 # up and down; up and down cannot be combined with anything else.
 main() {
+  # Before link_cli: verify also runs from throwaway worktrees, and linking one
+  # would leave the global `aletheia` broken once it is removed.
+  if [ "${1:-}" = verify ]; then
+    shift
+    cmd_verify "$@"
+  fi
+  local word
+  for word in "$@"; do
+    [ "$word" != verify ] || die "verify must be the first argument"
+  done
+
   link_cli
 
   local install_mode=false run_mode=false down_mode=false up_mode=false seed_mode=false force=false arg
@@ -352,6 +408,7 @@ main() {
       --seed|seed) seed_mode=true ;;
       -d|--down|down|--stop|stop) down_mode=true ;;
       -f|--force|force|--fresh|fresh) force=true ;;
+      -y|--yes|yes) ASSUME_YES=true ;;
       -q|--quiet|quiet|--silent|silent) QUIET=true ;;
       -h|--help) usage; exit 0 ;;
       *) usage >&2; die "unknown option '$arg'" ;;

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# journey - run a verification journey with Playwright and save its evidence.
+#
+#   aletheia verify journey <journey.mjs> [--task NAME | --out DIR] [--video] [--gif] [--headed]
+#           [--base-url URL] [--viewport WxH] [--locale pt-BR] [--shared]
+#
+# Playwright is installed once into a cache outside the repo, so no
+# package.json or yarn.lock changes. See scripts/verify/journey.mjs for the journey API.
+set -euo pipefail
+
+PW_VERSION=1.65.2
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export VERIFY_PW_HOME="${VERIFY_PW_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/aletheia-verify/playwright-$PW_VERSION}"
+
+command -v npm >/dev/null || { echo "[verify] npm is required" >&2; exit 1; }
+if [ ! -f "$VERIFY_PW_HOME/node_modules/@playwright/test/package.json" ]; then
+  echo "[verify] installing @playwright/test $PW_VERSION into $VERIFY_PW_HOME" >&2
+  mkdir -p "$VERIFY_PW_HOME"
+  npm install --prefix "$VERIFY_PW_HOME" --no-audit --no-fund --loglevel=error "@playwright/test@$PW_VERSION" >&2
+fi
+if ! command -v ffmpeg >/dev/null; then
+  case " $* " in
+    *" --gif "*) echo "[verify] --gif needs ffmpeg (sudo apt install ffmpeg)" >&2; exit 1 ;;
+    *" --video "*) echo "[verify] no ffmpeg: the video stays .webm" >&2 ;;
+  esac
+fi
+# Downloads Chromium only when this Playwright version has none yet.
+"$VERIFY_PW_HOME/node_modules/.bin/playwright" install chromium >/dev/null
+
+exec node "$SCRIPT_DIR/journey.mjs" "$@"
