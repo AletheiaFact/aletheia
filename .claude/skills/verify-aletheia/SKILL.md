@@ -73,7 +73,7 @@ This is how a person installs and runs Aletheia for daily work, and what a fresh
 5. `./aletheia` links the CLI into `~/.local/bin`.
 6. `aletheia -i` starts the containers, runs `yarn install`, `yarn migrate` and `yarn seed`.
 7. `aletheia -r` starts `yarn dev`. Open `http://localhost:3000` and log in with the seed user.
-8. `aletheia -d` stops it. `aletheia -i -f` erases local data first and asks to confirm. Never run it in a verification.
+8. `aletheia -d` stops it. `aletheia -i -f` erases local data first, without asking. Never run it in a verification.
 
 See `docs/aletheia-cli.md` for every flag.
 
