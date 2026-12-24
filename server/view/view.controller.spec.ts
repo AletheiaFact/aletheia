@@ -20,7 +20,17 @@ describe("ViewController cache headers (Unit)", () => {
             providers: [
                 {
                     provide: ViewService,
-                    useValue: { render },
+                    useValue: {
+                        render,
+                        // The /_next* route serves through Next's request
+                        // handler so the image optimizer keeps its query
+                        // string. Return a stub that ends the response.
+                        getRequestHandler: vi.fn(
+                            () => (_req: any, res: any) => {
+                                res.end("ok");
+                            }
+                        ),
+                    },
                 },
                 { provide: ConfigService, useValue: { get: () => undefined } },
                 {
