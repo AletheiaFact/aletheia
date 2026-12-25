@@ -2,15 +2,11 @@ import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import * as mongoose from "mongoose";
 import { Claim } from "../../../claim/mongo/schemas/claim.schema";
 import { ReviewTask } from "../../../review-task/mongo/schemas/review-task.schema";
+import { TypeModel } from "../../types/state-event.enums";
 
 export type StateEventDocument = StateEvent & mongoose.Document;
 
-export enum TypeModel {
-    Claim = "claim",
-    Assigned = "assigned",
-    Reported = "reported",
-    Published = "published",
-}
+export { TypeModel };
 
 @Schema({
     toObject: { virtuals: true },

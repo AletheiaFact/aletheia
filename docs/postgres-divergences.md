@@ -25,3 +25,10 @@ series, "keep links with a Mongo ObjectId working". No route may use
 | history storage of `user` | one mixed field | uuid string -> `user_id`, anything else -> `performed_by` jsonb; reads rebuild the single `user` value (`{_id, name}` for a known user, the raw value otherwise) | §2 shape decision |
 | `details` values | BSON (ObjectId, Date) | jsonb: strings, ISO dates; `undefined` keys are dropped (Mongo stores `null`) | jsonb has no such types; same JSON on the wire except null vs absent |
 | history order for equal `date` | undefined | `created_at`, then `id` | deterministic paging |
+| history / state-event with a malformed target, claim or task id | stored as given: the Mongo schemas declare `type: mongoose.Types.ObjectId`, which Mongoose treats as Mixed | driver error (22P02) | real uuid columns |
+| wikidata cache expiry | TTL index deletes the row | row older than the TTL reads as absent and is overwritten in place by the next write | no TTL index; rows of items nobody requests again stay (small; a purge job could use `wikidata_cache_created_at_idx`) |
+
+## Found by the parity harness (to be approved by a reviewer)
+
+| Behavior | Mongo (authoritative) | Postgres | Why |
+|---|---|---|---|
