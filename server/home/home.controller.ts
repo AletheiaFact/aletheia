@@ -86,10 +86,10 @@ export class HomeController {
             }
         );
 
-        //TODO: Get live debates from namespaces
-        const liveDebates = await this.debateService.listAll(0, 6, "asc", {
-            isLive: true,
-        });
+        const liveDebates = await this.debateService.listLiveByNameSpace(
+            req.params.namespace || NameSpaceEnum.Main,
+            6
+        );
 
         const claims = await Promise.all(
             liveDebates.map(async (debate) => {

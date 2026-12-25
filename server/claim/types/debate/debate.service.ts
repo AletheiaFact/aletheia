@@ -71,19 +71,37 @@ export class DebateService {
         @Inject(REQUEST) private req: BaseRequest
     ) {}
 
-    async listAll(
-        page: number,
-        pageSize: number,
-        order: string,
-        query: Record<string, any>
-    ) {
-        return this.DebateModel.find({
-            ...query,
-        })
-            .skip(page * pageSize)
-            .limit(pageSize)
-            .sort({ _id: order as any })
-            .lean();
+    /**
+     * Ids of the live debates of one namespace, oldest first. A debate has
+     * no namespace of its own: it belongs to the one of its claim.
+     */
+    listLiveByNameSpace(
+        nameSpace: string,
+        limit: number
+    ): Promise<{ _id: Types.ObjectId }[]> {
+        return this.DebateModel.aggregate([
+            { $match: { isLive: true } },
+            {
+                $lookup: {
+                    from: "claimrevisions",
+                    localField: "_id",
+                    foreignField: "contentId",
+                    as: "revision",
+                },
+            },
+            {
+                $lookup: {
+                    from: "claims",
+                    localField: "revision.claimId",
+                    foreignField: "_id",
+                    as: "claim",
+                },
+            },
+            { $match: { "claim.nameSpace": nameSpace } },
+            { $sort: { _id: 1 } },
+            { $limit: limit },
+            { $project: { _id: 1 } },
+        ]).exec();
     }
 
     async create(claim: Record<string, any>, claimRevisionId: any) {
