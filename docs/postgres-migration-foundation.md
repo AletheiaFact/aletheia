@@ -99,6 +99,8 @@ Rationale: Mongo has zero referential integrity today (`management/` cascades in
 | `review_task` | `machine` stays one jsonb snapshot, with GIN indexes on `value` and on `context.reviewData` |
 | `wikidata_cache` | Postgres has no TTL index: expiry is a predicate on `created_at`; not backfilled |
 | `editor` | jsonb content. **Yjs documents are not stored on either backend** (`yjs.gateway.ts` keeps them in memory), so Phase 9 has no CRDT data to move |
+| `debate_transcript_turn` | `(debate_id, external_id)` is unique where `external_id` is set: on Mongo the turns are pushed in one write to one document, so two requests cannot add the same turn; the port answers the violation with the same 409. Check the source data for repeated ids before the backfill |
+| `review_task` | `state_history` and `stage_durations` (#2492) are jsonb and left out of `reviewTaskColumns`, the columns a read selects |
 
 ### Error taxonomy (backend-neutral)
 
