@@ -1,10 +1,10 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
-import { z } from "zod";
 import type { IHistoryService } from "../../interfaces/history.service.interface";
 import type { EntityRef } from "../../interfaces/entity-ref.type";
 import { DRIZZLE } from "../../database/postgres/postgres.provider";
 import type { DrizzleClient } from "../../database/postgres/connection";
+import { isUuid } from "../../database/postgres/invalid-uuid";
 import { appUser } from "../../users/postgres/schema/user.schema";
 import type { HistoryType, TargetModel } from "../types/history.enums";
 import type {
@@ -24,9 +24,6 @@ import {
 } from "../shared/history.rules";
 import { history } from "./schema/history.schema";
 import type { HistoryRow } from "./schema/history.schema";
-
-const isUuid = (value: unknown): value is string =>
-    z.guid().safeParse(value).success;
 
 /** The user columns become Mongo's single `user` value again. */
 function toHistoryEntity(

@@ -9,7 +9,11 @@ describe("personalityWikidataFields", () => {
     const suggestion = { wikidata: "Q1" };
 
     it("returns only the fields with a value", async () => {
-        const fetch = async () => ({ image: "i", description: undefined });
+        const fetch = async () => ({
+            image: "i",
+            description: undefined,
+            name: null,
+        });
         expect(await read(stored, fetch)).toEqual({ image: "i" });
         expect(Object.keys((await read(suggestion, fetch))!)).toEqual([
             "image",
