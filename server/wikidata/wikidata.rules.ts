@@ -3,13 +3,14 @@ import { toError } from "../util/error-handling";
 
 /**
  * The Wikidata fields that have a value. A deleted item answers with every
- * field undefined, and must not blank the ones we store.
+ * field undefined, and must not blank the ones we store. Mongo hands the
+ * same fields back from its cache as null.
  */
 export function definedWikidataFields(
     extract: object
 ): Record<string, unknown> {
     return Object.fromEntries(
-        Object.entries(extract).filter(([, value]) => value !== undefined)
+        Object.entries(extract).filter(([, value]) => value != null)
     );
 }
 

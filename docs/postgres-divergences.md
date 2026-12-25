@@ -32,4 +32,3 @@ series, "keep links with a Mongo ObjectId working". No route may use
 
 | Behavior | Mongo (authoritative) | Postgres | Why |
 |---|---|---|---|
-| cached Wikidata item without a label or description | the cached `null` blanks the stored text | stored text kept | Mongo bug |

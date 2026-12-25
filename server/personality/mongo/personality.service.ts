@@ -15,6 +15,7 @@ import {
 } from "../shared/personality.rules";
 import { Personality, PersonalityDocument } from "./schemas/personality.schema";
 import { WikidataService } from "../../wikidata/wikidata.service";
+import { personalityWikidataFields } from "../../wikidata/wikidata.rules";
 import { UtilService } from "../../util";
 import {
     HistoryType,
@@ -429,49 +430,17 @@ export class MongoPersonalityService {
             return personality;
         }
 
-        // Wikidata only adds data (label, image, wikipedia link) to a
-        // personality. A personality that is already in our database stays
-        // visible when its Wikidata item is deleted, changes type, or when
-        // Wikidata is down: it keeps the name and description we store.
-        // The type check only filters search suggestions (no `_id`), which
-        // are Wikidata entities that are not personalities yet.
-        const isSuggestion = !personality._id;
-        let definedWikidataFields: Record<string, unknown> = {};
-
-        if (personality.wikidata) {
-            try {
-                const wikidataExtract = await this.wikidata.fetchProperties({
-                    wikidataId: personality.wikidata,
-                    language,
-                });
-
-                if (wikidataExtract.isAllowedProp === false) {
-                    if (isSuggestion) {
-                        return;
-                    }
-                    this.logger.warn(
-                        `Personality ${personality._id}: wikidata entity ${personality.wikidata} is not an allowed type; showing it without Wikidata data`
-                    );
-                } else {
-                    definedWikidataFields = Object.fromEntries(
-                        Object.entries(wikidataExtract).filter(
-                            ([, value]) => value !== undefined
-                        )
-                    );
-                }
-            } catch (error) {
-                const err = toError(error);
-                this.logger.error(
-                    `Wikidata fetch failed for personality ${personality._id} ` +
-                        `(wikidataId: ${personality.wikidata}): ${err.message}`
-                );
-                if (isSuggestion) {
-                    return;
-                }
-            }
+        const wikidataFields = await personalityWikidataFields(
+            personality,
+            (wikidataId) =>
+                this.wikidata.fetchProperties({ wikidataId, language }),
+            this.logger
+        );
+        if (!wikidataFields) {
+            return;
         }
 
-        return Object.assign(personality, definedWikidataFields, {
+        return Object.assign(personality, wikidataFields, {
             stats:
                 personality._id && (await this.getReviewStats(personality._id)),
             claims:
