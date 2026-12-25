@@ -14,6 +14,7 @@ import { JsonBodyMiddleware } from "../middleware/json-body.middleware";
 import { GetLanguageMiddleware } from "../middleware/language.middleware";
 import { LoggerMiddleware } from "../middleware/logger.middleware";
 import { RootController } from "../root/root.controller";
+import { LivenessController } from "../health/liveness.controller";
 import { YjsGateway } from "./yjs/yjs.gateway";
 import { ConfigModule } from "@nestjs/config";
 import { UnleashModule } from "nestjs-unleash";
@@ -47,7 +48,7 @@ export class WebsocketModule implements NestModule {
             module: WebsocketModule,
             global: true,
             imports,
-            controllers: [RootController],
+            controllers: [RootController, LivenessController],
             providers: [
                 {
                     provide: APP_FILTER,

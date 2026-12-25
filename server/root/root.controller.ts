@@ -12,10 +12,4 @@ export class RootController {
             `User-agent: *\nDisallow: /api\nDisallow: /_next\nSitemap: ${host}/sitemap.xml`
         );
     }
-
-    @Public()
-    @Get("api/health")
-    health() {
-        return { status: "ok" };
-    }
 }

@@ -106,6 +106,7 @@
         "@nestjs/platform-ws": "^9.2.0",
         "@nestjs/schedule": "^2.1.0",
         "@nestjs/swagger": "^7.1.4",
+        "@nestjs/terminus": "10.3.0",
         "@nestjs/throttler": "^2.0.0",
         "@nestjs/websockets": "^10.2.4",
         "@novu/headless": "^0.19.0",

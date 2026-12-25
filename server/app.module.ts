@@ -74,6 +74,7 @@ import { ManagementModule } from "./management/management.module";
 import { PostgresModule } from "./database/postgres/postgres.module";
 import dbConfig from "./config/db.config";
 import { McpModule } from "./mcp/mcp.module";
+import { HealthModule } from "./health/health.module";
 
 @Module({})
 export class AppModule implements NestModule {
@@ -130,6 +131,7 @@ export class AppModule implements NestModule {
                     ttl: options.throttle.ttl,
                     limit: options.throttle.limit,
                 }),
+                HealthModule,
                 UsersModule,
                 CallbackDispatcherModule,
                 WikidataModule,
