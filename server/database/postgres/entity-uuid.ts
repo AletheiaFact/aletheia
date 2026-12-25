@@ -1,7 +1,5 @@
+import { isUuid } from "./invalid-uuid";
 import { isLegacyIdHex, legacyIdToUuid } from "./legacy-id";
-
-const UUID_RE =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The uuid a reference points at: a uuid is kept (lower-cased, as Postgres
@@ -14,6 +12,6 @@ export function toEntityUuid(ref: unknown): string | null {
             ? (ref as any).toHexString()
             : ref;
     if (typeof id !== "string") return null;
-    if (UUID_RE.test(id)) return id.toLowerCase();
+    if (isUuid(id)) return id.toLowerCase();
     return isLegacyIdHex(id) ? legacyIdToUuid(id) : null;
 }
