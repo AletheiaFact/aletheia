@@ -11,6 +11,7 @@ import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { migrate as migrateNodePg } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { sql, getTableName, isTable } from "drizzle-orm";
+import { withCleanParams } from "../database/postgres/clean-params";
 import * as schema from "../database/postgres/schema";
 
 // TEST_POSTGRES_URL switches the rail from in-process pglite to a real server
@@ -60,7 +61,7 @@ export async function getTestDrizzle(): Promise<ReturnType<typeof _typeProbe>> {
             connectionString: await createWorkerDatabase(TEST_POSTGRES_URL),
             max: 4,
         });
-        const db = drizzleNodePg(pool, { schema });
+        const db = withCleanParams(drizzleNodePg(pool, { schema }));
         await migrateNodePg(db, { migrationsFolder: "migrations-postgres" });
         cached = db as unknown as ReturnType<typeof _typeProbe>;
         return cached;
@@ -69,7 +70,7 @@ export async function getTestDrizzle(): Promise<ReturnType<typeof _typeProbe>> {
     await pg.exec(
         "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS vector;"
     );
-    const db = drizzle(pg, { schema });
+    const db = withCleanParams(drizzle(pg, { schema }));
     await migrate(db, { migrationsFolder: "migrations-postgres" });
     cached = db;
     return db;

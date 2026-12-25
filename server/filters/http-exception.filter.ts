@@ -1,23 +1,27 @@
 import {
+    BadRequestException,
     ExceptionFilter,
     Catch,
     ArgumentsHost,
     HttpException,
     HttpStatus,
     Logger,
+    NotFoundException,
 } from "@nestjs/common";
 import { Request, Response } from "express";
 import { randomUUID } from "crypto";
 import { DuplicateKeyError, NotImplementedError } from "../database/errors";
+import { isUuidSyntaxError } from "../database/postgres/invalid-uuid";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
     private readonly logger = new Logger(AllExceptionsFilter.name);
 
-    catch(exception: unknown, host: ArgumentsHost) {
+    catch(thrown: unknown, host: ArgumentsHost) {
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
         const request = ctx.getRequest<Request>();
+        const exception = this.withInvalidIdMapped(thrown, request);
 
         const requestId =
             (request as any).requestId ||
@@ -127,7 +131,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
             } | Status: ${status} | RequestId: ${requestId} | Error: ${errorMessage} | Context: ${JSON.stringify(
                 diagnostics
             )}`,
-            exception instanceof Error ? exception.stack : ""
+            thrown instanceof Error ? thrown.stack : ""
         );
 
         // Sanitize response message to prevent stack trace / XSS exposure
@@ -164,5 +168,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
                 message: safeMessage,
             });
         }
+    }
+
+    /** A malformed id that reached a uuid column (Postgres) is a bad request. */
+    private withInvalidIdMapped(thrown: unknown, request: Request): unknown {
+        if (!isUuidSyntaxError(thrown)) return thrown;
+        return request.originalUrl?.startsWith("/api")
+            ? new BadRequestException("Invalid id")
+            : new NotFoundException();
     }
 }
