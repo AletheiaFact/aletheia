@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { ClientSession, Model, Types, isValidObjectId } from "mongoose";
+import { ClientSession, FilterQuery, Model, Types, isValidObjectId } from "mongoose";
 import {
     History,
     HistoryDocument,
@@ -9,13 +9,19 @@ import {
 } from "./schemas/history.schema";
 import {
     AfterAndBeforeType,
-    HistoryItem,
+    HistoryEntry,
     HistoryQuery,
     HistoryResponse,
     IHideableContent,
     PerformedBy,
 } from "../types/history.interfaces";
 import { HEX24_REGEX } from "../../util/regex.util";
+import {
+    canHaveHideDescription,
+    hideDescription,
+    historyPagination,
+    LATEST_HIDE_QUERY,
+} from "../shared/history.rules";
 import type { IHistoryService } from "../../interfaces/history.service.interface";
 
 @Injectable()
@@ -89,9 +95,9 @@ export class MongoHistoryService implements IHistoryService {
      * @returns Returns a new history document to database
      */
     async createHistory(
-        data: Partial<HistoryDocument>,
+        data: HistoryEntry | Partial<HistoryDocument>,
         session?: ClientSession
-    ): Promise<HistoryDocument> {
+    ): Promise<HistoryDocument & { _id: Types.ObjectId }> {
         const newHistory = new this.HistoryModel(data);
         return newHistory.save(session ? { session } : undefined);
     }
@@ -101,11 +107,10 @@ export class MongoHistoryService implements IHistoryService {
         targetModel: TargetModel,
         query: HistoryQuery
     ): Promise<HistoryResponse> {
-        const page = Math.max(Number(query.page) || 0, 0);
-        const pageSize = Math.max(Number(query.pageSize) || 10, 1);
-        const order = query.order === "desc" ? -1 : 1;
+        const { page, pageSize, descending } = historyPagination(query);
+        const order = descending ? -1 : 1;
 
-        const mongoQuery: HistoryItem = {
+        const mongoQuery: FilterQuery<HistoryDocument> = {
             targetId: new Types.ObjectId(targetId),
             targetModel,
         };
@@ -204,20 +209,15 @@ export class MongoHistoryService implements IHistoryService {
         content: IHideableContent,
         target: TargetModel
     ) {
-        if (!content?._id || !content?.isHidden) {
+        if (!canHaveHideDescription(content)) {
             return "";
         }
         const { history } = await this.getHistoryForTarget(
             content._id,
             target,
-            {
-                page: 0,
-                pageSize: 1,
-                order: "desc",
-                type: [HistoryType.Hide],
-            }
+            LATEST_HIDE_QUERY
         );
 
-        return history[0]?.details?.after?.description || "";
+        return hideDescription(history);
     }
 }

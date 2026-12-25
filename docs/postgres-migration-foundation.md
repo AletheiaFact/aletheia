@@ -498,6 +498,8 @@ delete the now-trivial type-tests; update CLAUDE.md.
 
 **Merging is not cutting over.** A phase merges dark (§5 gate); a deployment flips `DB_TYPE` only when: all modules that deployment uses are past their gate; parity diff rate = 0 on its real data over the observation window; row counts reconciled; perf gates green; rollback rehearsed on a staging clone; runbook exists.
 
+**Gate — audit history:** no deployment flips before the Postgres services write the same `history` rows as the Mongo ones. `HistoryService` is ported, but personality, claim, image and verification-request do not call it yet, and nothing fails to point it out. The PRs of this series that complete those services add the writes; each one's contract spec compares the rows on both backends.
+
 **Strategy A — downtime cutover (default):** freeze writes → export Mongo → run migrations + backfill → verify counts/parity → flip `DB_TYPE=postgres` → smoke → unfreeze. Rollback: flip back, <5 min, Mongo untouched.
 
 **Strategy B — expand/contract zero-downtime (for SLA deployments):** dual-write (Mongo authoritative, PG best-effort) → idempotent backfill → shadow-read with diff logging until diff = 0 → flip authoritative reads → observation window → stop Mongo writes. Rollback at any stage: repoint authoritative to Mongo. The dual-write shim + shadow-read differ are built once in Phase 1 and reused.

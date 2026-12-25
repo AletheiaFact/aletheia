@@ -1,6 +1,6 @@
-import { M2M } from "../../entities/m2m.entity";
-import { HistoryType, TargetModel } from "../mongo/schemas/history.schema";
-import { Types } from "mongoose";
+import type { M2M } from "../../entities/m2m.entity";
+import type { EntityRef } from "../../interfaces/entity-ref.type";
+import type { HistoryType, TargetModel } from "./history.enums";
 
 interface HistoryParams {
     targetId: string;
@@ -20,22 +20,34 @@ interface HistoryResponse {
     page: number;
     pageSize: number;
 }
-interface HistoryItem {
-    _id?: string;
-    targetId: Types.ObjectId;
-    targetModel: TargetModel;
-    user?: PerformedBy;
-    type?: HistoryType | { $in: HistoryType[] };
-    details?: HistoryDetails;
-    date?: Date | string;
-}
 
-type PerformedBy = Types.ObjectId | Types.ObjectId[] | M2M | string | null;
+/** Internal user id(s), an M2M client, a chatbot id, or nobody. */
+type PerformedBy = EntityRef | EntityRef[] | M2M | null | undefined;
+
 interface HistoryDetails {
     after: AfterAndBeforeType | null;
     before?: AfterAndBeforeType | null;
 }
 type AfterAndBeforeType = Record<string, any>;
+
+/** What getHistoryParams builds and createHistory stores. */
+interface HistoryEntry {
+    targetId: EntityRef;
+    targetModel: TargetModel;
+    user: PerformedBy;
+    type: HistoryType;
+    details: HistoryDetails;
+    date: Date;
+}
+
+/** A stored entry. `user` is `{ _id, name }` when it is a known user. */
+interface HistoryItem extends Omit<HistoryEntry, "user"> {
+    _id: EntityRef;
+    user?: PerformedBy | { _id: EntityRef; name: string };
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
 interface IHideableContent {
     _id?: string;
     isHidden?: boolean;
@@ -46,8 +58,9 @@ export type {
     HistoryParams,
     HistoryQuery,
     HistoryResponse,
+    HistoryEntry,
     HistoryItem,
     PerformedBy,
     AfterAndBeforeType,
-    IHideableContent
+    IHideableContent,
 };

@@ -33,6 +33,7 @@ import { escapeRegex } from "../../util/regex.util";
 import { toError } from "../../util/error-handling";
 import { CreatePersonalityDTO } from "../dto/create-personality.dto";
 import type { IHistoryService } from "../../interfaces/history.service.interface";
+import { visibilityChange } from "../../history/shared/history.rules";
 import type { IClaimReviewService } from "../../interfaces/claim-review.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
@@ -544,14 +545,13 @@ export class MongoPersonalityService {
             isHidden,
         };
 
-        const before = { isHidden: !isHidden };
-        const after = isHidden ? { isHidden, description } : { isHidden };
+        const { type, after, before } = visibilityChange(isHidden, description);
 
         const history = this.historyService.getHistoryParams(
             newPersonality._id,
             TargetModel.Personality,
             this.req.user?._id,
-            isHidden ? HistoryType.Hide : HistoryType.Unhide,
+            type,
             after,
             before
         );

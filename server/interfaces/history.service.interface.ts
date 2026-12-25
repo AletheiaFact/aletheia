@@ -1,12 +1,12 @@
 import type { EntityRef } from "./entity-ref.type";
-import type {
-    TargetModel,
-    HistoryType,
-} from "../history/mongo/schemas/history.schema";
+import type { TargetModel, HistoryType } from "../history/types/history.enums";
 import type {
     PerformedBy,
     AfterAndBeforeType,
+    HistoryEntry,
+    HistoryItem,
     HistoryQuery,
+    HistoryResponse,
     IHideableContent,
 } from "../history/types/history.interfaces";
 
@@ -19,16 +19,17 @@ export type IHistoryService = {
         type: HistoryType,
         latestChange: AfterAndBeforeType | null,
         previousChange?: AfterAndBeforeType | null
-    ): any;
-    createHistory(data: any, session?: unknown): Promise<any>;
+    ): HistoryEntry;
+    /** `session` is the caller's transaction handle, in the backend's own type. */
+    createHistory(data: HistoryEntry, session?: unknown): Promise<HistoryItem>;
     getHistoryForTarget(
         targetId: string,
         targetModel: TargetModel,
         query: HistoryQuery
-    ): Promise<any>;
-    scrubUserReferences(userId: EntityRef): Promise<any>;
+    ): Promise<HistoryResponse>;
+    scrubUserReferences(userId: EntityRef): Promise<{ modifiedCount: number }>;
     getDescriptionForHide(
         content: IHideableContent,
         target: TargetModel
-    ): Promise<any>;
+    ): Promise<string>;
 };

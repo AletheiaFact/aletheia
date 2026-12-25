@@ -163,8 +163,8 @@ export class PostgresVerificationRequestService
         private readonly embeddingsProvider: EmbeddingsProvider
     ) {}
 
-    // History writes are deferred until HistoryService ports (Phase 6), as on
-    // personality — docs/postgres-migration-foundation.md §7.
+    // No history entries yet: a later PR of this series writes them, and they
+    // are a gate before cutover (docs/postgres-migration-foundation.md §8).
 
     private toEntity(
         row: VerificationRequestRow,

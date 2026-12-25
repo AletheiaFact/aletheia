@@ -40,6 +40,7 @@ import {
 import { toError } from "../../util/error-handling";
 import type { IStateEventService } from "../../interfaces/state-event.service.interface";
 import type { IHistoryService } from "../../interfaces/history.service.interface";
+import { visibilityChange } from "../../history/shared/history.rules";
 import type { IClaimReviewService } from "../../interfaces/claim-review.service.interface";
 import type { IReviewTaskService } from "../../interfaces/review-task.service.interface";
 
@@ -548,14 +549,16 @@ export class MongoClaimService implements IClaimService {
                 throw new NotFoundException("Claim not found");
             }
 
-            const before = { isHidden: !isHidden };
-            const after = isHidden ? { isHidden, description } : { isHidden };
+            const { type, after, before } = visibilityChange(
+                isHidden,
+                description
+            );
 
             const history = this.historyService.getHistoryParams(
                 claim._id,
                 TargetModel.Claim,
                 this.req.user?._id,
-                isHidden ? HistoryType.Hide : HistoryType.Unhide,
+                type,
                 after,
                 before
             );
