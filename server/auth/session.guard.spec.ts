@@ -6,6 +6,8 @@ import { FrontendApi } from "@ory/client";
 import { ORY_REQUEST_TIMEOUT_MS, SessionGuard } from "./session.guard";
 import { TokenIdentityService } from "./token-identity.service";
 import OryService from "./ory/ory.service";
+import dbConfig from "../config/db.config";
+import { legacyIdToUuid } from "../database/postgres/legacy-id";
 import {
     createMockSession,
     mockUsersService,
@@ -123,7 +125,7 @@ describe("SessionGuard", () => {
 
     const setupDefaultUserMock = () => {
         usersService.getById.mockResolvedValue({
-            _id: "mongo-user-id-123",
+            _id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
             name: "Test User",
             role: { main: Roles.Regular },
         });
@@ -142,7 +144,7 @@ describe("SessionGuard", () => {
             expect(result).toBe(true);
             expect(request.user).toEqual(
                 expect.objectContaining({
-                    _id: "mongo-user-id-123",
+                    _id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
                     isM2M: false,
                     role: { main: Roles.Regular },
                 })
@@ -151,14 +153,14 @@ describe("SessionGuard", () => {
 
         it("should set correct user properties from session identity", async () => {
             usersService.getById.mockResolvedValue({
-                _id: "admin-user-id",
+                _id: "5f0f7c52-6c0e-4c57-9d3e-000000000002",
                 name: "Admin User",
                 role: { main: Roles.Admin },
             });
             const session = createMockSession({
                 traits: {
                     role: { main: Roles.Admin },
-                    user_id: "admin-user-id",
+                    user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000002",
                 },
             });
             mockToSession.mockResolvedValue({ data: session });
@@ -173,8 +175,12 @@ describe("SessionGuard", () => {
 
             expect(result).toBe(true);
             expect(request.user).toBeDefined();
-            expect(request.user._id).toBe("admin-user-id");
-            expect(request.user.id).toBe("admin-user-id");
+            expect(request.user._id).toBe(
+                "5f0f7c52-6c0e-4c57-9d3e-000000000002"
+            );
+            expect(request.user.id).toBe(
+                "5f0f7c52-6c0e-4c57-9d3e-000000000002"
+            );
             expect(request.user.role).toEqual({ main: Roles.Admin });
         });
     });
@@ -203,7 +209,7 @@ describe("SessionGuard", () => {
             );
             expect(request.user).toEqual(
                 expect.objectContaining({
-                    _id: "mongo-user-id-123",
+                    _id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
                     isM2M: false,
                 })
             );
@@ -528,5 +534,66 @@ describe("SessionGuard", () => {
             expect(response.redirect).toHaveBeenCalledWith("/login");
             expect(result).toBe(false);
         });
+    });
+
+    describe("user_id trait on Postgres", () => {
+        const LEGACY_ID = "507f1f77bcf86cd799439011";
+        const backend = dbConfig.type;
+        beforeEach(() => {
+            dbConfig.type = "postgres";
+        });
+        afterEach(() => {
+            dbConfig.type = backend;
+        });
+
+        it("looks up and exposes the uuid of a legacy ObjectId", async () => {
+            const uuid = legacyIdToUuid(LEGACY_ID);
+            usersService.getById.mockResolvedValue({ _id: uuid });
+            mockToSession.mockResolvedValue({
+                data: createMockSession({
+                    traits: {
+                        user_id: LEGACY_ID,
+                        role: { main: Roles.Reviewer },
+                    },
+                }),
+            });
+            const { context, request } = createMockContext();
+
+            expect(await guard.canActivate(context)).toBe(true);
+            expect(usersService.getById).toHaveBeenCalledWith(uuid);
+            expect(request.user).toMatchObject({
+                _id: uuid,
+                id: uuid,
+                role: { main: Roles.Reviewer },
+            });
+        });
+
+        it.each([undefined, null, "", "admin", "507f1f77", { $ne: null }])(
+            "logs out and never sets a user for the id %j",
+            async (user_id) => {
+                vi.spyOn(guard["logger"], "error").mockImplementation(
+                    () => undefined
+                );
+                // Even if a lookup would answer with someone.
+                usersService.getById.mockResolvedValue({ _id: "someone" });
+                mockToSession.mockResolvedValue({
+                    data: createMockSession({
+                        traits: { user_id, role: { main: Roles.Admin } },
+                    }),
+                });
+                const { context, request, response } = createMockContext(
+                    "ory_session=abc",
+                    false,
+                    "/admin"
+                );
+
+                expect(await guard.canActivate(context)).toBe(false);
+                expect(usersService.getById).not.toHaveBeenCalled();
+                expect(request.user).toBeUndefined();
+                expect(response.redirect).toHaveBeenCalledWith(
+                    "/signup-invite"
+                );
+            }
+        );
     });
 });

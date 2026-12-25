@@ -11,6 +11,7 @@ import { BaseGuard } from "./base.guard";
 import { Reflector } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
 import { toError } from "../util/error-handling";
+import { resolveIdentityUserId } from "./identity-user-id";
 import { TokenIdentityService } from "./token-identity.service";
 import type { IUsersService } from "../interfaces/users.service.interface";
 
@@ -193,13 +194,17 @@ export class SessionGuard extends BaseGuard {
                     );
                 }
 
-                const mongoUserId = session?.identity?.traits?.user_id;
+                const traitUserId = session?.identity?.traits?.user_id;
                 try {
-                    await this.usersService.getById(mongoUserId);
+                    const userId = resolveIdentityUserId(traitUserId);
+                    if (!userId) {
+                        throw new Error("The identity names no valid user id");
+                    }
+                    await this.usersService.getById(userId);
                 } catch (error) {
                     const err = toError(error);
 
-                    this.logger.error(`User not found for ID: ${mongoUserId}`);
+                    this.logger.error(`User not found for ID: ${traitUserId}`);
                     this.logger.error(err.message, err.stack);
 
                     await this.logoutUser(ory, request);

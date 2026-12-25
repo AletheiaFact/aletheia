@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Configuration, OAuth2Api } from "@ory/client";
+import { resolveIdentityUserId } from "./identity-user-id";
 import OryService from "./ory/ory.service";
 import { toError } from "../util/error-handling";
 
@@ -61,10 +62,11 @@ export class TokenIdentityService {
     }
 
     buildIdentityUser(traits: any, state?: string): AuthenticatedUser {
+        const userId = resolveIdentityUserId(traits.user_id);
         return {
             isM2M: false,
-            _id: traits.user_id,
-            id: traits.user_id,
+            _id: userId,
+            id: userId,
             role: traits.role,
             status: state,
         };
@@ -121,6 +123,11 @@ export class TokenIdentityService {
             this.logger.warn("Bearer identity is not active");
             return null;
         }
-        return this.buildIdentityUser(traits, identity.state);
+        const user = this.buildIdentityUser(traits, identity.state);
+        if (!user._id) {
+            this.logger.warn("Bearer identity names no valid user id");
+            return null;
+        }
+        return user;
     }
 }

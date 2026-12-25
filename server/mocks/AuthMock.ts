@@ -11,7 +11,7 @@ export const createMockSession = (overrides: any = {}) => ({
         id: "ory-identity-id",
         state: "active",
         traits: {
-            user_id: "mongo-user-id-123",
+            user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
             email: "test@aletheia.org",
             role: { main: Roles.Regular },
             app_affiliation: "aletheia",
@@ -82,7 +82,7 @@ export const mockOryService = () => ({
  */
 export const mockUsersService = () => ({
     getById: vi.fn<() => Promise<any>>().mockResolvedValue({
-        _id: "mongo-user-id-123",
+        _id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
         name: "Test User",
         role: { main: Roles.Regular },
     }),

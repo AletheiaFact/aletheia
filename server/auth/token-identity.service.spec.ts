@@ -2,6 +2,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { TokenIdentityService } from "./token-identity.service";
 import OryService from "./ory/ory.service";
+import dbConfig from "../config/db.config";
+import { legacyIdToUuid } from "../database/postgres/legacy-id";
 
 const mockIntrospect = vi.hoisted(() => vi.fn());
 vi.mock("@ory/client", () => ({
@@ -69,7 +71,7 @@ describe("TokenIdentityService", () => {
             id: "id-9",
             state: "active",
             traits: {
-                user_id: "u9",
+                user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000009",
                 role: { main: "admin" },
                 app_affiliation: "aletheia",
             },
@@ -78,8 +80,8 @@ describe("TokenIdentityService", () => {
         expect(mockGetIdentity).toHaveBeenCalledWith("id-9");
         expect(user).toEqual({
             isM2M: false,
-            _id: "u9",
-            id: "u9",
+            _id: "5f0f7c52-6c0e-4c57-9d3e-000000000009",
+            id: "5f0f7c52-6c0e-4c57-9d3e-000000000009",
             role: { main: "admin" },
             status: "active",
         });
@@ -142,7 +144,7 @@ describe("TokenIdentityService", () => {
             id: "id-3",
             state: "active",
             traits: {
-                user_id: "u3",
+                user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000003",
                 role: { main: "admin" },
                 app_affiliation: "other",
             },
@@ -161,12 +163,15 @@ describe("TokenIdentityService", () => {
         mockGetIdentity.mockResolvedValue({
             id: "id-4",
             state: "active",
-            traits: { user_id: "u4", role: { main: "admin" } },
+            traits: {
+                user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000004",
+                role: { main: "admin" },
+            },
         });
         expect(await service.resolveBearerToken("x")).toEqual({
             isM2M: false,
-            _id: "u4",
-            id: "u4",
+            _id: "5f0f7c52-6c0e-4c57-9d3e-000000000004",
+            id: "5f0f7c52-6c0e-4c57-9d3e-000000000004",
             role: { main: "admin" },
             status: "active",
         });
@@ -180,13 +185,32 @@ describe("TokenIdentityService", () => {
             id: "id-5",
             state: "inactive",
             traits: {
-                user_id: "u5",
+                user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000005",
                 role: { main: "admin" },
                 app_affiliation: "aletheia",
             },
         });
         expect(await service.resolveBearerToken("x")).toBeNull();
     });
+
+    it.each([undefined, null, ""])(
+        "returns null when the identity has user_id %j",
+        async (user_id) => {
+            mockIntrospect.mockResolvedValue({
+                data: { active: true, client_id: "mcp", sub: "id-9" },
+            });
+            mockGetIdentity.mockResolvedValue({
+                id: "id-9",
+                state: "active",
+                traits: {
+                    user_id,
+                    role: { main: "admin" },
+                    app_affiliation: "aletheia",
+                },
+            });
+            expect(await service.resolveBearerToken("x")).toBeNull();
+        }
+    );
 
     it("isAffiliationValid: enforces the configured value, and is not enforced when unset", () => {
         // config app_affiliation === "aletheia"
@@ -207,15 +231,57 @@ describe("TokenIdentityService", () => {
     it("buildIdentityUser shapes the session/user object", () => {
         expect(
             service.buildIdentityUser(
-                { user_id: "u1", role: { main: "reviewer" } },
+                {
+                    user_id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
+                    role: { main: "reviewer" },
+                },
                 "active"
             )
         ).toEqual({
             isM2M: false,
-            _id: "u1",
-            id: "u1",
+            _id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
+            id: "5f0f7c52-6c0e-4c57-9d3e-000000000001",
             role: { main: "reviewer" },
             status: "active",
         });
+    });
+
+    describe("user_id trait on Postgres", () => {
+        const LEGACY_ID = "507f1f77bcf86cd799439011";
+        const backend = dbConfig.type;
+        beforeEach(() => {
+            dbConfig.type = "postgres";
+            mockIntrospect.mockResolvedValue({
+                data: { active: true, client_id: "mcp", sub: "id-1" },
+            });
+        });
+        afterEach(() => {
+            dbConfig.type = backend;
+        });
+        const identityWith = (user_id: unknown) =>
+            mockGetIdentity.mockResolvedValue({
+                id: "id-1",
+                state: "active",
+                traits: {
+                    user_id,
+                    role: { main: "admin" },
+                    app_affiliation: "aletheia",
+                },
+            });
+
+        it("resolves a legacy ObjectId to the uuid of the backfilled user", async () => {
+            identityWith(LEGACY_ID);
+            const user = await service.resolveBearerToken("x");
+            expect(user?._id).toBe(legacyIdToUuid(LEGACY_ID));
+            expect(user?.id).toBe(user?._id);
+        });
+
+        it.each(["u1", "507f1f77", { $ne: null }])(
+            "denies the malformed id %j",
+            async (id) => {
+                identityWith(id);
+                expect(await service.resolveBearerToken("x")).toBeNull();
+            }
+        );
     });
 });

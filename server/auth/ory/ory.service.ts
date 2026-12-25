@@ -20,11 +20,14 @@ export default class OryService {
     /**
      * Kratos' admin PUT replaces the whole traits object, so every update must
      * send the full set — a trait left out is erased on the identity.
+     *
+     * A user backfilled from Mongo keeps the ObjectId in `user_id`: Postgres
+     * resolves it (resolveIdentityUserId), and a rollback to Mongo needs it.
      */
     private buildTraits(user: any, role?: Record<string, any>) {
         return {
             email: user.email,
-            user_id: String(user._id),
+            user_id: String(user.legacyObjectId ?? user._id),
             app_affiliation: this.app_affiliation,
             role: role ?? user.role ?? { main: Roles.Regular },
         };

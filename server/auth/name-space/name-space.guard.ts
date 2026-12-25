@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Configuration, FrontendApi } from "@ory/client";
+import { resolveIdentityUserId } from "../identity-user-id";
 import type { INameSpaceService } from "../../interfaces/name-space.service.interface";
 
 @Injectable({ scope: Scope.REQUEST })
@@ -37,7 +38,9 @@ export class NameSpaceGuard implements CanActivate {
                 oryConfig
             ).toSession({ cookie });
 
-            const user_id = session.identity?.traits?.user_id;
+            const userId = resolveIdentityUserId(
+                session.identity?.traits?.user_id
+            );
             const namespace = await this.nameSpaceService.findOne({
                 slug: namespaceSlug,
             });
@@ -46,9 +49,12 @@ export class NameSpaceGuard implements CanActivate {
                 throw new NotFoundException();
             }
 
-            const userHasAccess = namespace.users.some(
-                (user: any) => user._id.toString() === user_id
-            );
+            // `users` holds ids: ObjectIds on Mongo, uuid strings on Postgres.
+            const userHasAccess =
+                !!userId &&
+                namespace.users.some(
+                    (user: any) => String(user?._id ?? user) === userId
+                );
             if (!userHasAccess) {
                 throw new UnauthorizedException();
             }
