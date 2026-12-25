@@ -89,6 +89,19 @@ Rationale: Mongo has zero referential integrity today (`management/` cascades in
 - Tenant-scoped tables get `name_space text not null default 'main'` + composite indexes `(name_space, <lookup-col>)`. Personality is **global** (its Mongo schema has no `nameSpace`) — record per module which applies.
 - The `toEntity()` boundary mapper is the only place rows become API entities; it exposes `_id` (Mongo-parity alias the frontend reads) alongside `id`. Never return a raw row cast `as I<Entity>`.
 
+**Amendment — remaining tables land together (migration `0010_remaining_modules`).** The tables of phases 2b to 9 were designed in one pass from the Mongo schemas, before their services. Evidence: the modules read each other's tables (claim enrichment needs claim-review and review-task, events need organization, topic and claim-review), and parallel ports would otherwise each generate a conflicting drizzle snapshot. Service ports still land one module per MR. Shape decisions:
+
+| Table | Decision |
+|---|---|
+| `app_user` | `user` is a reserved word |
+| `history` | the Mongo `user` is a mixed value: an internal user lands in `user_id`, anything else (a list of users, an M2M client, a chatbot id) in `performed_by` jsonb |
+| `debate_transcript_turn`, `event_participant` | embedded arrays in Mongo, child tables here: approving one turn must not rewrite the others, and references stay indexed `uuid` columns (D3) |
+| `review_task` | `machine` stays one jsonb snapshot, with GIN indexes on `value` and on `context.reviewData` |
+| `wikidata_cache` | Postgres has no TTL index: expiry is a predicate on `created_at`; not backfilled |
+| `editor` | jsonb content. **Yjs documents are not stored on either backend** (`yjs.gateway.ts` keeps them in memory), so Phase 9 has no CRDT data to move |
+| `debate_transcript_turn` | `(debate_id, external_id)` is unique where `external_id` is set: on Mongo the turns are pushed in one write to one document, so two requests cannot add the same turn; the port answers the violation with the same 409. Check the source data for repeated ids before the backfill |
+| `review_task` | `state_history` and `stage_durations` (#2492) are jsonb and left out of `reviewTaskColumns`, the columns a read selects |
+
 ### Error taxonomy (backend-neutral)
 
 All driver errors are mapped to neutral errors in `server/database/errors.ts` at the service boundary; controllers only catch neutral types:
