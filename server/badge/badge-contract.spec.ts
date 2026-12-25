@@ -9,6 +9,8 @@ import {
     resetTestBadges,
     stopTestMongo,
 } from "../tests/mongo-contract-setup";
+import { accountBackends } from "../tests/account-backends";
+import { WireRecorder } from "../tests/wire";
 import { getTestDrizzle, resetTestDrizzle } from "../tests/postgres-setup";
 
 type Backend = "postgres" | "mongodb";
@@ -49,13 +51,17 @@ const backends: Array<{
     },
 ];
 
+const parity = new WireRecorder();
+
 afterAll(async () => {
     await stopTestMongo();
+    expect(parity.incomplete()).toEqual([]);
+    parity.assertAll();
 });
 
 describe.each(backends)(
     "badge contract: $name",
-    ({ setup, makeImageId, makeMissingId }) => {
+    ({ name, setup, makeImageId, makeMissingId }) => {
         let service: IBadgeService;
 
         beforeEach(async () => {
@@ -78,6 +84,7 @@ describe.each(backends)(
                 expect(created.description).toBe("Verified 10 claims");
                 expect(String(created.image)).toBe(body.image._id);
                 expect(created.createdAt).toBeInstanceOf(Date);
+                parity.record("create", name, created);
             });
 
             it("ignores created_at and users from the request body", async () => {
@@ -99,6 +106,7 @@ describe.each(backends)(
                 const found = await service.getById(idOf(created));
                 expect(idOf(found)).toBe(idOf(created));
                 expect(found.name).toBe("Fact-checker");
+                parity.record("getById", name, found);
             });
 
             it("returns null for a missing id", async () => {
@@ -120,6 +128,7 @@ describe.each(backends)(
                 expect(updated.name).toBe("Reviewer");
                 expect(updated.description).toBe("Reviewed 5 claims");
                 expect(String(updated.image)).toBe(newImageId);
+                parity.record("update", name, updated);
 
                 const found = await service.getById(idOf(created));
                 expect(found.name).toBe("Reviewer");
@@ -148,5 +157,44 @@ describe.each(backends)(
                 expect(result).toBeNull();
             });
         });
+    }
+);
+
+describe.each(accountBackends)(
+    "badge listAll contract: $name",
+    ({ name, setup, makeMissingId }) => {
+        it("lists badges with their image and the ids of their holders", async () => {
+            const stack = await setup();
+            const image = await stack.seedImage();
+            const first = await stack.seedBadge("First", image);
+            const second = await stack.seedBadge("Second", image);
+            await stack.seedBadge("Broken image", makeMissingId());
+            const ana = await stack.seedUser({
+                name: "Ana",
+                badges: [first, second],
+            });
+            const bia = await stack.seedUser({ name: "Bia", badges: [first] });
+
+            const badges: any[] = await stack.badges.listAll();
+
+            expect(badges.map((b) => b.name)).toEqual([
+                "First",
+                "Second",
+                "Broken image",
+            ]);
+            expect(badges[0].users.map((u: any) => String(u._id))).toEqual([
+                ana,
+                bia,
+            ]);
+            // The endpoint is public: ids only, no other user field.
+            expect(Object.keys(badges[0].users[0])).toEqual(["_id"]);
+            expect(badges[1].users).toHaveLength(1);
+            expect(badges[0].image.content).toBe(
+                "https://example.org/badge.png"
+            );
+            expect(badges[2].image ?? null).toBeNull();
+            expect(badges[2].users).toEqual([]);
+            parity.record("listAll", name, badges);
+        }, 60_000);
     }
 );
