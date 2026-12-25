@@ -18,6 +18,15 @@ series, "keep links with a Mongo ObjectId working". No route may use
 | NUL (`\u0000`) in text, text[] or jsonb | stored | removed on write | Postgres cannot store it |
 | unpaired surrogate (e.g. an emoji cut by `substring`) in jsonb | stored as U+FFFD | stored as U+FFFD | jsonb rejects the escape; same result as Mongo |
 
+## Name-spaces
+
+| Behavior | Mongo (authoritative) | Postgres | Why |
+|---|---|---|---|
+| `update` return value | pre-update document | updated entity | callers ignore it |
+| `findOne(match)` | any filter | `slug` and `_id`; others or empty 501 | only live shapes |
+| duplicate slugs (not unique on either) | natural order | oldest (`created_at`, `id`) | deterministic |
+| Novu topic key and subscriber ids of a backfilled row | the ObjectIds | the uuids, so Novu does not know them until they are recreated | **cutover step, before the site reopens**: a command recreates every subscriber and namespace topic under the new ids without sending anything (it comes with the backfill, in a later PR of this series). Callers of `POST api/daily-report/topic/:topic/send/:nameSpace` switch to the new key. Per-user preferences and old notifications stay with the old subscriber: to be decided before the cutover |
+
 ## History, state events, tracking, Wikidata cache
 
 | Behavior | Mongo (authoritative) | Postgres | Why |

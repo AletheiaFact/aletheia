@@ -1,10 +1,15 @@
-import { Injectable, BadRequestException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Model, Types, isValidObjectId } from "mongoose";
 import { NameSpaceDocument, NameSpace } from "./schemas/name-space.schema";
 import { InjectModel } from "@nestjs/mongoose";
 import { UpdateNameSpaceDTO } from "../dto/update-name-space.dto";
 import { NotificationService } from "../../../notifications/notifications.service";
 import type { INameSpaceService } from "../../../interfaces/name-space.service.interface";
+import {
+    assertNameSpaceId,
+    createNameSpaceTopic,
+    ensureTopicAndSubscribers,
+} from "../shared/name-space.rules";
 
 @Injectable()
 export class MongoNameSpaceService implements INameSpaceService {
@@ -19,23 +24,14 @@ export class MongoNameSpaceService implements INameSpaceService {
     }
 
     findByUser(userId: string) {
-        this.validateObjectId(userId, "User ID");
+        assertNameSpaceId(userId, "User ID", isValidObjectId);
         return this.NameSpaceModel.find({ users: { $eq: userId } }).exec();
     }
 
     async create(nameSpace: any) {
         const newNameSpace = await new this.NameSpaceModel(nameSpace).save();
 
-        await this.notificationService.createTopic(
-            newNameSpace._id,
-            newNameSpace.name
-        );
-        if (newNameSpace.users.length > 0) {
-            await this.notificationService.addTopicSubscriber(
-                newNameSpace._id,
-                newNameSpace.users as any
-            );
-        }
+        await createNameSpaceTopic(this.notificationService, newNameSpace);
         return newNameSpace;
     }
 
@@ -43,15 +39,10 @@ export class MongoNameSpaceService implements INameSpaceService {
         id: string,
         newNameSpace: UpdateNameSpaceDTO
     ): Promise<NameSpaceDocument | null> {
-        const isNameSpaceTopic = await this.notificationService.getTopic(
-            newNameSpace._id
-        );
-
-        await this.ensureTopicAndSubscribers(
+        await ensureTopicAndSubscribers(
+            this.notificationService,
             id,
-            newNameSpace.name ?? "",
-            newNameSpace.users ?? [],
-            isNameSpaceTopic
+            newNameSpace
         );
 
         const { _id, name, users, ...safeFields } = newNameSpace;
@@ -61,41 +52,12 @@ export class MongoNameSpaceService implements INameSpaceService {
         );
     }
 
-    async ensureTopicAndSubscribers(
-        namespaceId: any,
-        namespaceName: string,
-        users: any[],
-        isNameSpaceTopic: any
-    ) {
-        if (!isNameSpaceTopic) {
-            await this.notificationService.createTopic(
-                namespaceId,
-                namespaceName
-            );
-        }
-        await this.notificationService.addTopicSubscriber(namespaceId, users);
-    }
-
     findOne(match: Record<string, any>): Promise<NameSpaceDocument | null> {
         return this.NameSpaceModel.findOne(match).exec();
     }
 
     getById(_id: string) {
-        this.validateObjectId(_id, "ID");
+        assertNameSpaceId(_id, "ID", isValidObjectId);
         return this.NameSpaceModel.findById(_id).exec();
-    }
-
-    private validateObjectId(id: string, fieldName: string): void {
-        if (!id || typeof id !== "string") {
-            throw new BadRequestException(
-                `${fieldName} must be a non-empty string`
-            );
-        }
-
-        if (!isValidObjectId(id)) {
-            throw new BadRequestException(
-                `Invalid ${fieldName.toLowerCase()} format`
-            );
-        }
     }
 }
