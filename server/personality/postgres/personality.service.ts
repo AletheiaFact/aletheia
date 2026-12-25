@@ -346,9 +346,8 @@ export class PostgresPersonalityService implements IPersonalityService {
         isHidden: boolean,
         _description: string
     ) {
-        // History writes are deferred until HistoryService is ported (see
-        // docs/postgres-migration-foundation.md §7 — added back in the phase
-        // that ports HistoryService).
+        // No history entry yet: a later PR of this series writes it, and it
+        // is a gate before cutover (docs/postgres-migration-foundation.md §8).
         const patch: Record<string, any> = { isHidden, updatedAt: new Date() };
         const [row] = await this.db
             .update(personality)

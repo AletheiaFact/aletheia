@@ -23,8 +23,9 @@ import { toImageEntity } from "../../../postgres/content.entity";
 import { imageFromUpload } from "../../../shared/image.rules";
 import { withReportClassification } from "../../../../report/shared/report.rules";
 
-// History writes on create are deferred until history ports (Phase 6), as
-// for claim; the service is therefore not request-scoped.
+// No history entry on create yet: a later PR of this series writes it, and it
+// is a gate before cutover (docs/postgres-migration-foundation.md §8).
+// Until then the service needs no request and is not request-scoped.
 @Injectable()
 export class PostgresImageService implements IImageService {
     private readonly logger = new Logger(PostgresImageService.name);

@@ -1,5 +1,5 @@
 {
-  "id": "c36b7c99-2d99-41a6-9ee4-80cc701751af",
+  "id": "f0830aae-b40a-4e2e-a5c5-ef9eb8a316a0",
   "prevId": "d39e4996-6c27-4d73-a518-83d9a1ede4db",
   "version": "7",
   "dialect": "postgresql",
@@ -3998,6 +3998,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "state_history": {
+          "name": "state_history",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stage_durations": {
+          "name": "stage_durations",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "is_deleted": {
           "name": "is_deleted",
           "type": "boolean",
@@ -5024,8 +5036,8 @@
           "method": "btree",
           "with": {}
         },
-        "debate_transcript_turn_external_id_idx": {
-          "name": "debate_transcript_turn_external_id_idx",
+        "debate_transcript_turn_external_id_uq": {
+          "name": "debate_transcript_turn_external_id_uq",
           "columns": [
             {
               "expression": "debate_id",
@@ -5040,7 +5052,8 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
+          "where": "\"debate_transcript_turn\".\"external_id\" IS NOT NULL",
           "concurrently": false,
           "method": "btree",
           "with": {}

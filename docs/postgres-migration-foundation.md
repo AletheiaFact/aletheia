@@ -99,6 +99,8 @@ Rationale: Mongo has zero referential integrity today (`management/` cascades in
 | `review_task` | `machine` stays one jsonb snapshot, with GIN indexes on `value` and on `context.reviewData` |
 | `wikidata_cache` | Postgres has no TTL index: expiry is a predicate on `created_at`; not backfilled |
 | `editor` | jsonb content. **Yjs documents are not stored on either backend** (`yjs.gateway.ts` keeps them in memory), so Phase 9 has no CRDT data to move |
+| `debate_transcript_turn` | `(debate_id, external_id)` is unique where `external_id` is set: on Mongo the turns are pushed in one write to one document, so two requests cannot add the same turn; the port answers the violation with the same 409. Check the source data for repeated ids before the backfill |
+| `review_task` | `state_history` and `stage_durations` (#2492) are jsonb and left out of `reviewTaskColumns`, the columns a read selects |
 
 ### Error taxonomy (backend-neutral)
 
@@ -495,6 +497,8 @@ delete the now-trivial type-tests; update CLAUDE.md.
 ## 8. Delivery mechanics (per deployment, decided at cutover time)
 
 **Merging is not cutting over.** A phase merges dark (§5 gate); a deployment flips `DB_TYPE` only when: all modules that deployment uses are past their gate; parity diff rate = 0 on its real data over the observation window; row counts reconciled; perf gates green; rollback rehearsed on a staging clone; runbook exists.
+
+**Gate — audit history:** no deployment flips before the Postgres services write the same `history` rows as the Mongo ones. `HistoryService` is ported, but personality, claim, image and verification-request do not call it yet, and nothing fails to point it out. The PRs of this series that complete those services add the writes; each one's contract spec compares the rows on both backends.
 
 **Strategy A — downtime cutover (default):** freeze writes → export Mongo → run migrations + backfill → verify counts/parity → flip `DB_TYPE=postgres` → smoke → unfreeze. Rollback: flip back, <5 min, Mongo untouched.
 
