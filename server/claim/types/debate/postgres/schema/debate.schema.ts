@@ -7,6 +7,7 @@ import {
     doublePrecision,
     timestamp,
     index,
+    uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import {
@@ -74,10 +75,10 @@ export const debateTranscriptTurn = pgTable(
             t.debateId,
             t.position
         ),
-        index("debate_transcript_turn_external_id_idx").on(
-            t.debateId,
-            t.externalId
-        ),
+        // Two requests at the same time cannot add the same turn twice
+        uniqueIndex("debate_transcript_turn_external_id_uq")
+            .on(t.debateId, t.externalId)
+            .where(sql`${t.externalId} IS NOT NULL`),
         index("debate_transcript_turn_speech_id_idx").on(t.speechId),
         index("debate_transcript_turn_personality_id_idx").on(t.personalityId),
     ]

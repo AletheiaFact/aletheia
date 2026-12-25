@@ -5,8 +5,11 @@ Where the two backends answer differently on purpose. The rules are in
 section 6 holds the rows of phases 0 to 2a. A difference that is in neither
 file is a bug.
 
-Old links: an ObjectId in a path or in a known query parameter is translated
-to its uuid by `LegacyIdInterceptor` (Postgres only). Request bodies are not.
+Old links (**planned, not in the code yet**): `LegacyIdInterceptor` will
+translate an ObjectId in a path or in a known query parameter to its uuid, on
+Postgres only, and leave request bodies alone. It comes in its own PR of this
+series, "keep links with a Mongo ObjectId working". No route may use
+`routeEntityId` before that PR.
 
 ## Text that Postgres cannot store (all modules)
 
@@ -37,4 +40,3 @@ to its uuid by `LegacyIdInterceptor` (Postgres only). Request bodies are not.
 
 | Behavior | Mongo (authoritative) | Postgres | Why |
 |---|---|---|---|
-| cached Wikidata item without a label or description | the cached `null` blanks the stored text | stored text kept | Mongo bug |

@@ -162,6 +162,8 @@ CREATE TABLE IF NOT EXISTS "review_task" (
 	"name_space" text DEFAULT 'main' NOT NULL,
 	"target_id" uuid NOT NULL,
 	"review_task_type" text NOT NULL,
+	"state_history" jsonb,
+	"stage_durations" jsonb,
 	"is_deleted" boolean DEFAULT false NOT NULL,
 	"deleted_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -319,6 +321,6 @@ CREATE INDEX IF NOT EXISTS "debate_content_ids_idx" ON "debate" USING gin ("cont
 CREATE INDEX IF NOT EXISTS "debate_is_live_idx" ON "debate" USING btree ("is_live","created_at");--> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "debate_transcript_turn_legacy_object_id_uq" ON "debate_transcript_turn" USING btree ("legacy_object_id") WHERE "debate_transcript_turn"."legacy_object_id" IS NOT NULL;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "debate_transcript_turn_debate_id_idx" ON "debate_transcript_turn" USING btree ("debate_id","position");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "debate_transcript_turn_external_id_idx" ON "debate_transcript_turn" USING btree ("debate_id","external_id");--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "debate_transcript_turn_external_id_uq" ON "debate_transcript_turn" USING btree ("debate_id","external_id") WHERE "debate_transcript_turn"."external_id" IS NOT NULL;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "debate_transcript_turn_speech_id_idx" ON "debate_transcript_turn" USING btree ("speech_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "debate_transcript_turn_personality_id_idx" ON "debate_transcript_turn" USING btree ("personality_id");

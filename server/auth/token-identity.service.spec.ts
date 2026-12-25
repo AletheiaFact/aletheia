@@ -193,6 +193,25 @@ describe("TokenIdentityService", () => {
         expect(await service.resolveBearerToken("x")).toBeNull();
     });
 
+    it.each([undefined, null, ""])(
+        "returns null when the identity has user_id %j",
+        async (user_id) => {
+            mockIntrospect.mockResolvedValue({
+                data: { active: true, client_id: "mcp", sub: "id-9" },
+            });
+            mockGetIdentity.mockResolvedValue({
+                id: "id-9",
+                state: "active",
+                traits: {
+                    user_id,
+                    role: { main: "admin" },
+                    app_affiliation: "aletheia",
+                },
+            });
+            expect(await service.resolveBearerToken("x")).toBeNull();
+        }
+    );
+
     it("isAffiliationValid: enforces the configured value, and is not enforced when unset", () => {
         // config app_affiliation === "aletheia"
         expect(

@@ -124,8 +124,8 @@ export class TokenIdentityService {
             return null;
         }
         const user = this.buildIdentityUser(traits, identity.state);
-        if (traits.user_id && !user._id) {
-            this.logger.warn("Bearer identity points at no valid user id");
+        if (!user._id) {
+            this.logger.warn("Bearer identity names no valid user id");
             return null;
         }
         return user;

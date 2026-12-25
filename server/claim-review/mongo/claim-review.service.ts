@@ -37,6 +37,7 @@ import {
 import { NameSpaceEnum } from "../../auth/name-space/mongo/schemas/name-space.schema";
 import { EditorParseService } from "../../editor-parse/editor-parse.service";
 import { WikidataService } from "../../wikidata/wikidata.service";
+import { definedWikidataFields } from "../../wikidata/wikidata.rules";
 import { toError } from "../../util/error-handling";
 import {
     IlistAll,
@@ -728,12 +729,10 @@ export class MongoClaimReviewService implements IClaimReviewService {
                 return personality;
             }
 
-            const definedWikidataFields = Object.fromEntries(
-                Object.entries(wikidataExtract).filter(
-                    ([, value]) => value !== undefined
-                )
-            );
-            return { ...personality, ...definedWikidataFields };
+            return {
+                ...personality,
+                ...definedWikidataFields(wikidataExtract),
+            };
         } catch (error) {
             this.logger.error(
                 `Wikidata fetch failed for personality ${personality._id} ` +
