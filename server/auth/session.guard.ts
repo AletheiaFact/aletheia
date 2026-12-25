@@ -11,7 +11,10 @@ import { Reflector } from "@nestjs/core";
 import { UsersService } from "../../server/users/users.service";
 import { ConfigService } from "@nestjs/config";
 import { toError } from "../util/error-handling";
-import { TokenIdentityService } from "./token-identity.service";
+import {
+    AuthenticatedUser,
+    TokenIdentityService,
+} from "./token-identity.service";
 
 /**
  * Hard deadline for the Ory session lookup. It is an abort signal, not the
@@ -193,8 +196,15 @@ export class SessionGuard extends BaseGuard {
                 }
 
                 const mongoUserId = session?.identity?.traits?.user_id;
+                let user: AuthenticatedUser | null;
                 try {
-                    await this.usersService.getById(mongoUserId);
+                    user = this.tokenIdentity.buildIdentityUser(
+                        session?.identity,
+                        await this.usersService.getById(mongoUserId)
+                    );
+                    if (!user) {
+                        throw new Error("User is linked to another identity");
+                    }
                 } catch (error) {
                     const err = toError(error);
 
@@ -229,13 +239,10 @@ export class SessionGuard extends BaseGuard {
                     );
                 }
 
-                request.user = this.tokenIdentity.buildIdentityUser(
-                    session?.identity?.traits,
-                    session?.identity?.state
-                );
+                request.user = user;
 
                 const overridePublicRoutes =
-                    session?.identity?.traits?.role.main === Roles.Regular &&
+                    user?.role?.main === Roles.Regular &&
                     this.configService.get<string>("override_public_routes");
 
                 if (overridePublicRoutes) {

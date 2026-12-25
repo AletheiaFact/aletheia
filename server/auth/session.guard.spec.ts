@@ -6,6 +6,8 @@ import { FrontendApi } from "@ory/client";
 import { ORY_REQUEST_TIMEOUT_MS, SessionGuard } from "./session.guard";
 import { UsersService } from "../users/users.service";
 import { TokenIdentityService } from "./token-identity.service";
+import { getModelToken } from "@nestjs/mongoose";
+import { User } from "../users/schemas/user.schema";
 import OryService from "./ory/ory.service";
 import {
     createMockSession,
@@ -100,6 +102,7 @@ describe("SessionGuard", () => {
                 Reflector,
                 TokenIdentityService,
                 { provide: OryService, useValue: { getIdentity: vi.fn() } },
+                { provide: getModelToken(User.name), useValue: {} },
             ],
         }).compile();
 
@@ -125,6 +128,7 @@ describe("SessionGuard", () => {
     const setupDefaultUserMock = () => {
         usersService.getById.mockResolvedValue({
             _id: "mongo-user-id-123",
+            oryId: "ory-identity-id",
             name: "Test User",
             role: { main: Roles.Regular },
         });
@@ -153,6 +157,7 @@ describe("SessionGuard", () => {
         it("should set correct user properties from session identity", async () => {
             usersService.getById.mockResolvedValue({
                 _id: "admin-user-id",
+                oryId: "ory-identity-id",
                 name: "Admin User",
                 role: { main: Roles.Admin },
             });
@@ -177,6 +182,42 @@ describe("SessionGuard", () => {
             expect(request.user._id).toBe("admin-user-id");
             expect(request.user.id).toBe("admin-user-id");
             expect(request.user.role).toEqual({ main: Roles.Admin });
+        });
+    });
+
+    describe("traits edited by the user", () => {
+        it("keeps the role stored in our database", async () => {
+            setupDefaultUserMock();
+            mockToSession.mockResolvedValue({
+                data: createMockSession({
+                    traits: { role: { main: Roles.SuperAdmin } },
+                }),
+            });
+            const { context, request } = createMockContext();
+
+            await guard.canActivate(context);
+
+            expect(request.user.role).toEqual({ main: Roles.Regular });
+        });
+
+        it("refuses a user_id that belongs to another identity", async () => {
+            usersService.getById.mockResolvedValue({
+                _id: "victim-id",
+                oryId: "victim-identity",
+                role: { main: Roles.Admin },
+            });
+            mockToSession.mockResolvedValue({
+                data: createMockSession({ traits: { user_id: "victim-id" } }),
+            });
+            const { context, request, response } = createMockContext(
+                "ory_session=abc",
+                false,
+                "/dashboard"
+            );
+
+            expect(await guard.canActivate(context)).toBe(false);
+            expect(request.user).toBeUndefined();
+            expect(response.redirect).toHaveBeenCalledWith("/signup-invite");
         });
     });
 

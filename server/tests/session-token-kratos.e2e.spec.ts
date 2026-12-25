@@ -166,12 +166,17 @@ describe.skipIf(!kratosReady)("SessionGuard ⇄ real Kratos (native token)", () 
 
         // The guard resolves the Mongo user from the token's `user_id` trait.
         // A native token is a real user session, so this lookup succeeds.
-        getById = vi.fn().mockResolvedValue({ _id: userId });
+        getById = vi.fn().mockResolvedValue({
+            _id: userId,
+            oryId: identityId,
+            role: { main: "regular" },
+        });
         const usersService = { getById } as unknown as UsersService;
 
         const tokenIdentity = new TokenIdentityService(
             configService,
-            {} as unknown as OryService // unused on the session-token path
+            {} as unknown as OryService, // unused on the session-token path
+            {} as any // unused on the session-token path
         );
         const reflector = {
             get: () => false, // no @Public() metadata
@@ -189,6 +194,37 @@ describe.skipIf(!kratosReady)("SessionGuard ⇄ real Kratos (native token)", () 
         if (identity?.identityId) {
             await deleteIdentity(identity.identityId);
         }
+    });
+
+    it("ignores a role or user id written into the identity traits", async () => {
+        const res = await fetch(
+            `${KRATOS_ADMIN_URL}/admin/identities/${identity.identityId}`,
+            {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify([
+                    {
+                        op: "replace",
+                        path: "/traits/role",
+                        value: { main: "super-admin" },
+                    },
+                ]),
+            }
+        );
+        expect(res.ok).toBe(true);
+        const asOwner = buildContext({ sessionToken: identity.sessionToken });
+        await guard.canActivate(asOwner.context);
+        expect(asOwner.request.user.role).toEqual({ main: "regular" });
+
+        // The trait now points at a user linked to another identity.
+        getById.mockResolvedValueOnce({
+            _id: "victim",
+            oryId: "another-identity",
+            role: { main: "admin" },
+        });
+        const asVictim = buildContext({ sessionToken: identity.sessionToken });
+        await guard.canActivate(asVictim.context);
+        expect(asVictim.request.user).toBeUndefined();
     });
 
     it("authenticates a native session token sent via X-Session-Token", async () => {

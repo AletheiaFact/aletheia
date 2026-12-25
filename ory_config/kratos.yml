@@ -18,6 +18,9 @@ selfservice:
     - http://127.0.0.1:3000
 
   methods:
+    # Users must not edit their own traits: the site has its own profile forms.
+    profile:
+      enabled: false
     password:
       enabled: true
     totp:
