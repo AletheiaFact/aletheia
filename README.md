@@ -79,9 +79,11 @@ cp config/localConfig.example.ts config/localConfig.ts
 
   By default it only seeds the users from `config.seed.yaml`. Set
   `SEED_SAMPLE_DATA=true` to also seed sample personalities, claims,
-  published fact-checks and a review-task queue for the MCP tools
+  published fact-checks, review tasks and verification requests
   (`server/scripts/seed-sample-data.ts`). Re-runs skip what already exists.
-  `SEED_QUEUE_EMAIL` picks the queue owner (defaults to the first seed user).
+  `SEED_QUEUE_EMAIL` picks the queue owner (defaults to the first seed user)
+  and makes that user a reviewer if their role is lower.
+  `aletheia install` and `aletheia seed` already include the sample data.
 
   ``` sh
   SEED_SAMPLE_DATA=true yarn seed
