@@ -1,7 +1,7 @@
-import lula from "./lula.json";
-import flavioBolsonaro from "./flavio-bolsonaro.json";
-import jairBolsonaro from "./jair-bolsonaro.json";
-import haddad from "./haddad.json";
+import { claims as lula } from "./lula.json";
+import { claims as flavioBolsonaro } from "./flavio-bolsonaro.json";
+import { claims as jairBolsonaro } from "./jair-bolsonaro.json";
+import { claims as haddad } from "./haddad.json";
 
 export const seedClaims = [
     ...lula,

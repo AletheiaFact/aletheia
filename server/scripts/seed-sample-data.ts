@@ -1,4 +1,8 @@
-import { INestApplication, NotFoundException } from "@nestjs/common";
+import {
+    ConflictException,
+    INestApplication,
+    NotFoundException,
+} from "@nestjs/common";
 import { ContextIdFactory } from "@nestjs/core";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { ClaimReviewService } from "../claim-review/claim-review.service";
@@ -6,27 +10,36 @@ import { CreateClaimSchema } from "../claim/dto/claim.dto";
 import { deriveClaimSlug } from "../claim/shared/claim.rules";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
+import type { ITopicService } from "../interfaces/topic.service.interface";
+import type { IVerificationRequestService } from "../interfaces/verification-request.service.interface";
+import { DebateService } from "../claim/types/debate/debate.service";
 import { ContentModelEnum } from "../types/enums";
 import { UsersService } from "../users/users.service";
+import { seedClaimTypes } from "./seed-claim-types";
 import { seedClaims } from "./seed-data/claims";
-import seedPersonalities from "./seed-data/personalities.json";
+import { personalities as seedPersonalities } from "./seed-data/personalities.json";
 import { seedReviewQueue } from "./seed-queue";
 import { seedPublishedReviews } from "./seed-reviews";
+import { seedVerificationRequests } from "./seed-verification-requests";
 
 // The API body minus the captcha, which a seed has no way to solve.
 const SeedClaimSchema = CreateClaimSchema.omit({ recaptcha: true });
 
 /**
- * Seeds sample personalities, speech claims, published fact-checks and the
- * review queue (enabled by SEED_SAMPLE_DATA=true). Every step looks its data
- * up first, so re-runs add nothing.
+ * Seeds sample personalities, claims of every type, published fact-checks, the
+ * review queue and verification requests (enabled by SEED_SAMPLE_DATA=true).
+ * Re-runs add nothing.
  */
 export async function seedSampleData(
     app: INestApplication,
     seedUsers: Array<{ email: string; password: string }>,
     log: (message: string) => void
 ) {
-    if (process.env.NODE_ENV === "production") {
+    // The deployed pods set ENV_NAME, not NODE_ENV.
+    if (
+        process.env.NODE_ENV === "production" ||
+        process.env.ENV_NAME === "production"
+    ) {
         log("Sample data skipped: refusing to seed in production");
         return;
     }
@@ -52,6 +65,7 @@ export async function seedSampleData(
     const claimReviewService = await resolve<ClaimReviewService>(
         ClaimReviewService
     );
+    const topicService = await resolve<ITopicService>("TopicService");
 
     // findOrCreatePersonality matches by wikidata id and makes no Wikidata call.
     const personalityIds = new Map<string, string>();
@@ -100,7 +114,14 @@ export async function seedSampleData(
                 log(`Claim skipped, invalid: "${seedClaim.title}"`);
                 continue;
             }
-            claim = await claimService.create(parsed.data);
+            try {
+                claim = await claimService.create(parsed.data);
+            } catch (e) {
+                // Another personality has the title, or the claim is hidden.
+                if (!(e instanceof ConflictException)) throw e;
+                log(`Claim skipped, title taken: "${seedClaim.title}"`);
+                continue;
+            }
             created++;
         }
         claims.set(seedClaim.title.trim(), {
@@ -118,6 +139,23 @@ export async function seedSampleData(
         claimReviewService,
         claims,
     };
-    await seedPublishedReviews({ ...deps, authorId: String(author._id) });
+    await seedPublishedReviews({
+        ...deps,
+        topicService,
+        authorId: String(author._id),
+    });
     await seedReviewQueue({ ...deps, userService, seedUsers });
+    await seedClaimTypes({
+        claimService,
+        debateService: await resolve<DebateService>(DebateService),
+        personalityIds,
+        log,
+    });
+    await seedVerificationRequests({
+        verificationRequestService: await resolve<IVerificationRequestService>(
+            "VerificationRequestService"
+        ),
+        topicService,
+        log,
+    });
 }

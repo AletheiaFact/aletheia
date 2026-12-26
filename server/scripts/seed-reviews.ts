@@ -8,6 +8,7 @@ import {
     ClaimReviewDocument,
 } from "../claim-review/schemas/claim-review.schema";
 import type { IClaimService } from "../interfaces/claim.service.interface";
+import type { ITopicService } from "../interfaces/topic.service.interface";
 import {
     buildClaimContext,
     collectSentences,
@@ -19,7 +20,11 @@ import {
     ReviewTaskDocument,
 } from "../review-task/schemas/review-task.schema";
 import { isValidSourceHref } from "../source/shared/source.rules";
-import { ReportModelEnum, ReviewTaskTypeEnum } from "../types/enums";
+import {
+    ContentModelEnum,
+    ReportModelEnum,
+    ReviewTaskTypeEnum,
+} from "../types/enums";
 import { seedReviews } from "./seed-data/reviews";
 
 // Quotes and sentence splits differ between the site and the local parser:
@@ -40,6 +45,7 @@ interface SeedReviewsDeps {
     log: (message: string) => void;
     claimService: IClaimService;
     claimReviewService: ClaimReviewService;
+    topicService: ITopicService;
     claims: Map<string, { claimId: string; personalityId: string }>;
     authorId: string;
 }
@@ -118,6 +124,11 @@ export async function seedPublishedReviews(deps: SeedReviewsDeps) {
             );
             continue;
         }
+        await deps.topicService.create({
+            contentModel: ContentModelEnum.Speech,
+            topics: review.topics,
+            data_hash: dataHash,
+        });
         if (!(await queue.publishSubmitted(String(task._id)))) {
             log(`Publish failed: "${review.sentence}"`);
             continue;

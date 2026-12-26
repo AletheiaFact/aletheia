@@ -20,11 +20,11 @@ import { deriveClaimSlug } from "../claim/shared/claim.rules";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../types/enums";
 import type { UsersService } from "../users/users.service";
 import { seedClaims } from "./seed-data/claims";
-import queueData from "./seed-data/queue.json";
+import * as queueData from "./seed-data/queue.json";
 
 type QueueActor = "me" | "ana" | "bruno";
 interface QueueScenario {
-    // Title of a claim in seed-data/claims/; its first unreviewed sentence is used.
+    // Title of a claim in seed-data/claims/; its first sentence is used.
     claimTitle: string;
     state: string;
     assignees: QueueActor[];
@@ -95,13 +95,15 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
     }
 
     // Reviewer is the smallest role that can use every queue tool. Only raise
-    // lower roles, never replace Admin, SuperAdmin or Integration.
+    // the lower roles of an owner picked by hand, never replace Admin,
+    // SuperAdmin or Integration.
     const ownerRole: Record<string, string> = (owner.role as any) ?? {};
     const mainRole = ownerRole[NameSpaceEnum.Main];
     if (
-        !mainRole ||
-        mainRole === Roles.Regular ||
-        mainRole === Roles.FactChecker
+        process.env.SEED_QUEUE_EMAIL &&
+        (!mainRole ||
+            mainRole === Roles.Regular ||
+            mainRole === Roles.FactChecker)
     ) {
         try {
             await userService.updateUser(owner._id, {
@@ -158,10 +160,12 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
         );
         const hashes = collectSentenceHashes(claim);
         for (const dataHash of hashes) {
+            // Before the review check: a scenario keeps its sentence on re-runs,
+            // even after someone publishes it.
+            if (!sentenceOf.has(title)) sentenceOf.set(title, dataHash);
             if (await deps.claimReviewService.getReviewByDataHash(dataHash)) {
                 continue;
             }
-            if (!sentenceOf.has(title)) sentenceOf.set(title, dataHash);
             const context = buildClaimContext([], claimId);
             context.review.personality = personalityId;
             const inserted = await queue.enqueueUnassigned({

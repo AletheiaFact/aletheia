@@ -16,6 +16,12 @@ async function initApp() {
     );
 
     logger.log(`AppModule loaded`);
+
+    // Same as main.ts: a failed side call (Novu without a key) must not stop the seed.
+    process.on("unhandledRejection", (reason: any) => {
+        logger.error(`Unhandled rejection: ${reason?.message ?? reason}`);
+    });
+
     const configService = app.get(ConfigService);
     const userService = await app.resolve(UsersService);
     const users = configService.get<any>("users");
@@ -52,4 +58,7 @@ async function initApp() {
     await app.close();
 }
 
-initApp();
+initApp().catch((error) => {
+    console.error(error);
+    process.exit(1);
+});
