@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { UsersService } from "../users/users.service";
 import loadConfig from "../configLoader";
 import { WinstonLogger } from "../winstonLogger";
+import { seedSampleData } from "./seed-sample-data";
 
 async function initApp() {
     const options = loadConfig();
@@ -15,6 +16,12 @@ async function initApp() {
     );
 
     logger.log(`AppModule loaded`);
+
+    // Same as main.ts: a failed side call (Novu without a key) must not stop the seed.
+    process.on("unhandledRejection", (reason: any) => {
+        logger.error(`Unhandled rejection: ${reason?.message ?? reason}`);
+    });
+
     const configService = app.get(ConfigService);
     const userService = await app.resolve(UsersService);
     const users = configService.get<any>("users");
@@ -42,8 +49,16 @@ async function initApp() {
         )
     );
 
+    // Opt-in: CI and Cypress seed users only.
+    if (process.env.SEED_SAMPLE_DATA === "true") {
+        await seedSampleData(app, users, (message) => logger.log(message));
+    }
+
     logger.log("Seed is finished");
     await app.close();
 }
 
-initApp();
+initApp().catch((error) => {
+    console.error(error);
+    process.exit(1);
+});

@@ -35,10 +35,10 @@ Requires Bash, Docker Compose, `curl`, `jq`, `lsof`, and Yarn. Configure `.env`,
 | --- | --- | --- |
 | No arguments | | Print the version. |
 | `--version` | `-v`, `version` | Print the version and exit. |
-| `--install` | `-i`, `install` | Start and wait for services; run `yarn install`, `yarn migrate`, and `yarn seed`. Seed failure is nonfatal. Does not start the app. |
+| `--install` | `-i`, `install` | Start and wait for services; run `yarn install`, `yarn migrate`, and `yarn seed` with sample data. Seed failure is nonfatal. Does not start the app. |
 | `--run` | `-r`, `-s`, `--start`, `run`, `start` | Start services, then run `yarn dev` in the foreground. Does not wait for readiness. |
 | `--up` | `-u`, `up` | Start services and wait for MongoDB, Kratos, Hydra, and LocalStack. Does not start the app. |
-| `--seed` | `seed` | Start and wait for services, then run `yarn seed`. |
+| `--seed` | `seed` | Start and wait for services, then run `yarn seed` with sample data. |
 | `--down` | `-d`, `--stop`, `down`, `stop` | Stop dev watchers, free ports 3000/6006, and stop Compose. Keep images and data. |
 | `--force` | `-f`, `force`, `--fresh`, `fresh` | Reset local data before `install` or `seed` only. See [Reset](#reset). |
 | `--quiet` | `-q`, `quiet`, `--silent`, `silent` | Hide successful Docker/Yarn output; show the last 40 lines on failure. With `run`, start `yarn dev` in the background. |
@@ -57,6 +57,14 @@ aletheia -d -q          # Stop quietly
 `install` can combine with `run` and `force`; `seed` can combine with `force`. `quiet` works with any command. `up`, `down`, and `seed` cannot combine with other commands. `force` without `install` or `seed` is rejected. Flags can appear in any order, except `--help` and `--version` exit immediately.
 
 Background run logs to `${XDG_STATE_HOME:-$HOME/.local/state}/aletheia/dev.log`; stop it with `aletheia down`.
+
+## Sample data
+
+`install` and `seed` fill the app with sample personalities, claims, fact-checks, review tasks and verification requests. Re-runs skip what already exists. To seed only the users from `config.seed.yaml`:
+
+```sh
+SEED_SAMPLE_DATA=false aletheia install
+```
 
 ## Reset
 
