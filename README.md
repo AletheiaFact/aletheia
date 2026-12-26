@@ -43,13 +43,15 @@ To run any other command in the app container:
 docker compose run --rm app yarn migrate:status
 ```
 
+If your user id (`id -u`) is not 1000, first set `DOCKER_USER=<uid>:<gid>` in `.env`. The `aletheia` command does this on its own.
+
 #### Coming from an older setup?
 
 Inside the container, `localhost` is the container itself. Update the addresses in your `config.yaml`, `config.seed.yaml` and `migrate-mongo-config.ts` to match the `env(...)` values in the example files. The same files then work in the container and on your machine.
 
 ### Run the app without the container
 
-You need Node (see `.node-version`) and Yarn. Docker still runs the services:
+You need Node (see `.node-version`) and Yarn. Docker still runs the services. Run `aletheia install` once, as above. Then, instead of `aletheia run`:
 
 ```sh
 aletheia up

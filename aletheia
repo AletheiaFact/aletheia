@@ -140,8 +140,11 @@ run_step() {
 # app. Optional services (ferretdb, consent) have a profile in
 # docker-compose.yaml; enable one with COMPOSE_PROFILES.
 start_services() {
-  local services
-  mapfile -t services < <(docker compose config --services | grep -vx app)
+  local service services=()
+  # No mapfile: macOS ships bash 3.2.
+  while IFS= read -r service; do
+    [ "$service" = app ] || services+=("$service")
+  done < <(docker compose config --services)
   [ "${#services[@]}" -gt 0 ] || die "could not read the services of docker-compose.yaml"
   run_step docker compose up -d "${services[@]}"
 }
