@@ -30,8 +30,10 @@ const RecaptchaModal = ({ open, onConfirm, onCancel }: RecaptchaModalProps) => {
             width="400px"
             style={{ alignSelf: "flex-start", paddingTop: "10vh" }}
             title={
-                <span role="heading" aria-level={2}
+                <h2
                     style={{
+                        margin: 0,
+                        fontFamily: "inherit",
                         fontSize: 16,
                         fontWeight: 600,
                         lineHeight: "18px",
@@ -39,7 +41,7 @@ const RecaptchaModal = ({ open, onConfirm, onCancel }: RecaptchaModalProps) => {
                     }}
                 >
                     {t("reviewTask:recaptchaModalTitle")}
-                </span>
+                </h2>
             }
         >
             <Grid

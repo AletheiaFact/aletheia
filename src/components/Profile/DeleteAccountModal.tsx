@@ -44,17 +44,18 @@ const DeleteAccountModal = ({
                     <ErrorOutlineOutlined
                         style={{ fontSize: 26, color: colors.error }}
                     />
-                    <span role="heading" aria-level={2}
+                    <h2
                         style={{
-                            marginLeft: 10,
+                            margin: "0 0 0 10px",
                             paddingRight: 28,
+                            fontFamily: "inherit",
                             fontSize: 16,
                             fontWeight: 600,
                             lineHeight: "18px",
                         }}
                     >
                         {t("profile:deleteConfirmTitle")}
-                    </span>
+                    </h2>
                 </Grid>
             }
         >

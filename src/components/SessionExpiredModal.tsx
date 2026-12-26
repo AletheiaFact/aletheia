@@ -46,16 +46,17 @@ export const SessionExpiredModal: React.FC = () => {
                     <ErrorOutlineOutlined
                         style={{ fontSize: 26, color: colors.warning }}
                     />
-                    <span role="heading" aria-level={2}
+                    <h2
                         style={{
-                            marginLeft: 10,
+                            margin: "0 0 0 10px",
+                            fontFamily: "inherit",
                             fontSize: 16,
                             fontWeight: 600,
                             lineHeight: "18px",
                         }}
                     >
                         {t("login:sessionExpiredTitle")}
-                    </span>
+                    </h2>
                 </Grid>
             }
         >

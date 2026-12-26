@@ -55,7 +55,7 @@ function MyApp({ Component, pageProps }) {
     // the session as resolved for every later request, and the HTML no longer
     // matched the first render in the browser.
     useEffect(() => {
-        GetUserRole(nameSpace).then(({ role, isLoggedIn, id, aal }) => {
+        void GetUserRole(nameSpace).then(({ role, isLoggedIn, id, aal }) => {
             setCurrentRole(role);
             setCurrentLoginStatus(isLoggedIn);
             setCurrentUserId(id);
