@@ -16,6 +16,9 @@ selfservice:
   allowed_return_urls:
     - http://127.0.0.1:4455
     - http://127.0.0.1:3000
+    # docker-compose.traefik.yaml
+    - https://aletheia.local
+    - https://account.aletheia.local
 
   methods:
     password:
@@ -96,4 +99,4 @@ identity:
 
 courier:
   smtp:
-    connection_uri: smtps://test:test@mailslurper:1025/?skip_ssl_verify=true
+    connection_uri: smtp://mailpit:1025/?disable_starttls=true

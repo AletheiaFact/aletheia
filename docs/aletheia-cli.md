@@ -70,6 +70,9 @@ Services in a Compose profile stay off by default. To include them in `up`, `run
 | --- | --- |
 | `ferretdb` | FerretDB and its Postgres |
 | `consent` | Ory sample consent screen, on port 3001 |
+| `tools` | mongo-express, pgAdmin, Kratos Admin UI and Postgres |
+| `postgres` | Only the Postgres of the MongoDB to Postgres migration |
+| `storybook` | Storybook, on port 6006 |
 
 ## Reset
 

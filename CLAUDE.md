@@ -242,7 +242,9 @@ container. `aws.public_endpoint` is the address the browser uses for uploads.
 - App (`yarn dev`)
 - MongoDB (primary database)
 - Ory Kratos (identity/auth) + Kratos self-service UI
-- Mailslurper (SMTP testing)
+- Mailpit (SMTP testing)
+- Profile `tools`: mongo-express, pgAdmin, Kratos Admin UI, Postgres. Profile `storybook`: Storybook
+- `docker-compose.traefik.yaml` (optional): `https://*.aletheia.local` through a Traefik that runs outside this repo
 - LocalStack (S3/IAM emulation)
 - FerretDB + PostgreSQL (MongoDB alternative for testing, profile `ferretdb`)
 

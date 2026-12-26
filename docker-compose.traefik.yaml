@@ -1,0 +1,142 @@
+# Optional: serve the app and the tools on https://*.aletheia.local through a
+# Traefik that already runs on this machine. This file does not start Traefik.
+# Setup and the list of addresses: "Local domains with Traefik" in README.md.
+#
+# Turn it on in .env:
+#   COMPOSE_FILE=docker-compose.yaml:docker-compose.traefik.yaml
+#
+# Ory redirects to aletheia.local while this file is on, so log in there and not
+# on 127.0.0.1:3000.
+services:
+  app:
+    environment:
+      - APP_URL=https://aletheia.local
+      - AWS_PUBLIC_ENDPOINT=https://s3.aletheia.local
+    networks:
+      - default
+      - intranet
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-app.rule=Host(`aletheia.local`)"
+      - "traefik.http.routers.aletheia-app.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-app.tls=true"
+      - "traefik.http.services.aletheia-app.loadbalancer.server.port=3000"
+  # The browser reaches Kratos through the app's /api/.ory proxy, which sets the
+  # cookies for aletheia.local and its subdomains.
+  kratos:
+    environment:
+      - SERVE_PUBLIC_BASE_URL=https://aletheia.local/api/.ory
+      - SELFSERVICE_DEFAULT_BROWSER_RETURN_URL=https://account.aletheia.local/
+      - SELFSERVICE_FLOWS_ERROR_UI_URL=https://account.aletheia.local/error
+      - SELFSERVICE_FLOWS_SETTINGS_UI_URL=https://account.aletheia.local/settings
+      - SELFSERVICE_FLOWS_RECOVERY_UI_URL=https://account.aletheia.local/recovery
+      - SELFSERVICE_FLOWS_VERIFICATION_UI_URL=https://account.aletheia.local/verification
+      - SELFSERVICE_FLOWS_VERIFICATION_AFTER_DEFAULT_BROWSER_RETURN_URL=https://account.aletheia.local/
+      - SELFSERVICE_FLOWS_LOGOUT_AFTER_DEFAULT_BROWSER_RETURN_URL=https://aletheia.local/login
+      - SELFSERVICE_FLOWS_LOGIN_UI_URL=https://aletheia.local/login
+      - SELFSERVICE_FLOWS_REGISTRATION_UI_URL=https://aletheia.local/sign-up
+  kratos-selfservice-ui-node:
+    environment:
+      - KRATOS_BROWSER_URL=https://aletheia.local/api/.ory
+    networks:
+      - intranet
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-account.rule=Host(`account.aletheia.local`)"
+      - "traefik.http.routers.aletheia-account.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-account.tls=true"
+      - "traefik.http.services.aletheia-account.loadbalancer.server.port=4455"
+  kratos-admin-ui:
+    networks:
+      - intranet
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-ory.rule=Host(`ory.aletheia.local`)"
+      - "traefik.http.routers.aletheia-ory.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-ory.tls=true"
+      - "traefik.http.services.aletheia-ory.loadbalancer.server.port=80"
+  hydra:
+    environment:
+      - URLS_SELF_ISSUER=https://hydra.aletheia.local
+      - URLS_LOGIN=https://aletheia.local/api/mcp/oauth/login
+      - URLS_CONSENT=https://aletheia.local/mcp/consent
+      - URLS_LOGOUT=https://aletheia.local/logout
+    networks:
+      - intranet
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-hydra.rule=Host(`hydra.aletheia.local`)"
+      - "traefik.http.routers.aletheia-hydra.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-hydra.tls=true"
+      - "traefik.http.services.aletheia-hydra.loadbalancer.server.port=4444"
+  mailpit:
+    networks:
+      - intranet
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-mail.rule=Host(`mail.aletheia.local`)"
+      - "traefik.http.routers.aletheia-mail.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-mail.tls=true"
+      - "traefik.http.services.aletheia-mail.loadbalancer.server.port=8025"
+  localstack:
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-s3.rule=Host(`s3.aletheia.local`)"
+      - "traefik.http.routers.aletheia-s3.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-s3.tls=true"
+      - "traefik.http.services.aletheia-s3.loadbalancer.server.port=4566"
+  mongo-express:
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-db.rule=Host(`db.aletheia.local`)"
+      - "traefik.http.routers.aletheia-db.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-db.tls=true"
+      - "traefik.http.services.aletheia-db.loadbalancer.server.port=8081"
+  pgadmin:
+    environment:
+      - PGADMIN_CONFIG_PROXY_X_FOR_COUNT=1
+      - PGADMIN_CONFIG_PROXY_X_PROTO_COUNT=1
+      - PGADMIN_CONFIG_PROXY_X_HOST_COUNT=1
+      - PGADMIN_CONFIG_PREFERRED_URL_SCHEME='https'
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-pg.rule=Host(`pg.aletheia.local`)"
+      - "traefik.http.routers.aletheia-pg.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-pg.tls=true"
+      - "traefik.http.services.aletheia-pg.loadbalancer.server.port=80"
+  storybook:
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.aletheia-storybook.rule=Host(`storybook.aletheia.local`)"
+      - "traefik.http.routers.aletheia-storybook.entrypoints=websecure"
+      - "traefik.http.routers.aletheia-storybook.tls=true"
+      - "traefik.http.services.aletheia-storybook.loadbalancer.server.port=6006"
+networks:
+  proxy:
+    external: true

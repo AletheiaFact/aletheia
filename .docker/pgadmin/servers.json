@@ -1,0 +1,14 @@
+{
+    "Servers": {
+        "1": {
+            "Name": "Aletheia",
+            "Group": "Local",
+            "Host": "postgres",
+            "Port": 5432,
+            "MaintenanceDB": "aletheia",
+            "Username": "aletheia",
+            "SSLMode": "prefer",
+            "PasswordExecCommand": "echo aletheia"
+        }
+    }
+}
