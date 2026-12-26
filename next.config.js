@@ -11,6 +11,9 @@ module.exports = {
     // Next always allows localhost; any origin not listed here gets blocked.
     allowedDevOrigins: ["127.0.0.1"],
     i18n,
+    // Next bundles @mui/material for SSR. Left external, the date picker loads
+    // a second copy of it, and its server HTML differs from the browser's.
+    transpilePackages: ["@mui/x-date-pickers"],
     webpack(config, { nextRuntime }) {
         if (nextRuntime === "nodejs") {
             // Nest loads Yjs with require() (y-websocket/bin/utils). By default
