@@ -56,11 +56,26 @@ export class FileManagementService {
             .promise();
 
         const result = {
-            FileURL: Location,
+            FileURL: this.toPublicUrl(Location),
             Key,
             Extension: Key.substring(Key.lastIndexOf(".") + 1, Key.length),
             DataHash: imageDataHash,
         };
         return result;
+    }
+
+    /**
+     * The storage answers with the endpoint the server used. When the browser
+     * reaches it through another address (aws.public_endpoint), swap the two.
+     */
+    private toPublicUrl(location: string): string {
+        const endpoint = this.configService.get<string>("aws.endpoint");
+        const publicEndpoint = this.configService.get<string>(
+            "aws.public_endpoint"
+        );
+        if (!endpoint || !publicEndpoint || !location.startsWith(endpoint)) {
+            return location;
+        }
+        return `${publicEndpoint}${location.slice(endpoint.length)}`;
     }
 }
