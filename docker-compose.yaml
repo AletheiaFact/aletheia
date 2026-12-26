@@ -114,6 +114,7 @@ services:
       - DOCKER_HOST=unix:///var/run/docker.sock
     volumes:
       - "${DATA_DIR:-/data/localstack}:/var/lib/localstack"
+      - ./.docker/localstack/create-bucket.sh:/etc/localstack/init/ready.d/create-bucket.sh:ro
       - "/var/run/docker.sock:/var/run/docker.sock"
   kratos-migrate:
     image: oryd/kratos:v0.13.0
