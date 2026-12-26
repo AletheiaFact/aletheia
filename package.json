@@ -56,7 +56,8 @@
         "ignore": [
             "test/**/*",
             "src/**/*",
-            "docs/**/*"
+            "docs/**/*",
+            "dist/.next/**/*"
         ]
     },
     "keywords": [
