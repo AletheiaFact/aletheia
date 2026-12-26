@@ -229,8 +229,4 @@ Check if users were created successfully by accessing the identities page:
 docker-compose up -d localstack  # Run in detached mode
 ```
 
-##### Create a s3 bucket
-
-```shell
-docker-compose exec localstack awslocal s3 mb s3://aletheia
-```
+The `aletheia` bucket is created every time LocalStack starts.
