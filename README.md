@@ -89,20 +89,25 @@ Optional. If you run [Traefik](https://traefik.io) on your machine, the app and 
 | <https://s3.aletheia.local> | Uploaded files (no page) |
 | <https://storybook.aletheia.local> | Storybook |
 
-> mongo-express, pgAdmin and the Kratos Admin UI do not ask for a password. Publish Traefik on `127.0.0.1`, as below, or anyone on your network can open them.
+> None of the tools ask for a password, and Mailpit shows the password recovery codes. Traefik must listen on `127.0.0.1` only, as below. Otherwise anyone on your network can open the databases and take over the accounts. If you already have a Traefik, check its `ports` first.
 
-#### 1. Start Traefik
+#### 1. Create the certificate
 
-Skip this step if you already have a Traefik with an entrypoint called `websecure` and a Docker network called `proxy`.
-
-In a folder outside this repository, create the certificate with [mkcert](https://github.com/FiloSottile/mkcert):
+In a folder outside this repository, with [mkcert](https://github.com/FiloSottile/mkcert):
 
 ```sh
-docker network create proxy
 mkcert -install
 mkdir certs
 mkcert -cert-file certs/local.pem -key-file certs/local-key.pem aletheia.local "*.aletheia.local"
 ```
+
+If you already have a Traefik, add this certificate to it.
+
+#### 2. Start Traefik
+
+Skip this step if your Traefik has an entrypoint called `websecure` and uses a Docker network called `proxy`.
+
+In the same folder, run `docker network create proxy` and create two files.
 
 `compose.yaml`:
 
@@ -142,7 +147,7 @@ tls:
 
 Then run `docker compose up -d` in that folder.
 
-#### 2. Point the domains to your machine
+#### 3. Point the domains to your machine
 
 Add this line to `/etc/hosts`:
 
@@ -150,7 +155,7 @@ Add this line to `/etc/hosts`:
 127.0.0.1  aletheia.local account.aletheia.local db.aletheia.local hydra.aletheia.local mail.aletheia.local ory.aletheia.local pg.aletheia.local s3.aletheia.local storybook.aletheia.local
 ```
 
-#### 3. Turn it on
+#### 4. Turn it on
 
 In `.env`:
 
