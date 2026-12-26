@@ -126,9 +126,8 @@ export default function HeroSection() {
               <Image
                 src="/images/kanban_about.jpeg"
                 alt="Kanban Platform Screenshot"
-                layout="fill"
-                objectFit="cover"
-                objectPosition="center"
+                fill
+                style={{ objectFit: "cover", objectPosition: "center" }}
               />
             </Box>
           </Box>

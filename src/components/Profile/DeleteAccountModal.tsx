@@ -44,7 +44,7 @@ const DeleteAccountModal = ({
                     <ErrorOutlineOutlined
                         style={{ fontSize: 26, color: colors.error }}
                     />
-                    <span
+                    <span role="heading" aria-level={2}
                         style={{
                             marginLeft: 10,
                             paddingRight: 28,

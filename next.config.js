@@ -3,6 +3,10 @@ const { i18n } = require('./next-i18next.config');
 module.exports = {
     productionBrowserSourceMaps: true,
     distDir: "./dist/.next",
+    // The dev badge logs "[HMR] Invalid message: isrManifest" on every load:
+    // with the pages router it reads window.next.router before it exists.
+    // Compile and runtime errors still open the overlay.
+    devIndicators: false,
     // Dev runs on 127.0.0.1 to match Kratos cookies (ory_config/kratos.yml).
     // Next always allows localhost; any origin not listed here gets blocked.
     allowedDevOrigins: ["127.0.0.1"],
@@ -23,9 +27,9 @@ module.exports = {
         return config;
     },
     images: {
-        domains: [
-            'i.creativecommons.org',
-            'upload.wikimedia.org'
+        remotePatterns: [
+            { hostname: 'i.creativecommons.org' },
+            { hostname: 'upload.wikimedia.org' }
         ]
     },
     compiler: {

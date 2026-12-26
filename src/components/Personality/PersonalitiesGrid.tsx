@@ -29,7 +29,7 @@ const PersonalitiesGrid = ({ personalities, title }: PersonalitiesGridProps) => 
             href={href}
             dataCy="testSeeMorePersonality"
             seeMoreButtonLabel={t("home:seeMorePersonalitiesButton")}
-            getKey={(personality) => personality.id}
+            getKey={(personality) => personality._id}
             renderItem={(personality) => (
                 <PersonalityCard personality={personality} summarized={true} />
             )}

@@ -44,6 +44,7 @@ const SourceEditorButton = ({ manager, state, readonly }) => {
     return (
         <Grid
         container
+            item
             xs={12}
             style={{
                 display: "flex",

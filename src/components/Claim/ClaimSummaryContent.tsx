@@ -62,8 +62,9 @@ const ClaimSummaryContent = ({
                     isImage ? (
                         title
                     ) : (
-                        <p
+                        <span
                             style={{
+                                display: "block",
                                 fontSize: 16,
                                 color: colors.black,
                                 fontWeight: 400,
@@ -74,7 +75,7 @@ const ClaimSummaryContent = ({
                             }}
                         >
                             {title}
-                        </p>
+                        </span>
                     )
                 }
                 content={claimContent.content}

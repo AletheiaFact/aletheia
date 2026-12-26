@@ -12,7 +12,7 @@ const SkeletonGrid = styled(Grid)(() => ({
 const SourceSkeleton = () => {
     return (
         <Grid container style={{ marginTop: 14, width: "100%" }}>
-            <SkeletonGrid xs={12}>
+            <SkeletonGrid item xs={12}>
                 <Skeleton
                     variant="rectangular"
                     style={{

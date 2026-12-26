@@ -36,12 +36,15 @@ const VerificationRequestMainContent = ({
                 </Typography>
 
                 {isAdmin(role) && (
-                    <IconButton size="small">
+                    <IconButton
+                        size="small"
+                        onClick={() => setOpenEditDrawer(true)}
+                    >
                         <EditIcon
                             data-cy="testVerificationRequestEditButton"
                             className="edit-icon"
                             color="primary"
-                            onClick={() => setOpenEditDrawer(true)} />
+                        />
                     </IconButton>
                 )}
                 {openEditDrawer && (

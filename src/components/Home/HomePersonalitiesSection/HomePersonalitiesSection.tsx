@@ -40,7 +40,7 @@ const HomePersonalitiesSection = ({
                     seeMoreButtonLabel={t("home:personalitiesSectionSeeAll")}
                     seeMoreButtonPosition="top"
                     itemSize={{ xs: 12, md: 6, lg: 4 }}
-                    getKey={(personality) => personality.id}
+                    getKey={(personality) => personality._id}
                     renderItem={(personality) => (
                         <PersonalityCard
                             personality={personality}

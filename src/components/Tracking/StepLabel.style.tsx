@@ -18,7 +18,7 @@ export const StepLabelStyled = styled(StepLabel) <StepLabelStyledProps>`
 
   .stepLabel {
     color: ${colors.blackSecondary};
-    background-color: ${({ backgroundStatusColor }) => backgroundStatusColor};
+    background-color: ${({ $backgroundStatusColor }) => $backgroundStatusColor};
     border-radius: 4px;
     padding: 2px 6px;
   }
@@ -32,10 +32,10 @@ export const StepLabelStyled = styled(StepLabel) <StepLabelStyledProps>`
 
   .description {
     color: ${colors.blackSecondary};
-    background-color: ${({ backgroundStatusColor }) => backgroundStatusColor};
+    background-color: ${({ $backgroundStatusColor }) => $backgroundStatusColor};
     border-radius: 4px;
     padding: 8px 6px;
     border-left: 4px solid;
-    border-left-color: ${({ iconColor }) => iconColor}
+    border-left-color: ${({ $iconColor }) => $iconColor}
   }
 `;

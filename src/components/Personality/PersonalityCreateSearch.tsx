@@ -58,8 +58,9 @@ const PersonalityCreateSearch = ({
             } else {
                 router
                     .push(
-                        `/${nameSpace === NameSpaceEnum.Main ? "" : nameSpace
-                        }${path}`
+                        nameSpace === NameSpaceEnum.Main
+                            ? path
+                            : `/${nameSpace}${path}`
                     )
                     .catch((e) => e);
             }

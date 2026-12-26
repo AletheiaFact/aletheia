@@ -23,7 +23,7 @@ const VerificationRequestResultList = ({ results }) => {
     };
 
     return (
-        <Grid className="verification-request-list" container xs={12} spacing={2}>
+        <Grid className="verification-request-list" container spacing={2} sx={{ maxWidth: "100%" }}>
             {results?.length > 0 &&
                 results.map((verificationRequest) => (
                     <Grid item sm={12} md={6} xl={4} key={verificationRequest._id}>

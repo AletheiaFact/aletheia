@@ -7,7 +7,7 @@ const selectCrossCheckerForm: FormField[] = [
         type: "inputSearch",
         i18nKey: "crossChecker",
         defaultValue: "",
-        extraProps: { dataLoader: fetchUserList, mode: "" },
+        extraProps: { dataLoader: fetchUserList, isMultiple: false },
     }),
 ];
 

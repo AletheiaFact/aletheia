@@ -30,7 +30,7 @@ const RecaptchaModal = ({ open, onConfirm, onCancel }: RecaptchaModalProps) => {
             width="400px"
             style={{ alignSelf: "flex-start", paddingTop: "10vh" }}
             title={
-                <span
+                <span role="heading" aria-level={2}
                     style={{
                         fontSize: 16,
                         fontWeight: 600,

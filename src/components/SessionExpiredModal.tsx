@@ -46,7 +46,7 @@ export const SessionExpiredModal: React.FC = () => {
                     <ErrorOutlineOutlined
                         style={{ fontSize: 26, color: colors.warning }}
                     />
-                    <span
+                    <span role="heading" aria-level={2}
                         style={{
                             marginLeft: 10,
                             fontSize: 16,
