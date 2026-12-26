@@ -51,12 +51,17 @@ function MyApp({ Component, pageProps }) {
         }
     }, [pageProps.enableEventsFeature, setFeatureFlags]);
 
-    GetUserRole().then(({ role, isLoggedIn, id, aal }) => {
-        setCurrentRole(role);
-        setCurrentLoginStatus(isLoggedIn);
-        setCurrentUserId(id);
-        setCurrentLevelAuthentication(aal);
-        setAuthResolved(true);
+    // In an effect, so it runs only in the browser. On the server it marked
+    // the session as resolved for every later request, and the HTML no longer
+    // matched the first render in the browser.
+    useEffect(() => {
+        GetUserRole(nameSpace).then(({ role, isLoggedIn, id, aal }) => {
+            setCurrentRole(role);
+            setCurrentLoginStatus(isLoggedIn);
+            setCurrentUserId(id);
+            setCurrentLevelAuthentication(aal);
+            setAuthResolved(true);
+        });
     });
 
     return (

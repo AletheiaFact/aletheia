@@ -1,10 +1,7 @@
-import { useAtom } from "jotai";
 import { ory } from "../lib/orysdk";
 import { Roles } from "../types/enums";
-import { currentNameSpace } from "../atoms/namespace";
 
-export const GetUserRole = () => {
-    const [nameSpace] = useAtom(currentNameSpace);
+export const GetUserRole = (nameSpace: string) => {
     return ory.frontend
         .toSession()
         .then((session) => {
