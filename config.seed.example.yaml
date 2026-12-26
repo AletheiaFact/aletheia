@@ -8,7 +8,7 @@ services:
       smtp_secure: true
       smtp_email_user: { env(SMTP_EMAIL_USER) }
       db:
-        connection_uri: MONGODB_URI
+        connection_uri: { env(MONGODB_URI, mongodb://localhost/Aletheia) }
         type: mongodb
         options:
           retryWrites: true
@@ -26,13 +26,14 @@ services:
         limit: 1000
       authentication_type: ory
       ory:
-        url: ORY_SDK_URL
-        admin_url: ORY_SDK_URL
+        url: { env(ORY_SDK_URL, http://localhost:4433) }
+        admin_url: { env(ORY_ADMIN_URL, http://localhost:4434) }
         # Use "admin" as the endpoint when running locally.
         # When using the cloud, the endpoint should be "api/kratos/admin".
-        admin_endpoint:
+        admin_endpoint: admin
         access_token: ORY_ACCESS_TOKEN
-        schema_id: ALETHEIA_SCHEMA_ID
+        # "default" is the schema in ory_config/kratos.yml.
+        schema_id: default
       novu: # Notifications provider
         api_key: NOVU_API_KEY
       openai:

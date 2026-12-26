@@ -1,11 +1,14 @@
-// In this file you can configure migrate-mongo
+// In this file you can configure migrate-mongo.
+// Local runs use the MONGO_MIGRATION_* variables (.env and docker-compose.yaml).
+// The deploy workflow (aws.yml) replaces the uppercase placeholders with sed, so
+// do not use those words anywhere else in this file.
 const config = {
     mongodb: {
         // Change (or review) the url to your MongoDB:
-        url: "MONGODB_URI",
+        url: process.env.MONGO_MIGRATION_URL || "MONGODB_URI",
 
         // Change this to your database name:
-        databaseName: "MONGODB_NAME",
+        databaseName: process.env.MONGO_MIGRATION_DB || "MONGODB_NAME",
 
         options: {
             //   connectTimeoutMS: 3600000, // increase connection timeout to 1 hour

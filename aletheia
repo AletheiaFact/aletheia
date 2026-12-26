@@ -15,10 +15,11 @@
 #   -f, --force, force,
 #   --fresh, fresh            With install or seed: reset local data first
 #   -r, --run, -s, --start,
-#   run, start                Bring the containers up and run `yarn dev`
+#   run, start                Bring the containers up and run `yarn dev` in the
+#                             app container
 #                             (combine with install: aletheia -i -f -r)
 #   -u, --up, up              Bring the containers up and wait until ready
-#                             (no `yarn dev`)
+#                             (no app)
 #   --seed, seed              Bring the containers up and run `yarn seed`
 #                             (users, personalities, claims and reviews)
 #   -d, --down, down,
@@ -26,9 +27,8 @@
 #   -q, --quiet, quiet,
 #   --silent, silent          Quiet mode for any command: only [aletheia] status
 #                             lines are printed. Output of docker/yarn is shown
-#                             only when a step fails. With run, `yarn dev` goes
-#                             to the background and logs to
-#                             ~/.local/state/aletheia/dev.log
+#                             only when a step fails. With run, the app stays in
+#                             the background (docker compose logs -f app)
 #   -h, --help                Show the help
 #
 # Layout:
@@ -37,7 +37,7 @@
 #   3. Commands          (one function per CLI command)
 #   4. Argument parsing and dispatch
 #
-# Requires: bash, docker compose, curl, jq, lsof, yarn.
+# Requires: bash, docker compose, curl, jq, lsof.
 
 set -euo pipefail
 
@@ -53,9 +53,8 @@ BIN_NAME="aletheia"
 # Set by -q/--quiet: see run_step.
 QUIET=false
 
-# Compose services this stack needs. Skipped on purpose: consent (optional),
-# ferretdb/postgres-documentdb (optional Mongo alternative).
-SERVICES=(mongodb kratos-migrate kratos kratos-selfservice-ui-node mailslurper localstack hydra-migrate hydra)
+# The app container writes to the repository as this user (docker-compose.yaml).
+export DOCKER_USER="${DOCKER_USER:-$(id -u):$(id -g)}"
 
 # ---------------------------------------------------------------------------
 # 2. Internal helpers
@@ -77,10 +76,10 @@ Usage: aletheia [command] [options]
   -f, --force, force,
   --fresh, fresh          With install or seed: reset local data first
   -r, --run, -s, --start,
-  run, start              Start the services and run 'yarn dev'
-                          (combine with install: aletheia -i -f -r)
+  run, start              Start the services and run 'yarn dev' in the app
+                          container (combine with install: aletheia -i -f -r)
   -u, --up, up            Bring the containers up and wait until they are ready
-                          (no 'yarn dev')
+                          (no app)
   --seed, seed            Bring the containers up and run 'yarn seed'
                           (users, personalities, claims and reviews)
                           With force/fresh: erase local database and S3 data,
@@ -89,9 +88,8 @@ Usage: aletheia [command] [options]
   --stop, stop            Stop 'yarn dev' and bring all containers down
   -q, --quiet, quiet,
   --silent, silent        Print only status lines; docker/yarn output is shown
-                          only when a step fails. With run, 'yarn dev' goes to
-                          the background and logs to
-                          ~/.local/state/aletheia/dev.log
+                          only when a step fails. With run, the app stays in
+                          the background (docker compose logs -f app)
   -h, --help              Show this help
 USAGE
 }
@@ -136,6 +134,30 @@ run_step() {
   fi
   rm -f "$out"
   return "$status"
+}
+
+# start_services: start every compose service of the active profiles, except the
+# app. Optional services (ferretdb, consent) have a profile in
+# docker-compose.yaml; enable one with COMPOSE_PROFILES.
+start_services() {
+  local service services=()
+  # No mapfile: macOS ships bash 3.2.
+  while IFS= read -r service; do
+    [ "$service" = app ] || services+=("$service")
+  done < <(docker compose config --services)
+  [ "${#services[@]}" -gt 0 ] || die "could not read the services of docker-compose.yaml"
+  run_step docker compose up -d "${services[@]}"
+}
+
+# app_run <command...>: run a one-off command in the app container. Expects the
+# services to be up.
+app_run() {
+  run_step docker compose run --rm --no-deps app "$@"
+}
+
+# compose_down [options...]: bring the containers of every profile down.
+compose_down() {
+  run_step docker compose --profile '*' down --timeout=0 "$@"
 }
 
 # wait_until <label> <command...>: retry the command once per second until it
@@ -195,9 +217,9 @@ wipe_data_dirs() {
   done
 }
 
-# kill_dev_watchers: stop this repo's `yarn dev` stack (concurrently, nodemon,
-# tsc). Killing only the port listener is not enough: nodemon survives and
-# restarts main.js.
+# kill_dev_watchers: stop a `yarn dev` started on the host, outside the app
+# container (concurrently, nodemon, tsc). Killing only the port listener is not
+# enough: nodemon survives and restarts main.js.
 kill_dev_watchers() {
   local watchers="$ROOT/node_modules/(concurrently|nodemon|typescript/bin/tsc)"
   if pgrep -f "$watchers" >/dev/null; then
@@ -244,15 +266,16 @@ cmd_version() {
 # run_step and only shown (last 40 lines) if it fails.
 cmd_up() {
   cd "$ROOT"
-  run_step docker compose up -d "${SERVICES[@]}"
+  start_services
   wait_for_infra
   log "Containers are up."
 }
 
 # cmd_install <force>: install the local environment. Creates the gitignored
 # local config files, starts the services, then runs yarn install, migrate and
-# seed. With force=true it first removes dist folders, containers, images,
-# networks, volumes and the bind-mounted data directories (databases, S3).
+# seed in the app container. With force=true it first removes dist folders,
+# containers, images, networks, volumes and the bind-mounted data directories
+# (databases, S3).
 # Does not start the app.
 cmd_install() {
   local force=$1
@@ -261,7 +284,7 @@ cmd_install() {
   if [ "$force" = true ]; then
     log "Force install: removing dist folders, containers, images, networks, volumes and data..."
     rm -rf dist .next
-    run_step docker compose down --timeout=0 --rmi all --volumes --remove-orphans
+    compose_down --rmi all --volumes --remove-orphans
     wipe_data_dirs
   fi
 
@@ -269,15 +292,18 @@ cmd_install() {
   [ -f .env ] || cp .env.example .env
   [ -f config/localConfig.ts ] || cp config/localConfig.example.ts config/localConfig.ts
 
-  run_step docker compose down --timeout=0
-  run_step docker compose up -d "${SERVICES[@]}"
+  compose_down
+  start_services
   wait_for_infra
 
+  log "Building the app image..."
+  run_step docker compose build app
+
   log "Installing dependencies, migrating and seeding..."
-  run_step yarn install
+  app_run yarn install
   # Legacy migrations don't pass the root tsconfig (noImplicitAny/strictNullChecks); skip type-check
-  TS_NODE_TRANSPILE_ONLY=true run_step yarn migrate
-  run_step yarn seed || log "seed failed or users already exist; continuing"
+  app_run env TS_NODE_TRANSPILE_ONLY=true yarn migrate
+  app_run yarn seed || log "seed failed or users already exist; continuing"
 
   log "Install done."
 }
@@ -290,46 +316,44 @@ cmd_seed() {
   if [ "$force" = true ]; then
     kill_dev_watchers
     log "Fresh seed: erasing local database and S3 data..."
-    run_step docker compose down --timeout=0 --volumes --remove-orphans
+    compose_down --volumes --remove-orphans
     wipe_data_dirs
   fi
-  run_step docker compose up -d "${SERVICES[@]}"
+  start_services
   wait_for_infra
   if [ "$force" = true ]; then
-    TS_NODE_TRANSPILE_ONLY=true run_step yarn migrate
+    app_run env TS_NODE_TRANSPILE_ONLY=true yarn migrate
   fi
   log "Seeding..."
-  run_step yarn seed
+  app_run yarn seed
   log "Seed done."
 }
 
-# cmd_down: stop `yarn dev` for this repo, free ports 3000/6006 and bring all
-# compose containers down. Images and volumes are kept. With -q, the
-# docker compose down output is captured by run_step and only shown (last 40
-# lines) if it fails.
+# cmd_down: bring all compose containers down, the app included. Also stops a
+# `yarn dev` started on the host and frees ports 3000/6006. Images and volumes
+# are kept. With -q, the docker compose down output is captured by run_step and
+# only shown (last 40 lines) if it fails.
 cmd_down() {
   cd "$ROOT"
   kill_dev_watchers
   free_ports
   log "Bringing containers down..."
-  run_step docker compose down --timeout=0 --remove-orphans
+  compose_down --remove-orphans
 }
 
-# cmd_run: bring the services up and replace this process with `yarn dev`
-# in the foreground. In quiet mode `yarn dev` runs detached instead, logging
-# to ~/.local/state/aletheia/dev.log; stop it with `aletheia down`.
+# cmd_run: bring the services up and run the app container (`yarn dev`) in the
+# foreground; Ctrl-C stops only the app. In quiet mode the app runs detached
+# instead; stop it with `aletheia down`.
 cmd_run() {
   cd "$ROOT"
-  run_step docker compose up -d "${SERVICES[@]}"
+  start_services
   if [ "$QUIET" = true ]; then
-    local logfile="${XDG_STATE_HOME:-$HOME/.local/state}/aletheia/dev.log"
-    mkdir -p "$(dirname "$logfile")"
-    setsid nohup yarn dev >"$logfile" 2>&1 &
-    log "yarn dev running in the background on http://localhost:3000 (log: $logfile; stop with: aletheia down)"
+    run_step docker compose up -d --no-deps app
+    log "App running in the background on http://localhost:3000 (log: docker compose logs -f app; stop with: aletheia down)"
     return 0
   fi
-  log "Starting yarn dev..."
-  exec yarn dev
+  log "Starting the app..."
+  exec docker compose up --no-deps --no-log-prefix app
 }
 
 # ---------------------------------------------------------------------------

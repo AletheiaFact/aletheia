@@ -1,4 +1,48 @@
 services:
+  # `yarn dev` with the repository mounted at /app. Run it with `aletheia run`.
+  # The URLs below replace the localhost defaults of config.yaml: inside the
+  # container, localhost is the container itself.
+  app:
+    build:
+      context: .docker/app
+      target: development
+    init: true
+    # Files written to the bind mount belong to the host user, not to root.
+    user: "${DOCKER_USER:-1000:1000}"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+    environment:
+      # directConnection: the replica set announces itself as localhost:27017.
+      - MONGODB_URI=mongodb://mongodb:27017/Aletheia?directConnection=true
+      - MONGO_MIGRATION_URL=mongodb://mongodb:27017/?directConnection=true
+      - ORY_SDK_URL=http://kratos:4433
+      - ORY_ADMIN_URL=http://kratos:4434
+      - HYDRA_ADMIN_URL=http://hydra:4445
+      - HYDRA_PUBLIC_URL=http://hydra:4444
+      - AWS_ENDPOINT=http://localstack:4566
+      # Opened by the browser, so it stays on localhost.
+      - AWS_PUBLIC_ENDPOINT=http://localhost:4566
+    # Services that run on the host, such as Ollama.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      kratos:
+        condition: service_started
+      localstack:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      start_period: 180s
+      timeout: 5s
+      retries: 5
+    networks:
+      - default
+      - intranet
   sqlite:
     image: busybox
     volumes:
@@ -28,6 +72,7 @@ services:
       retries: 5
   postgres-documentdb:
     container_name: postgres-documentdb
+    profiles: [ferretdb]
     image: ghcr.io/ferretdb/postgres-documentdb:17-0.102.0-ferretdb-2.1.0
     restart: unless-stopped
     environment:
@@ -43,6 +88,7 @@ services:
 
   ferretdb:
     container_name: ferretdb
+    profiles: [ferretdb]
     image: ghcr.io/ferretdb/ferretdb:2.1.0
     restart: unless-stopped
     environment:
@@ -68,6 +114,7 @@ services:
       - DOCKER_HOST=unix:///var/run/docker.sock
     volumes:
       - "${DATA_DIR:-/data/localstack}:/var/lib/localstack"
+      - ./.docker/localstack/create-bucket.sh:/etc/localstack/init/ready.d/create-bucket.sh:ro
       - "/var/run/docker.sock:/var/run/docker.sock"
   kratos-migrate:
     image: oryd/kratos:v0.13.0
@@ -92,6 +139,7 @@ services:
     environment:
       - PORT=4455
       - SECURITY_MODE=
+      - KRATOS_PUBLIC_URL=http://kratos:4433/
       - KRATOS_BROWSER_URL=http://127.0.0.1:4433/
     networks:
       - intranet
@@ -127,9 +175,6 @@ services:
       - intranet
   hydra:
     image: oryd/hydra:v2.3.0
-    build:
-      context: .
-      dockerfile: .docker/Dockerfile-local-build
     ports:
       - "4444:4444" # Public port
       - "4445:4445" # Admin port
@@ -151,9 +196,6 @@ services:
       - intranet
   hydra-migrate:
     image: oryd/hydra:v2.3.0
-    build:
-      context: .
-      dockerfile: .docker/Dockerfile-local-build
     environment:
       - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
     command: migrate -c /etc/config/hydra/hydra.yml sql up -e --yes
@@ -168,12 +210,14 @@ services:
       - intranet
     depends_on:
       - sqlite
+  # Sample consent screen. Not needed: ory_config/hydra.yml uses the app's own.
   consent:
+    profiles: [consent]
     environment:
       - HYDRA_ADMIN_URL=http://hydra:4445
     image: oryd/hydra-login-consent-node:v2.3.0
     ports:
-      - "3000:3000"
+      - "3001:3000"
     restart: unless-stopped
     networks:
       - intranet

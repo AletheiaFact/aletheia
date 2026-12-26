@@ -1,3 +1,6 @@
+# { env(NAME, default) } reads an environment variable. The defaults are for an
+# app running on the host. docker-compose.yaml sets the variables for the
+# container, so the same file works in both.
 services:
   - name: service-aletheia
     conf:
@@ -6,7 +9,7 @@ services:
       cors: "*"
       debug: true
       websocketUrl: ws://localhost:5001
-      baseUrl: "http://localhost:3000"
+      baseUrl: { env(APP_URL, http://localhost:3000) }
       automatedFactCheckingAPIUrl: AGENTS_API_URL
       hashSecretKey: HASH_SECRET_KEY
       #override_public_routes: true
@@ -24,12 +27,12 @@ services:
       #     secret: RECAPTCHA_SECRET
       db:
         type: mongodb                            # mongodb | postgres
-        connection_uri: mongodb://localhost/Aletheia
+        connection_uri: { env(MONGODB_URI, mongodb://localhost/Aletheia) }
         options:
           retryWrites: true
           w: majority
         postgres:
-          connection_uri: postgres://aletheia:aletheia@localhost:5432/aletheia
+          connection_uri: { env(POSTGRES_URL, postgres://aletheia:aletheia@localhost:5432/aletheia) }
           pool_size: 10
           fuzzy_threshold: 0.3
       throttle:
@@ -42,22 +45,24 @@ services:
       #   commons_api_url: http://127.0.0.1:4590/commons/w/api.php
       authentication_type: ory
       ory:
-        url: ORY_SDK_URL
+        url: { env(ORY_SDK_URL, http://localhost:4433) }
+        admin_url: { env(ORY_ADMIN_URL, http://localhost:4434) }
         # Use "admin" as the endpoint when running locally.
         # When using the cloud, the endpoint should be "api/kratos/admin".
-        admin_endpoint:
+        admin_endpoint: admin
         access_token: ORY_ACCESS_TOKEN
-        schema_id: ALETHEIA_SCHEMA_ID
+        # "default" is the schema in ory_config/kratos.yml.
+        schema_id: default
         hydra:
-          url: ORY_SDK_URL
+          url: { env(HYDRA_ADMIN_URL, http://localhost:4445) }
           # When using the cloud, the endpoint should be "admin".
-          admin_endpoint:
+          admin_endpoint: admin
       mcp:
         enabled: false
         # Public base URL of this deployment, used in OAuth metadata
-        public_url: MCP_PUBLIC_URL
+        public_url: { env(APP_URL, http://localhost:3000) }
         # Optional override; defaults to ory.url
-        authorization_server:
+        authorization_server: { env(HYDRA_PUBLIC_URL, http://127.0.0.1:4444) }
         # Optional; max assignees join_review_task allows per task (default 10)
         # task_queue:
         #   max_assignees: 10
@@ -71,7 +76,10 @@ services:
         accessKeyId: test
         secretAccessKey: test
         # endpoint is only needed when using localstack
-        endpoint: http://localhost:4566
+        endpoint: { env(AWS_ENDPOINT, http://localhost:4566) }
+        # Optional: address the browser uses to open uploaded files. Set it
+        # when the server reaches the storage through an internal address.
+        public_endpoint: { env(AWS_PUBLIC_ENDPOINT, http://localhost:4566) }
       novu: # Notifications provider
         api_key: NOVU_API_KEY
       openai:
@@ -82,6 +90,7 @@ services:
         # api_key falls back to openai.api_key, then the OPENAI_API_KEY env var.
         api_key: OPENAI_API_KEY
         # base_url: http://localhost:11434/v1   # e.g. Ollama; leave empty for OpenAI
+        # From the app container, use http://host.docker.internal:11434/v1
         chat_model: gpt-5-mini-2025-08-07
         temperature: 1
         # embeddings_model: leave UNSET to keep OpenAI's default model. Changing
