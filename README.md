@@ -59,6 +59,110 @@ yarn install
 yarn dev
 ```
 
+### Tools
+
+The tools listen on this machine only. Start them with `COMPOSE_PROFILES=tools` in `.env`, then `aletheia up`. Add `,storybook` to include Storybook.
+
+| Tool | Address | Profile |
+| --- | --- | --- |
+| Mailpit (emails sent by the stack) | <http://localhost:8025> | always on |
+| mongo-express (MongoDB) | <http://localhost:8081> | `tools` |
+| pgAdmin (Postgres) | <http://localhost:5050> | `tools` |
+| Kratos Admin UI (users) | <http://localhost:4457> | `tools` |
+| Storybook | <http://localhost:6006> | `storybook` |
+
+The `tools` profile also starts the Postgres of the MongoDB to Postgres migration. pgAdmin already has it registered.
+
+### Local domains with Traefik
+
+Optional. If you run [Traefik](https://traefik.io) on your machine, the app and the tools can use HTTPS on `aletheia.local`. This repository does not start Traefik.
+
+| Address | What it is |
+| --- | --- |
+| <https://aletheia.local> | App |
+| <https://db.aletheia.local> | mongo-express |
+| <https://pg.aletheia.local> | pgAdmin |
+| <https://ory.aletheia.local> | Kratos Admin UI |
+| <https://account.aletheia.local> | Ory account pages (recovery, settings) |
+| <https://hydra.aletheia.local> | Hydra (OAuth of the MCP server, no page) |
+| <https://mail.aletheia.local> | Mailpit |
+| <https://s3.aletheia.local> | Uploaded files (no page) |
+| <https://storybook.aletheia.local> | Storybook |
+
+> mongo-express, pgAdmin and the Kratos Admin UI do not ask for a password. Publish Traefik on `127.0.0.1`, as below, or anyone on your network can open them.
+
+#### 1. Start Traefik
+
+Skip this step if you already have a Traefik with an entrypoint called `websecure` and a Docker network called `proxy`.
+
+In a folder outside this repository, create the certificate with [mkcert](https://github.com/FiloSottile/mkcert):
+
+```sh
+docker network create proxy
+mkcert -install
+mkdir certs
+mkcert -cert-file certs/local.pem -key-file certs/local-key.pem aletheia.local "*.aletheia.local"
+```
+
+`compose.yaml`:
+
+```yaml
+services:
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped
+    command:
+      - --providers.docker.exposedByDefault=false
+      - --providers.file.filename=/etc/traefik/tls.yaml
+      - --entrypoints.websecure.address=:443
+      # Node closes idle connections after 5 seconds. Close them first, or a
+      # request may get "Bad Gateway".
+      - --serversTransport.forwardingTimeouts.idleConnTimeout=4s
+    ports:
+      - "127.0.0.1:443:443"
+    networks:
+      - proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./certs:/certs:ro
+      - ./tls.yaml:/etc/traefik/tls.yaml:ro
+networks:
+  proxy:
+    external: true
+```
+
+`tls.yaml`:
+
+```yaml
+tls:
+  certificates:
+    - certFile: /certs/local.pem
+      keyFile: /certs/local-key.pem
+```
+
+Then run `docker compose up -d` in that folder.
+
+#### 2. Point the domains to your machine
+
+Add this line to `/etc/hosts`:
+
+```text
+127.0.0.1  aletheia.local account.aletheia.local db.aletheia.local hydra.aletheia.local mail.aletheia.local ory.aletheia.local pg.aletheia.local s3.aletheia.local storybook.aletheia.local
+```
+
+#### 3. Turn it on
+
+In `.env`:
+
+```sh
+COMPOSE_FILE=docker-compose.yaml:docker-compose.traefik.yaml
+COMPOSE_PROFILES=tools
+```
+
+Then run `aletheia run` and open <https://aletheia.local>. Log in there, not on `localhost:3000`: Ory redirects to `aletheia.local` while this is on.
+
+If you have a `docker-compose.override.yaml`, add it to the end of `COMPOSE_FILE`. Docker Compose stops loading it on its own once `COMPOSE_FILE` is set.
+
 ### FerretDB support
 
 If you want to run FerretDB locally, use the following command:
@@ -122,7 +226,7 @@ Execute the following command to start Ory Kratos using Docker Compose:
 docker-compose up kratos kratos-migrate
 ```
 
-You can also use the self-service-ui-node and maisluper images to have a better experience debugging Ory.
+To debug Ory, also start `kratos-selfservice-ui-node` (account pages) and `mailpit` (emails, <http://localhost:8025>).
 
 #### 3. Verify the Ory Kratos Installation
 

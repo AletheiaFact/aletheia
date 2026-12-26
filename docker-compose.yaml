@@ -3,7 +3,7 @@ services:
   # The URLs below replace the localhost defaults of config.yaml: inside the
   # container, localhost is the container itself.
   app:
-    build:
+    build: &app-build
       context: .docker/app
       target: development
     init: true
@@ -21,6 +21,7 @@ services:
       - ORY_ADMIN_URL=http://kratos:4434
       - HYDRA_ADMIN_URL=http://hydra:4445
       - HYDRA_PUBLIC_URL=http://hydra:4444
+      - POSTGRES_URL=postgres://aletheia:aletheia@postgres:5432/aletheia
       - AWS_ENDPOINT=http://localstack:4566
       # Opened by the browser, so it stays on localhost.
       - AWS_PUBLIC_ENDPOINT=http://localhost:4566
@@ -166,11 +167,11 @@ services:
         target: /etc/config/kratos
     networks:
       - intranet
-  mailslurper:
-    image: oryd/mailslurper:latest-smtps
+  # Receives every email the stack sends: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
     ports:
-      - "4436:4436"
-      - "4437:4437"
+      - "127.0.0.1:8025:8025"
     networks:
       - intranet
   hydra:
@@ -221,8 +222,82 @@ services:
     restart: unless-stopped
     networks:
       - intranet
+  # Web interfaces for the databases and for Ory. None asks for a password, so
+  # they listen on this machine only. Start them with COMPOSE_PROFILES=tools.
+  mongo-express:
+    profiles: [tools]
+    image: mongo-express:1.0.2-20-alpine3.19
+    restart: unless-stopped
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongodb:27017/?directConnection=true
+      - ME_CONFIG_BASICAUTH=false
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+  kratos-admin-ui:
+    profiles: [tools]
+    image: ghcr.io/dfoxg/kratos-admin-ui:v2.1.0
+    restart: unless-stopped
+    environment:
+      - KRATOS_ADMIN_URL=http://kratos:4434
+      - KRATOS_PUBLIC_URL=http://kratos:4433
+    ports:
+      - "127.0.0.1:4457:80"
+    depends_on:
+      - kratos
+    networks:
+      - intranet
+  pgadmin:
+    profiles: [tools]
+    image: dpage/pgadmin4:9.20.0
+    restart: unless-stopped
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@aletheia.example.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+      - PGADMIN_CONFIG_SERVER_MODE=False
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+      - ./.docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    ports:
+      - "127.0.0.1:5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  # Database of the MongoDB to Postgres migration (DB_TYPE=postgres).
+  postgres:
+    profiles: [tools, postgres]
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=aletheia
+      - POSTGRES_PASSWORD=aletheia
+      - POSTGRES_DB=aletheia
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aletheia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  storybook:
+    profiles: [storybook]
+    build: *app-build
+    command: yarn storybook --ci
+    init: true
+    user: "${DOCKER_USER:-1000:1000}"
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:6006:6006"
 networks:
   intranet:
 volumes:
   kratos-sqlite:
   hydra-sqlite:
+  pgadmin:
+  postgres:
