@@ -20,29 +20,46 @@
   aletheia
   ```
 
-- Startup Mongo DB via Docker and Ory Kratos:
+- Create your local config files and review them:
 
-  ``` sh
-  docker-compose up -d
+  ```sh
+  cp config.example.yaml config.yaml
+  cp config.seed.example.yaml config.seed.yaml
+  cp migrate-mongo-config-example.ts migrate-mongo-config.ts
   ```
 
-- Install packages:
+- Install and run. Everything runs in Docker, so Node and Yarn are not needed on your machine:
 
-  ``` sh
-  yarn install
+  ```sh
+  aletheia install
+  aletheia run
   ```
 
-- To run in dev mode
+- Access <http://localhost:3000> in your browser. Code changes reload the app.
 
-  ``` sh
-  yarn dev
-  ```
+To run any other command in the app container:
 
-- Access <http://localhost:3000> in your browser.
+```sh
+docker compose run --rm app yarn migrate:status
+```
+
+#### Coming from an older setup?
+
+Inside the container, `localhost` is the container itself. Update the addresses in your `config.yaml`, `config.seed.yaml` and `migrate-mongo-config.ts` to match the `env(...)` values in the example files. The same files then work in the container and on your machine.
+
+### Run the app without the container
+
+You need Node (see `.node-version`) and Yarn. Docker still runs the services:
+
+```sh
+aletheia up
+yarn install
+yarn dev
+```
 
 ### FerretDB support
 
-If you want to run FerretDB locally, use the follow script:
+If you want to run FerretDB locally, use the following command:
 
 ```sh
 docker compose up ferretdb postgres-documentdb
@@ -54,6 +71,8 @@ Then change the MongoDB connection string in your config.yaml with:
    db:
      connection_uri: mongodb://ferretdb:ferretdb@localhost:27018
 ```
+
+If the app runs in the container, use `ferretdb:27017` instead of `localhost:27018`.
 
 ### Configuration
 
@@ -74,7 +93,7 @@ cp config/localConfig.example.ts config/localConfig.ts
 - Run seeder:
 
   ``` sh
-  yarn seed
+  aletheia seed
   ```
 
 - Run the command below to update the users' affiliations:
@@ -125,7 +144,7 @@ Copy the Ory configurations from `.env.example` to your `.env` file:
 Run the following command to seed the database with initial data:
 
 ```sh
-yarn seed
+aletheia seed
 ```
 
 #### 6. Verify User Creation

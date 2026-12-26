@@ -27,7 +27,7 @@ aletheia install
 
 The first run links the [script](../aletheia) in `~/.local/bin` (or `~/bin`) and prints its path and version. Later runs print only the version. If that directory is missing from `PATH`, the first run warns you.
 
-Requires Bash, Docker Compose, `curl`, `jq`, `lsof`, and Yarn. Configure `.env`, `config.yaml`, `config.seed.yaml`, and `migrate-mongo-config.ts` for your environment. `--install` creates `.env` and `config/localConfig.ts` from their examples if missing.
+Requires Bash, Docker Compose, `curl`, `jq`, and `lsof`. Node and Yarn run in the `app` container. Configure `.env`, `config.yaml`, `config.seed.yaml`, and `migrate-mongo-config.ts` for your environment. `--install` creates `.env` and `config/localConfig.ts` from their examples if missing.
 
 ## Commands and flags
 
@@ -35,13 +35,13 @@ Requires Bash, Docker Compose, `curl`, `jq`, `lsof`, and Yarn. Configure `.env`,
 | --- | --- | --- |
 | No arguments | | Print the version. |
 | `--version` | `-v`, `version` | Print the version and exit. |
-| `--install` | `-i`, `install` | Start and wait for services; run `yarn install`, `yarn migrate`, and `yarn seed`. Seed failure is nonfatal. Does not start the app. |
-| `--run` | `-r`, `-s`, `--start`, `run`, `start` | Start services, then run `yarn dev` in the foreground. Does not wait for readiness. |
+| `--install` | `-i`, `install` | Start and wait for services; build the app image; run `yarn install`, `yarn migrate`, and `yarn seed` in the app container. Seed failure is nonfatal. Does not start the app. |
+| `--run` | `-r`, `-s`, `--start`, `run`, `start` | Start services, then run the app container (`yarn dev`) in the foreground. Ctrl-C stops only the app. Does not wait for readiness. |
 | `--up` | `-u`, `up` | Start services and wait for MongoDB, Kratos, Hydra, and LocalStack. Does not start the app. |
-| `--seed` | `seed` | Start and wait for services, then run `yarn seed`. |
-| `--down` | `-d`, `--stop`, `down`, `stop` | Stop dev watchers, free ports 3000/6006, and stop Compose. Keep images and data. |
+| `--seed` | `seed` | Start and wait for services, then run `yarn seed` in the app container. |
+| `--down` | `-d`, `--stop`, `down`, `stop` | Stop the app and all Compose services, a `yarn dev` started on the host, and whatever uses ports 3000/6006. Keep images and data. |
 | `--force` | `-f`, `force`, `--fresh`, `fresh` | Reset local data before `install` or `seed` only. See [Reset](#reset). |
-| `--quiet` | `-q`, `quiet`, `--silent`, `silent` | Hide successful Docker/Yarn output; show the last 40 lines on failure. With `run`, start `yarn dev` in the background. |
+| `--quiet` | `-q`, `quiet`, `--silent`, `silent` | Hide successful Docker/Yarn output; show the last 40 lines on failure. With `run`, start the app in the background. |
 | `--help` | `-h` | Print help and exit. |
 
 ## Combined examples
@@ -56,7 +56,20 @@ aletheia -d -q          # Stop quietly
 
 `install` can combine with `run` and `force`; `seed` can combine with `force`. `quiet` works with any command. `up`, `down`, and `seed` cannot combine with other commands. `force` without `install` or `seed` is rejected. Flags can appear in any order, except `--help` and `--version` exit immediately.
 
-Background run logs to `${XDG_STATE_HOME:-$HOME/.local/state}/aletheia/dev.log`; stop it with `aletheia down`.
+With a background run, follow the log with `docker compose logs -f app` and stop it with `aletheia down`.
+
+## Containers
+
+The `app` container mounts the repository at `/app` and writes files as your user. `node_modules` is shared with your machine, so lint, tests and `yarn dev` also work outside the container on Linux.
+
+The CLI passes your user id to the container. To call `docker compose` directly with a user id other than 1000, set `DOCKER_USER=<uid>:<gid>` in `.env`.
+
+Services in a Compose profile stay off by default. To include them in `up`, `run` and `install`, set `COMPOSE_PROFILES` in `.env`:
+
+| Profile | Services |
+| --- | --- |
+| `ferretdb` | FerretDB and its Postgres |
+| `consent` | Ory sample consent screen, on port 3001 |
 
 ## Reset
 

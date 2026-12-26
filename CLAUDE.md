@@ -227,18 +227,24 @@ provided as a build-excluded `.example.ts(x)` reference, not a dependency).
 1. Copy config files:
    - `cp config/localConfig.example.ts config/localConfig.ts`
    - `cp config.example.yaml config.yaml`
-2. Start infrastructure: `docker-compose up` (MongoDB, Ory Kratos, Mailslurper, LocalStack)
-3. Install dependencies: `yarn install`
-4. Run migrations: `yarn migrate`
-5. Seed database: `yarn seed`
-6. Start dev server: `yarn dev`
+   - `cp config.seed.example.yaml config.seed.yaml`
+   - `cp migrate-mongo-config-example.ts migrate-mongo-config.ts`
+2. Start the services, install dependencies, migrate and seed: `aletheia install`
+3. Start the app: `aletheia run`
+
+The app runs in the `app` container (`yarn dev`, repository mounted at `/app`,
+`node_modules` shared with the host). Lint, tests and `yarn dev` also run on the
+host. Hosts of other services come from `{ env(NAME, default) }` in `config.yaml`:
+the default is for the host, and `docker-compose.yaml` sets the variables for the
+container. `aws.public_endpoint` is the address the browser uses for uploads.
 
 ### Docker Compose Services
+- App (`yarn dev`)
 - MongoDB (primary database)
 - Ory Kratos (identity/auth) + Kratos self-service UI
 - Mailslurper (SMTP testing)
 - LocalStack (S3/IAM emulation)
-- FerretDB + PostgreSQL (MongoDB alternative for testing)
+- FerretDB + PostgreSQL (MongoDB alternative for testing, profile `ferretdb`)
 
 ## Common Patterns
 
