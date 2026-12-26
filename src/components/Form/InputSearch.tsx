@@ -8,8 +8,8 @@ const InputSearchStyled = styled(TextField)`
         color: ${colors.primary};
     }
     .MuiOutlinedInput-root {
-        background: ${({ backgroundColor = colors.lightNeutral }) =>
-        backgroundColor};
+        background: ${({ $backgroundColor = colors.lightNeutral }) =>
+        $backgroundColor};
         box-shadow: 0px 2px 2px ${colors.shadow};
         border-radius: 4px;
         &:focus-within {
@@ -17,8 +17,8 @@ const InputSearchStyled = styled(TextField)`
         }
     }
     .MuiOutlinedInput-input {
-        background: ${({ backgroundColor = colors.lightNeutral }) =>
-        backgroundColor};
+        background: ${({ $backgroundColor = colors.lightNeutral }) =>
+        $backgroundColor};
         color: ${colors.blackSecondary};
         &::placeholder {
             color: ${colors.blackSecondary};
@@ -26,18 +26,21 @@ const InputSearchStyled = styled(TextField)`
     }
 `;
 
-const InputSearch = (props) => {
+const InputSearch = ({
+    callback,
+    prefix,
+    suffix,
+    backgroundColor,
+    ...props
+}: any) => {
     let timeout: NodeJS.Timeout;
-    let loading = false;
 
     const doSearch = (e) => {
-        if (props.callback) {
+        if (callback) {
             const searchText = e.target.value;
             if (timeout) clearTimeout(timeout);
             timeout = setTimeout(() => {
-                loading = true;
-                props?.callback(searchText);
-                loading = false;
+                callback(searchText);
             }, 1000);
         }
     };
@@ -47,14 +50,14 @@ const InputSearch = (props) => {
             variant="outlined"
             placeholder={props.placeholder || ""}
             size="large"
-            loading={loading}
+            $backgroundColor={backgroundColor}
             onChange={(e) => doSearch(e)}
             InputProps={{
-                startAdornment: props.prefix ? (
-                    <InputAdornment position="start">{props.prefix}</InputAdornment>
+                startAdornment: prefix ? (
+                    <InputAdornment position="start">{prefix}</InputAdornment>
                 ) : null,
-                endAdornment: props.suffix ? (
-                    <InputAdornment position="end">{props.suffix}</InputAdornment>
+                endAdornment: suffix ? (
+                    <InputAdornment position="end">{suffix}</InputAdornment>
                 ) : null,
             }}
             data-cy={props["data-cy"] || "testInputSearchPersonality"}

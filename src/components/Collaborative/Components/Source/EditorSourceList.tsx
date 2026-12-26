@@ -22,16 +22,17 @@ const EditorSourcesList = ({
                 <>
                     {sources.map((source, index) => (
                         <Grid container
+                            item
                             direction="row"
                             position="relative"
-                            key={source._id}
+                            // A source just added has no _id yet
+                            key={source._id ?? source.props.id}
                             xs={12}
                             sm={6}
                             lg={4}
                         >
                             <EditorSourceListItem
                                 node={node}
-                                key={source._id}
                                 sup={index + 1}
                                 source={source}
                             />

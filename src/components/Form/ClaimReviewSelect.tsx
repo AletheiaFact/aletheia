@@ -102,7 +102,6 @@ const ClaimReviewSelect = ({
                         }),
                     }}
                     data-cy={"testClassificationText"}
-                    dropdownStyle={vw?.sm && { display: "none" }}
                 >
                     <MenuItem value="" disabled>
                         {placeholder}

@@ -15,6 +15,8 @@ describe("ViewController cache headers (Unit)", () => {
     });
 
     beforeAll(async () => {
+        // A local .env sets watch-dev, which turns these headers off
+        vi.stubEnv("ENVIRONMENT", "production");
         const moduleRef: TestingModule = await Test.createTestingModule({
             controllers: [ViewController],
             providers: [
@@ -35,6 +37,7 @@ describe("ViewController cache headers (Unit)", () => {
     });
 
     afterAll(async () => {
+        vi.unstubAllEnvs();
         await app?.close();
     });
 
@@ -76,4 +79,25 @@ describe("ViewController cache headers (Unit)", () => {
             expect(query).toEqual({ page });
         }
     );
+
+    describe("in watch-dev", () => {
+        beforeAll(() => {
+            vi.stubEnv("ENVIRONMENT", "watch-dev");
+        });
+
+        afterAll(() => {
+            vi.stubEnv("ENVIRONMENT", "production");
+        });
+
+        it.each([
+            "/_next/static/chunks/webpack.js",
+            "/_next/static/webpack/af24e60f6063e414.webpack.hot-update.json",
+            "/_next/image?url=%2Flogo.png&w=64&q=75",
+        ])("does not cache %s", async (url) => {
+            const response = await request(app.getHttpServer()).get(url);
+
+            expect(response.status).toBe(200);
+            expect(response.headers["cache-control"]).toBe("no-store");
+        });
+    });
 });

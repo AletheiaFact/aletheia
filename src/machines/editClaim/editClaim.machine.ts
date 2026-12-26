@@ -22,6 +22,7 @@ export type EditClaimEvent =
 export const editClaimMachine = createMachine<EditClaimContext, EditClaimEvent>(
     {
         id: "editClaim",
+        predictableActionArguments: true,
         initial: "editing",
         states: {
             editing: {

@@ -7,7 +7,7 @@ const selectReviewerForm: FormField[] = [
         type: "inputSearch",
         i18nKey: "reviewer",
         defaultValue: "",
-        extraProps: { dataLoader: fetchUserList, mode: "" },
+        extraProps: { dataLoader: fetchUserList, isMultiple: false },
     }),
 ];
 

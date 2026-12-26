@@ -7,6 +7,11 @@ import { Radio, RadioGroup, FormControlLabel } from "@mui/material";
 import styled from "styled-components";
 import { getMethodology } from "../../../lib/classification-methodology";
 
+const StyledRadio = styled(Radio)`
+    padding: 4px;
+    transform: scale(0.8);
+`;
+
 const ClassificationModal = ({
     methodology,
     open,
@@ -19,11 +24,6 @@ const ClassificationModal = ({
     const onChangeRadio = (e) => {
         setValue(e.target.value);
     };
-
-    const StyledRadio = styled(Radio)`
-        padding: 4px;
-        transform: scale(0.8);
-    `;
 
     const classificationTextStyle = {
         fontFamily: "Open Sans, sans-serif",

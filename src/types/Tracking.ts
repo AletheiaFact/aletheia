@@ -25,8 +25,8 @@ interface TrackingStepProps {
 }
 
 interface StepLabelStyledProps {
-  backgroundStatusColor: string;
-  iconColor: string;
+  $backgroundStatusColor: string;
+  $iconColor: string;
 }
 
 export type { TrackingResponseDTO, TrackingCardProps, TrackingStepProps, StepLabelStyledProps };

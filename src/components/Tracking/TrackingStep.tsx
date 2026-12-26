@@ -46,8 +46,8 @@ const TrackingStep = ({
       sx={{ padding: isMinimal ? 0 : "8px 0" }}
       icon={<Icon style={{ color }} />}
       error={isDeclined}
-      backgroundStatusColor={bg}
-      iconColor={color}
+      $backgroundStatusColor={bg}
+      $iconColor={color}
     >
       <Grid container className="stepItem">
         <Typography variant="subtitle2" className="stepLabel">

@@ -17,7 +17,7 @@ const KanbanTabNavigator = ({ value, handleChange }) => {
     return (
         <Grid item xs={10} sx={{ borderBottom: 1, borderColor: "divider" }}>
             <TabsNavigatorStyle
-                value={value}
+                value={value ?? false}
                 onChange={handleChange}
                 aria-label="Aletheia kanban tabs"
             >

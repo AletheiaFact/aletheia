@@ -7,18 +7,18 @@ interface PulseAnimationProps {
     style?: React.CSSProperties;
 }
 
+const AnimatedDiv = styled.div`
+    width: 70px;
+    height: 70px;
+    transform: translateX(40px);
+    transition: transform 0.8s ease-in-out;
+
+    &:hover {
+        transform: translateX(-10px);
+    }
+`;
+
 const CtaAnimation = ({ children, style }: PulseAnimationProps) => {
-    const AnimatedDiv = styled.div`
-        width: 70px;
-        height: 70px;
-        transform: translateX(40px);
-        transition: transform 0.8s ease-in-out;
-
-        &:hover {
-            transform: translateX(-10px);
-        }
-    `;
-
     return <AnimatedDiv style={style}>{children}</AnimatedDiv>;
 };
 

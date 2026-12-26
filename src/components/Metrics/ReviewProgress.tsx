@@ -11,22 +11,30 @@ import ReviewColors from "../../constants/reviewColors";
 import colors from "../../styles/colors";
 import { useTranslation } from "next-i18next";
 
+const BorderLinearProgress = styled(LinearProgress)<{ $color: string }>(
+    ({ $color }) => ({
+        [`& .${linearProgressClasses.bar}`]: {
+            borderRadius: 10,
+            backgroundColor: $color,
+        },
+    })
+);
+
+const BorderCircularProgress = styled(CircularProgress)<{ $color: string }>(
+    ({ $color }) => ({
+        [`& .${circularProgressClasses.circle}`]: {
+            color: $color,
+        },
+    })
+);
+
 const ReviewProgress = ({ reviews, statsProps }) => {
     const { t } = useTranslation();
-    
-    return reviews.map((review) => {
-        const BorderLinearProgress = styled(LinearProgress)(() => ({
-            [`& .${linearProgressClasses.bar}`]: {
-                borderRadius: 10,
-                backgroundColor: ReviewColors[review._id] || colors.black,
-            },
-        }));
 
-        const BorderCircularProgress = styled(CircularProgress)(() => ({
-            [`& .${circularProgressClasses.circle}`]: {
-                color: ReviewColors[review._id] || colors.black,
-            },
-        }));
+    return reviews.map((review) => {
+        const color = ReviewColors[review._id] || colors.black;
+        // The stats API sends percentage as a string ("25")
+        const percentage = Number(review.percentage);
 
         return (
             <div
@@ -44,7 +52,7 @@ const ReviewProgress = ({ reviews, statsProps }) => {
             >
                 <span
                     style={{
-                        color: ReviewColors[review._id] || colors.black,
+                        color,
                         fontWeight: "700",
                         textTransform: "uppercase",
                         textAlign: "center",
@@ -66,8 +74,9 @@ const ReviewProgress = ({ reviews, statsProps }) => {
                             sx={{ color: colors.neutralTertiary, position: "absolute" }}
                         />
                         <BorderCircularProgress
+                            $color={color}
                             variant="determinate"
-                            value={review.percentage}
+                            value={percentage}
                             size={statsProps.size}
                             thickness={8}
                         />
@@ -84,8 +93,9 @@ const ReviewProgress = ({ reviews, statsProps }) => {
                     <Grid container alignItems="center">
                         <Grid item xs={11}>
                             <BorderLinearProgress
+                                $color={color}
                                 variant="determinate"
-                                value={review.percentage}
+                                value={percentage}
                                 sx={{ height: 18, borderRadius: 10 }}
                             />
                         </Grid>

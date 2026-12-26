@@ -36,7 +36,8 @@ export const CallbackTimerMachine = {
 export const createCallbackTimerMachineService = (
     machine = CallbackTimerMachine
 ) => {
-    return createMachine<CallbackTimerContext, any, CallbackTimerMachineStates>(
-        machine
-    );
+    return createMachine<CallbackTimerContext, any, CallbackTimerMachineStates>({
+        ...machine,
+        predictableActionArguments: true,
+    });
 };

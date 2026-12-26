@@ -485,7 +485,7 @@ export class MongoPersonalityService {
                 this.req.query.nameSpace ||
                 NameSpaceEnum.Main,
         });
-        this.logger.log(`Got stats ${reviews}`);
+        this.logger.debug(`Got stats ${JSON.stringify(reviews)}`);
         return this.util.formatStats(reviews);
     }
 

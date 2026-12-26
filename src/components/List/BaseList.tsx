@@ -165,9 +165,10 @@ const BaseList = ({
                             {loadingIcon}
                         </Grid>
                     ) : (
-                        items.map((item) => (
-                            <Grid container item {...grid}>
-                                <ListItem key={item} style={{ borderBottom: showDividers ? "1px solid #eee" : "none", padding: "0 10px", ...style }}>
+                        items.map((item, index) => (
+                            // Not _id: pages can repeat an item when a new one arrives
+                            <Grid container item {...grid} key={index}>
+                                <ListItem style={{ borderBottom: showDividers ? "1px solid #eee" : "none", padding: "0 10px", ...style }}>
                                     {renderItem(item)}
                                 </ListItem>
                             </Grid>

@@ -16,6 +16,32 @@ import TabPanel from "../components/TabPanel";
 import { ReviewTaskTypeEnum } from "../machines/reviewTask/enums";
 import Cookies from "js-cookie";
 
+// Keeps the tab state out of KanbanPage, which writes to the store while it
+// renders: changing tabs must not render it again.
+const KanbanTabs = () => {
+    const kanban_tab = Number(Cookies.get("kanban_tab")) || 0;
+    const [value, setValue] = React.useState(null);
+    const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
+        document.cookie = `kanban_tab=${newValue}`;
+        setValue(newValue);
+    };
+
+    useEffect(() => setValue(kanban_tab), [kanban_tab]);
+
+    return (
+        <Grid>
+            <KanbanTabNavigator value={value} handleChange={handleChange} />
+
+            {value !== null &&
+                Object.keys(ReviewTaskTypeEnum).map((key, index) => (
+                    <TabPanel value={value} index={index} key={key}>
+                        <KanbanView reviewTaskType={key} />
+                    </TabPanel>
+                ))}
+        </Grid>
+    );
+};
+
 const KanbanPage: NextPage<{
     sitekey;
     captcha;
@@ -27,7 +53,6 @@ const KanbanPage: NextPage<{
     websocketUrl: string;
     nameSpace: NameSpaceEnum;
 }> = (props) => {
-    const kanban_tab = Number(Cookies.get("kanban_tab")) || 0;
     const dispatch = useDispatch();
     const setCurrentNameSpace = useSetAtom(currentNameSpace);
     setCurrentNameSpace(props.nameSpace);
@@ -46,27 +71,10 @@ const KanbanPage: NextPage<{
         )
     );
 
-    const [value, setValue] = React.useState(null);
-    const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
-        document.cookie = `kanban_tab=${newValue}`;
-        setValue(newValue);
-    };
-
-    useEffect(() => setValue(kanban_tab), [kanban_tab]);
-
     return (
         <>
             <Seo title="Kanban" />
-            <Grid>
-                <KanbanTabNavigator value={value} handleChange={handleChange} />
-
-                {value !== null &&
-                    Object.keys(ReviewTaskTypeEnum).map((key, index) => (
-                        <TabPanel value={value} index={index} key={key}>
-                            <KanbanView reviewTaskType={key} />
-                        </TabPanel>
-                    ))}
-            </Grid>
+            <KanbanTabs />
             <AffixButton />
         </>
     );

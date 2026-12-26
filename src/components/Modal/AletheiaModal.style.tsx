@@ -145,7 +145,8 @@ const AletheiaModal: React.FC<AletheiaModalProps> = ({
       $offsetTop={paddingTop}
       style={rootStyle}
     >
-      <DialogTitle>
+      {/* The titles passed in bring their own heading, or block content */}
+      <DialogTitle component="div">
         {title}
         {typeof closeIcon === 'boolean' ? (
           <IconButton size="small" onClick={onCancel}>

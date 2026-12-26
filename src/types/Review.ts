@@ -5,6 +5,8 @@ export interface Review {
     isPartialReview: boolean;
     crossCheckerId: string;
     reviewerId: string
+    /** Set on list items (GET /api/review), unique per review */
+    reviewHref?: string;
 }
 
 export interface SourceProps {

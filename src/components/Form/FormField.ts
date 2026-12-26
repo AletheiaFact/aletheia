@@ -29,7 +29,7 @@ type FormFieldExtraProps = {
         filterOutRoles: Roles[],
         canAssignUsers: boolean
     ) => Promise<any>;
-    mode?: string;
+    isMultiple?: boolean;
     preloadedOptions?: string[];
 };
 
