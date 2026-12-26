@@ -14,6 +14,7 @@ import { User, UserDocument } from "./schemas/user.schema";
 import { Badge } from "../badge/mongo/schemas/badge.schema";
 import { NotificationService } from "../notifications/notifications.service";
 import { HistoryService } from "../history/history.service";
+import { ReviewTaskStageHistoryService } from "../review-task/review-task-stage-history.service";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import type { BaseRequest } from "../types";
 import { REQUEST } from "@nestjs/core";
@@ -28,7 +29,8 @@ export class UsersService {
         @InjectModel(User.name) private UserModel: Model<UserDocument>,
         private oryService: OryService,
         private notificationService: NotificationService,
-        private historyService: HistoryService
+        private historyService: HistoryService,
+        private stageHistory: ReviewTaskStageHistoryService
     ) {}
 
     async findAll(userQuery: GetUsersDTO): Promise<UserDocument[]> {
@@ -192,7 +194,8 @@ export class UsersService {
 
     /**
      * Permanently deletes a user's account (LGPD/GDPR erasure). Removes every
-     * copy of the user's PII: de-identifies their audit-trail entries, deletes
+     * copy of the user's PII: de-identifies their audit-trail entries (and the
+     * copy of them on review tasks, `stateHistory`), deletes
      * the external Novu subscriber, deletes the Ory identity, and finally
      * hard-deletes the Mongo user document. External steps are best-effort so a
      * processor outage does not leave a half-deleted, unreachable account — the
@@ -203,6 +206,7 @@ export class UsersService {
         const id = user._id.toString();
 
         await this.historyService.scrubUserReferences(id);
+        await this.stageHistory.scrubUser(id);
 
         try {
             await this.notificationService.deleteSubscriber(id);

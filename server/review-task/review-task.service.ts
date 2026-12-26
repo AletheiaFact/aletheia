@@ -10,6 +10,7 @@ import {
 import { ClientSession, Model, Types, UpdateWriteOpResult } from "mongoose";
 import { ReviewTask, ReviewTaskDocument } from "./schemas/review-task.schema";
 import { InjectModel } from "@nestjs/mongoose";
+import { targetIdFilter } from "../common/target-id-filter";
 import { CreateReviewTaskDTO, Machine } from "./dto/create-review-task.dto";
 import { UpdateReviewTaskDTO } from "./dto/update-review-task.dto";
 import { SaveDraftDTO } from "./dto/save-draft.dto";
@@ -19,7 +20,7 @@ import type { ISentenceService } from "../interfaces/sentence.service.interface"
 import { getQueryMatchForMachineValue } from "./mongo-utils";
 import { buildDateQuery } from "../../src/utils/date.utils";
 import { Roles } from "../auth/ability/ability.factory";
-import { ImageService } from "../claim/types/image/image.service";
+import type { IImageService } from "../interfaces/image.service.interface";
 import {
     ContentModelEnum,
     ReportModelEnum,
@@ -29,7 +30,7 @@ import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { CommentService } from "./comment/comment.service";
 import { CommentEnum } from "./comment/schema/comment.schema";
 import { User } from "../users/schemas/user.schema";
-import { Image } from "../claim/types/image/schemas/image.schema";
+import { Image } from "../claim/types/image/mongo/schemas/image.schema";
 import type { ISentence } from "../interfaces/claim-content.interface";
 import { Source } from "../source/mongo/schemas/source.schema";
 import { FeatureFlagService } from "../feature-flag/feature-flag.service";
@@ -88,7 +89,8 @@ export class ReviewTaskService {
         private ReviewTaskModel: Model<ReviewTaskDocument>,
         private effects: ReviewTaskEffectsService,
         @Inject("SentenceService") private sentenceService: ISentenceService,
-        private imageService: ImageService,
+        @Inject("ImageService")
+        private imageService: IImageService,
         private editorParseService: EditorParseService,
         private commentService: CommentService,
         private featureFlagService: FeatureFlagService
@@ -394,9 +396,18 @@ export class ReviewTaskService {
                     `initialState="${reviewTaskBody.machine?.value}", ` +
                     `user=${this.req.user?._id}`
             );
+            this._assertCanPublish(
+                reviewTaskBody.machine?.value,
+                reviewTaskBody.reportModel,
+                reviewTaskBody.nameSpace,
+                reviewTaskBody.data_hash
+            );
             const newReviewTask = new this.ReviewTaskModel(reviewTaskBody);
-            void newReviewTask.save();
-            void this.effects.recordHistory(newReviewTask);
+            // After the save: the task's stateHistory, derived from the
+            // history row, is written on the stored task
+            void newReviewTask
+                .save()
+                .then(() => this.effects.recordHistory(newReviewTask));
             this.effects.recordStateEvent(newReviewTask);
             return newReviewTask;
         }
@@ -435,7 +446,8 @@ export class ReviewTaskService {
             nameSpace,
             machine!,
             data_hash,
-            reportModel
+            reportModel,
+            reviewTask.machine?.context?.reviewData?.reviewerId
         );
 
         if (history) {
@@ -809,35 +821,59 @@ export class ReviewTaskService {
         };
     }
 
+    private _assertCanPublish(
+        value: string | undefined,
+        reportModel: string | undefined,
+        nameSpace: string,
+        data_hash: string,
+        storedReviewerId?: unknown
+    ) {
+        if (value !== "published" || reportModel === ReportModelEnum.Request) {
+            return;
+        }
+        const loggedInUser = this.req.user;
+        const role = (loggedInUser.role as Record<string, Roles>)[nameSpace];
+        const isStoredReviewer =
+            storedReviewerId != null &&
+            String(storedReviewerId) === String(loggedInUser._id);
+        if (
+            role !== Roles.Admin &&
+            role !== Roles.SuperAdmin &&
+            !isStoredReviewer
+        ) {
+            this.logger.warn(
+                `[ReviewTask] Publish denied for data_hash=${data_hash}: ` +
+                    `user=${loggedInUser._id} role="${role}" ` +
+                    `is not the stored reviewer (${storedReviewerId}) and not admin`
+            );
+            throw new ForbiddenException(
+                "This user does not have permission to publish the report"
+            );
+        }
+    }
+
     private _publishReviewTask(
         reviewTaskMachine: any,
         nameSpace: string,
         machine: Machine,
         data_hash: string,
-        reportModel: string
+        reportModel: string,
+        storedReviewerId?: unknown
     ) {
         const loggedInUser = this.req.user;
-        const userRole = loggedInUser.role as Record<string, Roles>;
+
+        this._assertCanPublish(
+            reviewTaskMachine.machine.value,
+            reportModel,
+            nameSpace,
+            data_hash,
+            storedReviewerId
+        );
 
         if (
             reviewTaskMachine.machine.value === "published" &&
             reportModel !== ReportModelEnum.Request
         ) {
-            if (
-                userRole[nameSpace] !== Roles.Admin &&
-                userRole[nameSpace] !== Roles.SuperAdmin &&
-                loggedInUser._id !==
-                    machine.context.reviewData.reviewerId.toString()
-            ) {
-                this.logger.warn(
-                    `[ReviewTask] Publish denied for data_hash=${data_hash}: ` +
-                        `user=${loggedInUser._id} role="${userRole[nameSpace]}" ` +
-                        `is not reviewer (${machine.context.reviewData.reviewerId}) and not admin`
-                );
-                throw new ForbiddenException(
-                    "This user does not have permission to publish the report"
-                );
-            }
             this.logger.log(
                 `[ReviewTask] Publishing report: data_hash=${data_hash}, ` +
                     `reportModel=${reportModel}, publishedBy=${loggedInUser._id}`
@@ -866,7 +902,11 @@ export class ReviewTaskService {
         session: ClientSession
     ): Promise<number> {
         const result = await this.ReviewTaskModel.updateMany(
-            { data_hash: oldHash, target: claimId, onModel: "Claim" },
+            {
+                data_hash: oldHash,
+                target: targetIdFilter(claimId),
+                reviewTaskType: ReviewTaskTypeEnum.Claim,
+            },
             { $set: { data_hash: newHash } },
             { session }
         );

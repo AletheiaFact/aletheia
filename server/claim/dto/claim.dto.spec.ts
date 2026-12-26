@@ -6,7 +6,7 @@ import {
     CreateUnattributedClaimSchema,
     GetClaimQuerySchema,
     ListClaimsQuerySchema,
-    SentenceTopicsSchema,
+    ContentTopicsSchema,
     UpdateClaimSchema,
     UpdateDebateSchema,
     UpdateHiddenStatusSchema,
@@ -226,6 +226,47 @@ describe("claim DTO schemas", () => {
             expect(on.data?.isHidden).toBe(true);
         });
 
+        it("coerces the repository filters", () => {
+            const r = ListClaimsQuerySchema.safeParse({
+                page: "0",
+                pageSize: "10",
+                order: "desc",
+                language: "pt",
+                q: "  ",
+                contentModel: "Speech",
+                topic: objectId,
+                startDate: "2024-01-01T00:00:00.000Z",
+                reviewStatus: "with",
+                sortBy: "date",
+            });
+            expect(r.success).toBe(true);
+            expect(r.data).toMatchObject({
+                q: undefined,
+                contentModel: ["Speech"],
+                reviewStatus: "with",
+            });
+        });
+
+        it("rejects bad repository filters", () => {
+            const base = {
+                page: "0",
+                pageSize: "10",
+                order: "desc",
+                language: "pt",
+            };
+            for (const bad of [
+                { contentModel: "Interview" },
+                { topic: "abc" },
+                { startDate: "2024-01-01" },
+                { reviewStatus: "maybe" },
+                { q: "x".repeat(101) },
+            ]) {
+                expect(
+                    ListClaimsQuerySchema.safeParse({ ...base, ...bad }).success
+                ).toBe(false);
+            }
+        });
+
         it("rejects a negative page, a non-alpha language, and unknown keys", () => {
             expect(
                 ListClaimsQuerySchema.safeParse({
@@ -280,13 +321,13 @@ describe("claim DTO schemas", () => {
         });
     });
 
-    it("SentenceTopicsSchema accepts slug strings and topic refs, rejects a non-array", () => {
+    it("ContentTopicsSchema accepts slug strings and topic refs, rejects a non-array", () => {
         expect(
-            SentenceTopicsSchema.safeParse([
+            ContentTopicsSchema.safeParse([
                 "saude",
                 { id: objectId, label: "Saúde", value: "Q1" },
             ]).success
         ).toBe(true);
-        expect(SentenceTopicsSchema.safeParse({ a: 1 }).success).toBe(false);
+        expect(ContentTopicsSchema.safeParse({ a: 1 }).success).toBe(false);
     });
 });

@@ -1,0 +1,70 @@
+{
+    "title": "Financiamento e transparência",
+    "lead": "Quem mantém a AletheiaFact.org, como ela é governada, de onde vem o seu dinheiro e como ela se mantém independente dos seus financiadores.",
+    "identity": {
+        "title": "Identidade jurídica",
+        "nonProfit": "A AletheiaFact.org é mantida por uma entidade brasileira sem fins lucrativos. O estatuto proíbe qualquer remuneração aos integrantes dos órgãos administrativos da entidade (Art. 10, I).",
+        "paidPending": "[[NEEDS: se alguma pessoa é remunerada pela organização ou por meio de acordo com ela (empregado, prestador de serviço, auxílio de estágio, bolsa), e quantas, da diretoria]]"
+    },
+    "governance": {
+        "title": "Governança e estrutura organizacional",
+        "volunteers": "Na plataforma, cada membro tem o papel de leitor, checador, revisor ou administrador. Checadores escrevem e cruzam relatórios. Um relatório é publicado pelo revisor atribuído a ele ou por um administrador. Administradores gerenciam papéis e conteúdo: podem publicar qualquer relatório, inclusive um de sua autoria, ocultar ou excluir uma checagem publicada e corrigir o texto de uma afirmação."
+    },
+    "funding": {
+        "title": "Fontes de financiamento",
+        "donations": "As únicas formas de arrecadação registradas são o pedido de doações deste site e uma campanha de financiamento coletivo lançada em 2026 na plataforma Catarse para o projeto “Meu Candidato”. Quanto cada uma arrecadou, qual entidade recebeu os recursos do financiamento coletivo e a existência de qualquer outra receita serão informados aqui quando as contas de cada exercício estiverem prontas. O site não tem anúncios nem assinaturas.",
+        "table": "Para cada exercício, esta página listará todas as fontes de receita, o valor recebido e a sua participação na receita do ano, quando houver contas; nenhuma foi publicada para nenhum exercício. Totais e participações serão calculados a partir dos valores.",
+        "incomePending": "[[NEEDS: a receita de cada exercício desde 2022, por fonte, com os valores, da tesouraria]]",
+        "crowdfundingPending": "[[NEEDS: o resultado da campanha de financiamento coletivo “Meu Candidato” de 2026 (valor recebido e em nome de qual entidade), da tesouraria]]"
+    },
+    "independence": {
+        "title": "Independência em relação aos financiadores",
+        "verdicts": "O nosso <0>Código de Conduta</0> afirma que os financiadores não têm qualquer influência sobre as verificações de fatos e os relatórios, e nos compromete com a transparência de todas as fontes de financiamento. As nossas fontes de financiamento ainda não estão publicadas (veja “Fontes de financiamento”, acima), e ainda não foi adotada uma declaração sobre como essa independência é garantida."
+    },
+    "partnerships": {
+        "title": "Parcerias",
+        "list": "As instituições com as quais temos parcerias estão indicadas na nossa página <0>Sobre</0>. Em que consiste cada parceria será informado aqui.",
+        "pending": "[[NEEDS: em que consiste cada parceria e se ela envolve dinheiro ou apoio em bens e serviços, da diretoria]]"
+    },
+    "licences": {
+        "title": "Licenças",
+        "code": "O <0>código-fonte</0> da plataforma é público e licenciado sob a <1>GNU General Public License v3.0</1>.",
+        "content": "O conteúdo publicado na AletheiaFact.org, incluindo as checagens, é licenciado sob a <0>Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</0>."
+    },
+    "donate": {
+        "title": "Como doar",
+        "how": "As doações são recebidas pela nossa <0>página de doações</0>. Quem é o titular da conta que as recebe e como as doações são registradas será publicado aqui junto com as contas.",
+        "holderPending": "[[NEEDS: quem é o titular da conta que recebe as doações e como elas são registradas, da tesouraria]]"
+    },
+    "contact": {
+        "title": "Contato",
+        "questions": "Dúvidas sobre o nosso financiamento, as nossas contas ou a nossa governança podem ser enviadas para:"
+    },
+    "labels": {
+        "legalName": "Razão social",
+        "legalForm": "Natureza jurídica",
+        "taxId": "Registro",
+        "founded": "Data de fundação",
+        "structure": "Órgãos de governança",
+        "board": "Membros da diretoria",
+        "editorialControl": "Controle editorial",
+        "editorialTeam": "Equipe editorial",
+        "income": "Receita em {{year}}",
+        "incomeByYear": "Receita por fonte e por ano",
+        "year": "Ano",
+        "source": "Fonte",
+        "amount": "Valor recebido",
+        "share": "Participação na receita",
+        "total": "Total",
+        "accounts": "Prestação de contas de {{year}}"
+    },
+    "kinds": {
+        "donations": "Doações",
+        "foundation-grant": "Financiamento de fundação",
+        "public-funding": "Recursos públicos",
+        "corporate": "Financiamento de empresa",
+        "earned-income": "Receita de serviços",
+        "in-kind": "Apoio não financeiro",
+        "other": "Outros"
+    }
+}

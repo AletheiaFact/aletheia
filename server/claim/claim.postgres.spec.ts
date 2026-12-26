@@ -12,6 +12,8 @@ import { NotImplementedError } from "../database/errors";
 import { claim } from "./postgres/schema/claim.schema";
 import { claimRevision } from "./claim-revision/postgres/schema/claim-revision.schema";
 import { sentence } from "./types/sentence/postgres/schema/sentence.schema";
+import { image } from "./types/image/postgres/schema/image.schema";
+import { PostgresImageService } from "./types/image/postgres/image.service";
 
 describe.skipIf(process.env.DB_TYPE !== "postgres")(
     "claim postgres-only",
@@ -20,6 +22,7 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
         let claimService: PostgresClaimService;
         let revisionService: PostgresClaimRevisionService;
         let sentenceService: PostgresSentenceService;
+        let imageService: PostgresImageService;
         let personalityId: string;
 
         const seedPersonality = async (name: string, isHidden = false) =>
@@ -39,7 +42,7 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
         beforeEach(async () => {
             await resetTestDrizzle();
             db = await getTestDrizzle();
-            ({ claimService, revisionService, sentenceService } =
+            ({ claimService, revisionService, sentenceService, imageService } =
                 buildPostgresClaimStack(db, {} as any));
             personalityId = await seedPersonality("Ada Lovelace");
         });
@@ -83,7 +86,7 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
                     title: "Picture",
                     slug: "picture",
                     contentId: randomUUID(),
-                    contentModel: "Image",
+                    contentModel: "Debate",
                     date: new Date(),
                     claimId: created._id,
                     personalityIds: [personalityId],
@@ -104,18 +107,28 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
             expect(await db.select().from(sentence)).toEqual([]);
         });
 
+        it("an image upload without a DataHash or a FileURL is a 400 before any write", async () => {
+            await expect(
+                claimService.create(
+                    body({ contentModel: "Image", content: { DataHash: "x" } })
+                )
+            ).rejects.toBeInstanceOf(BadRequestException);
+            expect(await db.select().from(image)).toEqual([]);
+            expect(await db.select().from(claim)).toEqual([]);
+        });
+
+        it("image getById treats a malformed id as missing", async () => {
+            expect(await imageService.getById("not-a-uuid")).toBeNull();
+            expect(await imageService.getById(randomUUID())).toBeNull();
+        });
+
         it("sentence findAll needs a searchText or a topic filter", async () => {
             await expect(
                 sentenceService.findAll({ searchText: "", pageSize: 10 })
             ).rejects.toBeInstanceOf(BadRequestException);
         });
 
-        it("image and debate claims are loud 501s until their tables port", async () => {
-            await expect(
-                claimService.create(
-                    body({ contentModel: "Image", content: { DataHash: "x" } })
-                )
-            ).rejects.toBeInstanceOf(NotImplementedError);
+        it("debate claims are loud 501s until the debate table ports", async () => {
             await expect(
                 claimService.create(body({ contentModel: "Debate" }))
             ).rejects.toBeInstanceOf(NotImplementedError);
@@ -129,7 +142,9 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
                     nameSpace: "main",
                     latestRevisionId: randomUUID(),
                 })
-            ).rejects.toThrow(/duplicate key/);
+            ).rejects.toMatchObject({
+                cause: { message: /duplicate key/ },
+            });
         });
 
         it("sentence findAll searches content by trigram, honours visibility and the topics filter", async () => {
@@ -189,6 +204,36 @@ describe.skipIf(process.env.DB_TYPE !== "postgres")(
                 nameSpace: "main",
             });
             expect(noTopic.totalRows).toBe(0);
+        });
+
+        it("sentence findAll skips draft transcript sentences", async () => {
+            const visible = await claimService.create(body());
+            await sentenceService.create({
+                data_hash: "d".repeat(32),
+                props: { id: 9 },
+                content: "The economy grew a lot in the draft.",
+                topics: ["economia"],
+                claimRevisionId: String(visible.latestRevision),
+                isDraft: true,
+            });
+
+            const result = await sentenceService.findAll({
+                searchText: "economy grew",
+                pageSize: 10,
+                nameSpace: "main",
+            });
+            expect(result.totalRows).toBe(1);
+            expect(result.processedSentences[0].content).toBe(
+                "The economy grew last year."
+            );
+
+            const byTopic = await sentenceService.findAll({
+                searchText: "",
+                filter: "economia",
+                pageSize: 10,
+                nameSpace: "main",
+            });
+            expect(byTopic.totalRows).toBe(0);
         });
 
         it("claim-revision findAll searches titles by trigram under the same visibility rules", async () => {

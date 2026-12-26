@@ -1,0 +1,70 @@
+{
+    "title": "Funding and transparency",
+    "lead": "Who maintains AletheiaFact.org, how it is governed, where its money comes from and how it stays independent of its funders.",
+    "identity": {
+        "title": "Legal identity",
+        "nonProfit": "AletheiaFact.org is maintained by a Brazilian non-profit organisation. The statute forbids any pay to the members of the organisation's administrative bodies (Art. 10, I).",
+        "paidPending": "[[NEEDS: whether anyone is paid by the organisation or through an agreement with it (employee, contractor, intern stipend, scholarship), and how many people, from the board]]"
+    },
+    "governance": {
+        "title": "Governance and organisational structure",
+        "volunteers": "On the platform, a member holds the role of reader, fact-checker, reviewer or administrator. Fact-checkers write and cross-check reports. A report is published by the reviewer assigned to it or by an administrator. Administrators manage roles and content: they can publish any report, their own included, hide or delete a published fact-check, and correct the text of a claim."
+    },
+    "funding": {
+        "title": "Funding sources",
+        "donations": "The only fundraising on record is this site's request for donations and a crowdfunding campaign launched in 2026 on the Catarse platform for the “Meu Candidato” project. What either raised, which entity received the crowdfunding money, and whether there was any other income will be stated here when the accounts for each year are ready. The site carries no advertising and has no subscriptions.",
+        "table": "For each financial year, this page will list every source of income, the amount received and its share of the year's income, once accounts exist; none has been published for any year. Totals and shares will be calculated from the amounts.",
+        "incomePending": "[[NEEDS: the income of each financial year since 2022, by source, with amounts, from the treasurer]]",
+        "crowdfundingPending": "[[NEEDS: the result of the 2026 \"Meu Candidato\" crowdfunding campaign (amount received and in which entity's name), from the treasurer]]"
+    },
+    "independence": {
+        "title": "Independence from funders",
+        "verdicts": "Our <0>Code of Conduct</0> states that funders have no influence over fact-checks and reports, and commits us to transparency about every source of funding. Our funding sources are not published yet (see “Funding sources” above), and no statement on how that independence is ensured has been adopted yet."
+    },
+    "partnerships": {
+        "title": "Partnerships",
+        "list": "The institutions we have partnerships with are named on our <0>About page</0>. What each partnership consists of will be stated here.",
+        "pending": "[[NEEDS: what each partnership consists of and whether it involves money or in-kind support, from the board]]"
+    },
+    "licences": {
+        "title": "Licences",
+        "code": "The platform's <0>source code</0> is public and licensed under the <1>GNU General Public License v3.0</1>.",
+        "content": "The content published on AletheiaFact.org, including the fact-checks, is licensed under <0>Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</0>."
+    },
+    "donate": {
+        "title": "How to donate",
+        "how": "Donations are received through our <0>donation page</0>. Who holds the account that receives them and how donations are recorded will be published here with the accounts.",
+        "holderPending": "[[NEEDS: who holds the account that receives donations and how they are recorded, from the treasurer]]"
+    },
+    "contact": {
+        "title": "Contact",
+        "questions": "Questions about our funding, accounts or governance can be sent to:"
+    },
+    "labels": {
+        "legalName": "Legal name",
+        "legalForm": "Legal form",
+        "taxId": "Tax registration",
+        "founded": "Founded on",
+        "structure": "Governing bodies",
+        "board": "Board members",
+        "editorialControl": "Editorial control",
+        "editorialTeam": "Editorial team",
+        "income": "Income in {{year}}",
+        "incomeByYear": "Income by source and year",
+        "year": "Year",
+        "source": "Source",
+        "amount": "Amount received",
+        "share": "Share of income",
+        "total": "Total",
+        "accounts": "Accounts for {{year}}"
+    },
+    "kinds": {
+        "donations": "Donations",
+        "foundation-grant": "Foundation grant",
+        "public-funding": "Public funding",
+        "corporate": "Corporate funding",
+        "earned-income": "Income from services",
+        "in-kind": "In-kind support",
+        "other": "Other"
+    }
+}

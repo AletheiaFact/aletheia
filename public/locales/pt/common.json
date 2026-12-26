@@ -11,6 +11,7 @@
     "sourceRequiredFieldError": "Fonte obrigatória",
     "supportEmail": "support@aletheifact.org",
     "contactEmail": "contato@aletheiafact.org",
+    "toBePublished": "A ser publicado",
     "captchaError": "Erro na validação do captcha",
     "captchaLabel": "Verificação",
     "change": "Mudar",
@@ -21,5 +22,10 @@
     "submit": "Enviar",
     "cancel": "Cancelar",
     "resolve": "Resolver",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "dateRangeLabel": "Período",
+    "dateRangePlaceholder": "Selecione o período",
+    "dateRangeFrom": "A partir de {{date}}",
+    "dateRangeUntil": "Até {{date}}",
+    "dateRangeClear": "Limpar"
 }

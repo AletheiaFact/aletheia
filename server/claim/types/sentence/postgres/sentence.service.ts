@@ -14,6 +14,7 @@ import type {
 } from "../../../../interfaces/sentence.service.interface";
 import type { ISentence } from "../../../../interfaces/claim-content.interface";
 import type { IReportService } from "../../../../interfaces/report.service.interface";
+import { withReportClassification } from "../../../../report/shared/report.rules";
 import { DRIZZLE } from "../../../../database/postgres/postgres.provider";
 import type { DrizzleClient } from "../../../../database/postgres/connection";
 import { toError } from "../../../../util/error-handling";
@@ -47,6 +48,7 @@ export class PostgresSentenceService implements ISentenceService {
                 content: sentenceBody.content,
                 topics: sentenceBody.topics ?? null,
                 claimRevisionId: String(sentenceBody.claimRevisionId),
+                isDraft: sentenceBody.isDraft === true,
             })
             .returning({ id: sentence.id });
         return row.id;
@@ -62,19 +64,19 @@ export class PostgresSentenceService implements ISentenceService {
         const [row] = await this.db
             .select()
             .from(sentence)
-            .where(eq(sentence.dataHash, data_hash))
+            .where(
+                and(
+                    eq(sentence.dataHash, data_hash),
+                    eq(sentence.isDraft, false)
+                )
+            )
             .orderBy(asc(sentence.createdAt), asc(sentence.id))
             .limit(1);
         if (!row) {
             throw new NotFoundException();
         }
         const entity = toSentenceEntity(row);
-        entity.props = {
-            classification: report?.classification,
-            classificationMethodology:
-                report?.classificationMethodology ?? undefined,
-            ...entity.props,
-        };
+        entity.props = withReportClassification(entity.props, report);
         return entity;
     }
 
@@ -113,6 +115,8 @@ export class PostgresSentenceService implements ISentenceService {
 
         const conditions = [
             eq(sentence.isDeleted, false),
+            // Draft debate transcript sentences are not public until approved.
+            eq(sentence.isDraft, false),
             ...visibleRevisionConditions(nameSpace),
         ];
         if (searchText) {
@@ -210,9 +214,12 @@ export class PostgresSentenceService implements ISentenceService {
                 .select({ dataHash: sentence.dataHash })
                 .from(sentence)
                 .where(
-                    sql`${sentence.topics} @> ${JSON.stringify([
-                        { id: topicId },
-                    ])}::jsonb`
+                    and(
+                        sql`${sentence.topics} @> ${JSON.stringify([
+                            { id: topicId },
+                        ])}::jsonb`,
+                        eq(sentence.isDraft, false)
+                    )
                 );
             return rows.map((r) => r.dataHash);
         } catch (error) {
