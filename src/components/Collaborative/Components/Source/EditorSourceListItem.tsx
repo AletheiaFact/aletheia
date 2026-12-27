@@ -9,6 +9,7 @@ import { currentNameSpace } from "../../../../atoms/namespace";
 import { ProsemirrorNode } from "remirror";
 import { SourceType } from "../../../../types/Source";
 import { VisualEditorContext } from "../../VisualEditorProvider";
+import { isSafeLinkUrl } from "../../../../utils/ValidateUrl";
 
 const WEB_ARCHIVE_POSITION_OFFSET: number = 42;
 
@@ -72,7 +73,11 @@ const EditorSourceListItem = ({ node, sup, source }: EditorSouceListProps) => {
                     )}
                 </Grid>
                 <Grid item className="source-card-content">
-                    <a href={href} target="_blank" rel="noopener noreferrer">
+                    <a
+                        href={isSafeLinkUrl(href) ? href : undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         {href}
                     </a>
                 </Grid>

@@ -12,4 +12,8 @@ export const UpdateCommentFieldsSchema = z.object({
     user: z.union([objectId, z.object({ _id: objectId })]).nullish(),
 });
 
-export type UpdateCommentFields = z.output<typeof UpdateCommentFieldsSchema>;
+export const UpdateCommentSchema = z.strictObject(
+    UpdateCommentFieldsSchema.omit({ from: true, to: true }).shape
+);
+
+export type UpdateCommentBody = z.output<typeof UpdateCommentSchema>;

@@ -3,6 +3,7 @@ import { Typography } from "@mui/material";
 import { useTranslation } from "next-i18next";
 import SentenceReportSummary from "./SentenceReportSummary";
 import AletheiaButton from "../AletheiaButton";
+import { isSafeLinkUrl } from "../../utils/ValidateUrl";
 
 const SourceSummaryDisplay = ({ href }) => {
     const { t } = useTranslation();
@@ -18,7 +19,7 @@ const SourceSummaryDisplay = ({ href }) => {
             </Typography>
 
             <AletheiaButton
-                href={href}
+                href={isSafeLinkUrl(href) ? href : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ minWidth: "fit-content" }}
