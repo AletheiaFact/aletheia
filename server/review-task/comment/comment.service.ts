@@ -16,6 +16,10 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Comment, CommentDocument } from "./schema/comment.schema";
 import { UsersService } from "../../users/users.service";
 import { UpdateCommentDTO } from "./dto/create-comment.dto";
+import {
+    UpdateCommentBody,
+    UpdateCommentFieldsSchema,
+} from "./dto/update-comment-fields.zod";
 
 @Injectable()
 export class CommentService {
@@ -46,7 +50,10 @@ export class CommentService {
         );
     }
 
-    async update(id: string, UpdateCommentDto: UpdateCommentDTO) {
+    async update(
+        id: string,
+        UpdateCommentDto: UpdateCommentDTO | UpdateCommentBody
+    ) {
         try {
             this.logger.debug(`Updating comment ${id}`, { UpdateCommentDto });
 
@@ -56,7 +63,17 @@ export class CommentService {
                 );
             }
 
-            const { user, ...otherFields } = UpdateCommentDto;
+            const parsed =
+                UpdateCommentFieldsSchema.safeParse(UpdateCommentDto);
+            if (!parsed.success) {
+                throw new BadRequestException(
+                    `Invalid comment update: ${parsed.error.issues
+                        .map((issue) => issue.path.join("."))
+                        .join(", ")}`
+                );
+            }
+
+            const { user, ...otherFields } = parsed.data;
 
             const updateData: UpdateQuery<Comment> = { ...otherFields };
 
@@ -66,8 +83,8 @@ export class CommentService {
                 );
             }
 
-            const updatedComment = await this.CommentModel.findByIdAndUpdate(
-                id,
+            const updatedComment = await this.CommentModel.findOneAndUpdate(
+                { _id: { $eq: id } },
                 { $set: updateData },
                 { new: true, runValidators: true }
             ).populate("user", "name");

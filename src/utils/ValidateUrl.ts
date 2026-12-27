@@ -52,3 +52,14 @@ export const sanitizeUrl = (url: string | undefined): string => {
         return "";
     }
 };
+
+export const isSafeLinkUrl = (url: unknown): url is string =>
+    typeof url === "string" && /^https?:\/\//i.test(url);
+
+export const isSafeImageSrc = (src: unknown): src is string =>
+    typeof src === "string" &&
+    /^(https?:\/\/|blob:|data:image\/|\/(?![\/\\]))/i.test(src);
+
+export const isSafeWikipediaUrl = (url: unknown): url is string =>
+    typeof url === "string" &&
+    /^https:\/\/([a-z0-9-]+\.)*wikipedia\.org(\/|$)/i.test(url);

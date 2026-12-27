@@ -8,6 +8,11 @@ import {
     UpdateCommentDTO,
     DeleteReplyDTO,
 } from "./dto/create-comment.dto";
+import { ZodBody } from "../../common/validation";
+import {
+    UpdateCommentBody,
+    UpdateCommentSchema,
+} from "./dto/update-comment-fields.zod";
 
 @Controller()
 export class CommentController {
@@ -30,7 +35,10 @@ export class CommentController {
     @FactCheckerOnly()
     @ApiTags("comment")
     @Put("api/comment/:id")
-    update(@Param("id") id: string, @Body() body: UpdateCommentDTO) {
+    update(
+        @Param("id") id: string,
+        @ZodBody(UpdateCommentSchema) body: UpdateCommentBody
+    ) {
         return this.commentService.update(id, body);
     }
 

@@ -5,6 +5,7 @@ import AletheiaButton from "../AletheiaButton";
 import { useTranslation } from "next-i18next";
 import SourceListItemStyled from "./SourceListItem.style";
 import ReviewClassification from "../ClaimReview/ReviewClassification";
+import { isSafeLinkUrl } from "../../utils/ValidateUrl";
 const DOMAIN_PROTOCOL_REGEX = /^(https?:\/\/)?(www\.)?/;
 
 const SourceListItem = ({ source }) => {
@@ -52,7 +53,9 @@ const SourceListItem = ({ source }) => {
                         methodology={source.props.classificationMethodology}
                     />
                     <AletheiaButton
-                        href={source.href}
+                        href={
+                            isSafeLinkUrl(source.href) ? source.href : undefined
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{

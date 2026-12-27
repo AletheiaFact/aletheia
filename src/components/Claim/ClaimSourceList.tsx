@@ -6,6 +6,7 @@ import { LinkPreview } from "@dhaiwat10/react-link-preview";
 import Link from "next/link";
 import SourceSkeleton from "../Skeleton/SourceSkeleton";
 import colors from "../../styles/colors";
+import { isSafeLinkUrl } from "../../utils/ValidateUrl";
 
 const ClaimSourceList = ({ claimId }) => {
     const { i18n } = useTranslation();
@@ -15,7 +16,8 @@ const ClaimSourceList = ({ claimId }) => {
             filter={{ targetId: claimId, i18n }}
             style={{ fontSize: 14, padding: 5 }}
             renderItem={(source) =>
-                source && (
+                source &&
+                (isSafeLinkUrl(source.href) ? (
                     <LinkPreview
                         key={source._id}
                         url={source.href}
@@ -27,7 +29,9 @@ const ClaimSourceList = ({ claimId }) => {
                         fallback={<Link href={source.href}>{source.href}</Link>}
                         showLoader
                     />
-                )
+                ) : (
+                    <span key={source._id}>{source.href}</span>
+                ))
             }
             skeleton={<SourceSkeleton />}
         />

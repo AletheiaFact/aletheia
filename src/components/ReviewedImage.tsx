@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import lottie from "lottie-web";
 import { generateLottie, LottieAnimation } from "../lottiefiles/generateLottie";
 import { ClassificationEnum } from "../types/enums";
+import { isSafeImageSrc } from "../utils/ValidateUrl";
 
 interface ImageDimensions {
     width: number;
@@ -106,7 +107,7 @@ const ReviewedImage = ({
                 </>
             ) : (
                 <img
-                    src={imageUrl}
+                    src={isSafeImageSrc(imageUrl) ? imageUrl : undefined}
                     alt={`${title} claim`}
                     style={{
                         maxWidth: "100%",
