@@ -10,10 +10,6 @@ export class SitemapController {
         private configService: ConfigService
     ) {}
 
-    /**
-     * The sitemap is cached for a day, so its links use the configured
-     * `baseUrl` instead of the request Host header, which clients control.
-     */
     @Public()
     @Get("sitemap.xml")
     @Header("Content-Type", "text/xml")

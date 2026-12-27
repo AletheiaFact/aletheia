@@ -35,12 +35,14 @@ describe("URL guards", () => {
         expect(isSafeImageSrc(src)).toBe(true);
     });
 
-    it.each(["javascript:alert(1)", "data:text/html,x", "//evil.example/a.png"])(
-        "isSafeImageSrc rejects %p",
-        (src) => {
-            expect(isSafeImageSrc(src)).toBe(false);
-        }
-    );
+    it.each([
+        "javascript:alert(1)",
+        "data:text/html,x",
+        "//evil.example/a.png",
+        "/\\evil.example/a.png",
+    ])("isSafeImageSrc rejects %p", (src) => {
+        expect(isSafeImageSrc(src)).toBe(false);
+    });
 
     it.each([
         ["https://pt.wikipedia.org/wiki/Brasil", true],
