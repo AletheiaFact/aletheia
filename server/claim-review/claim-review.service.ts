@@ -26,7 +26,7 @@ import { ReportDocument } from "../report/mongo/schemas/report.schema";
 import type { ISentenceService } from "../interfaces/sentence.service.interface";
 import { REQUEST } from "@nestjs/core";
 import type { BaseRequest } from "../types";
-import { ImageService } from "../claim/types/image/image.service";
+import type { IImageService } from "../interfaces/image.service.interface";
 import {
     ContentModelEnum,
     ReportModelEnum,
@@ -35,6 +35,7 @@ import {
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
 import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { WikidataService } from "../wikidata/wikidata.service";
+import { toError } from "../util/error-handling";
 import {
     IlistAll,
     IListAllQuery,
@@ -59,7 +60,8 @@ export class ClaimReviewService {
         private historyService: HistoryService,
         private util: UtilService,
         @Inject("SentenceService") private sentenceService: ISentenceService,
-        private imageService: ImageService,
+        @Inject("ImageService")
+        private imageService: IImageService,
         private editorParseService: EditorParseService,
         private wikidata: WikidataService
     ) {}
@@ -177,7 +179,9 @@ export class ClaimReviewService {
 
         if (classification?.length) {
             stages.push({
-                $match: { "reportFields.classification": { $in: classification } },
+                $match: {
+                    "reportFields.classification": { $in: classification },
+                },
             });
         }
 
@@ -699,23 +703,41 @@ export class ClaimReviewService {
         };
     }
 
+    /**
+     * Adds Wikidata data (label, image) to the personality of a review.
+     * Wikidata is optional: a personality without a Wikidata id, with a
+     * deleted or retyped item, or a failed request keeps its stored fields,
+     * so one personality never hides the review or fails the review list.
+     */
     async personalityPostProcess(personality: any) {
-        if (personality) {
+        if (!personality?.wikidata) {
+            return personality;
+        }
+        try {
             const wikidataExtract = await this.wikidata.fetchProperties({
                 wikidataId: personality.wikidata,
                 language: this.req.language || "en",
             });
 
             if (wikidataExtract.isAllowedProp === false) {
-                return;
+                return personality;
             }
 
-            return {
-                ...personality,
-                ...wikidataExtract,
-            };
+            const definedWikidataFields = Object.fromEntries(
+                Object.entries(wikidataExtract).filter(
+                    ([, value]) => value !== undefined
+                )
+            );
+            return { ...personality, ...definedWikidataFields };
+        } catch (error) {
+            this.logger.error(
+                `Wikidata fetch failed for personality ${personality._id} ` +
+                    `(wikidataId: ${personality.wikidata}): ${
+                        toError(error).message
+                    }`
+            );
+            return personality;
         }
-        return personality;
     }
 
     /**

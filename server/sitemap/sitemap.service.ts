@@ -3,6 +3,7 @@ import { SitemapStream, streamToPromise } from "sitemap";
 import type { IClaimService } from "../interfaces/claim.service.interface";
 import { ClaimReviewService } from "../claim-review/claim-review.service";
 import type { IPersonalityService } from "../interfaces/personality.service.interface";
+import { INSTITUTIONAL_PAGES } from "../../lib/institutional-pages";
 
 @Injectable()
 export class SitemapService {
@@ -19,6 +20,7 @@ export class SitemapService {
             { url: "/about" },
             { url: "/privacy-policy" },
             { url: "/code-of-conduct" },
+            ...Object.values(INSTITUTIONAL_PAGES).map((url) => ({ url })),
             { url: "/login" },
             { url: "/profile" },
             { url: "/personality" },

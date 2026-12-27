@@ -6,6 +6,7 @@ import { User } from "./schemas/user.schema";
 import OryService from "../auth/ory/ory.service";
 import { NotificationService } from "../notifications/notifications.service";
 import { HistoryService } from "../history/history.service";
+import { ReviewTaskStageHistoryService } from "../review-task/review-task-stage-history.service";
 import { mockOryService } from "../mocks/AuthMock";
 import { Roles, Status } from "../auth/ability/ability.factory";
 
@@ -52,6 +53,10 @@ describe("UsersService (Unit)", () => {
         scrubUserReferences: vi.fn(),
     };
 
+    const mockStageHistoryService = {
+        scrubUser: vi.fn(),
+    };
+
     beforeAll(async () => {
         oryService = mockOryService();
 
@@ -71,6 +76,10 @@ describe("UsersService (Unit)", () => {
                 {
                     provide: HistoryService,
                     useValue: mockHistoryService,
+                },
+                {
+                    provide: ReviewTaskStageHistoryService,
+                    useValue: mockStageHistoryService,
                 },
             ],
         }).compile();
@@ -325,6 +334,9 @@ describe("UsersService (Unit)", () => {
             expect(mockHistoryService.scrubUserReferences).toHaveBeenCalledWith(
                 "user-123"
             );
+            expect(mockStageHistoryService.scrubUser).toHaveBeenCalledWith(
+                "user-123"
+            );
             expect(
                 mockNotificationService.deleteSubscriber
             ).toHaveBeenCalledWith("user-123");
@@ -419,6 +431,10 @@ describe("UsersService (Unit)", () => {
                     {
                         provide: HistoryService,
                         useValue: mockHistoryService,
+                    },
+                    {
+                        provide: ReviewTaskStageHistoryService,
+                        useValue: mockStageHistoryService,
                     },
                 ],
             }).compile();

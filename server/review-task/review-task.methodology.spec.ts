@@ -23,6 +23,7 @@ const build = (flagEnabled = true, role = "admin") => {
         claimReviewService as any,
         reportService as any,
         {} as any,
+        {} as any,
         {} as any
     );
     vi.spyOn(effects, "recordHistory").mockResolvedValue(undefined);

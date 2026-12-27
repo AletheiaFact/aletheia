@@ -11,6 +11,7 @@
     "sourceRequiredFieldError": "Source is required",
     "supportEmail": "support@aletheifact.org",
     "contactEmail": "contact@aletheiafact.org",
+    "toBePublished": "To be published",
     "captchaError": "There was an error validating the captcha",
     "captchaLabel": "Verification",
     "change": "Change",
