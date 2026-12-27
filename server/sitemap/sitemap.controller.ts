@@ -18,9 +18,10 @@ export class SitemapController {
     @Get("sitemap.xml")
     @Header("Content-Type", "text/xml")
     @Header("Cache-Control", "max-age=86400")
-    async getSitemap(): Promise<Buffer> {
-        return this.sitemapService.getSitemap(
+    async getSitemap(): Promise<string> {
+        const sitemapXml = await this.sitemapService.getSitemap(
             this.configService.getOrThrow<string>("baseUrl")
         );
+        return sitemapXml.toString();
     }
 }

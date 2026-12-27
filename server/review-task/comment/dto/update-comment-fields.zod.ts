@@ -17,7 +17,7 @@ export const UpdateCommentFieldsSchema = z.object({
     to: z.number().nullish(),
     resolved: z.boolean().optional(),
     type: z.enum(CommentEnum).optional(),
-    user: z.union([objectId, z.object({ _id: objectId })]).optional(),
+    user: z.union([objectId, z.object({ _id: objectId })]).nullish(),
 });
 
 export type UpdateCommentFields = z.output<typeof UpdateCommentFieldsSchema>;

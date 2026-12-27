@@ -34,6 +34,14 @@ describe("UpdateCommentFieldsSchema", () => {
         expect(result.success).toBe(true);
     });
 
+    it("accepts a comment whose author no longer exists", () => {
+        const result = UpdateCommentFieldsSchema.safeParse({
+            resolved: true,
+            user: null,
+        });
+        expect(result.success).toBe(true);
+    });
+
     it.each([
         ["text", { $gt: "" }],
         ["comment", { $ne: null }],
