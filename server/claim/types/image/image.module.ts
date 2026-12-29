@@ -6,7 +6,6 @@ import { MongoImageService } from "./mongo/image.service";
 import { PostgresImageService } from "./postgres/image.service";
 import { imageServiceProvider } from "./image.provider";
 import { Image, ImageSchema } from "./mongo/schemas/image.schema";
-import { ImageController } from "./image.controller";
 import dbConfig from "../../../config/db.config";
 
 const ImageModel = MongooseModule.forFeature([
@@ -25,7 +24,6 @@ const ImageModel = MongooseModule.forFeature([
         HistoryModule,
         forwardRef(() => ReportModule),
     ],
-    controllers: [ImageController],
     providers: [
         imageServiceProvider,
         dbConfig.type === "postgres" ? PostgresImageService : MongoImageService,

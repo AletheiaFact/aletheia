@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from "axios";
 import { sessionExpiredManager } from "../components/SessionExpiredModal";
+import { isSessionPresent } from "../utils/sessionPresence";
 
 let isRedirecting = false;
 
@@ -18,7 +19,9 @@ export function createApiInstance(baseURL: string): AxiosInstance {
         (error) => {
             const status = error.response?.status;
 
-            if (status === 401) {
+            // Without a session a 401 is an ordinary refusal: the caller
+            // handles it and the visitor stays on the page.
+            if (status === 401 && isSessionPresent()) {
                 const currentPath = window.location.pathname;
                 if (
                     currentPath !== "/login" &&

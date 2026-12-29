@@ -90,6 +90,7 @@ export class MongoPersonalityService {
             );
             personalities = await this.PersonalityModel.find({
                 $or: [{ wikidata: { $in: wikidataList } }, { query }],
+                isHidden: query.isHidden,
             })
                 .skip(page * pageSize)
                 .limit(pageSize)

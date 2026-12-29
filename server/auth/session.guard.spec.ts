@@ -1,5 +1,9 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { ExecutionContext, ServiceUnavailableException } from "@nestjs/common";
+import {
+    ExecutionContext,
+    ServiceUnavailableException,
+    UnauthorizedException,
+} from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
 import { FrontendApi } from "@ory/client";
@@ -282,12 +286,48 @@ describe("SessionGuard", () => {
                 .mockImplementation(() => undefined);
             mockToSession.mockRejectedValue(oryHttpError(401));
 
-            const result = await guard.canActivate(
-                createMockContext("", false, "/api/test").context
+            await expect(
+                guard.canActivate(
+                    createMockContext("", false, "/api/test").context
+                )
+            ).rejects.toBeInstanceOf(UnauthorizedException);
+
+            expect(errorSpy).not.toHaveBeenCalled();
+        });
+
+        it("should answer 401 for an API route that is not public", async () => {
+            mockToSession.mockRejectedValue(oryHttpError(401));
+
+            const { context, request, response } = createMockContext(
+                "ory_session=expired",
+                false,
+                "/api/claim?nameSpace=main"
             );
 
-            expect(result).toBe(true);
-            expect(errorSpy).not.toHaveBeenCalled();
+            await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
+                UnauthorizedException
+            );
+            expect(request.user).toBeUndefined();
+            expect(response.redirect).not.toHaveBeenCalled();
+        });
+
+        it("should allow a @Public API route without a session", async () => {
+            mockToSession.mockRejectedValue(oryHttpError(401));
+
+            const { context } = createMockContext("", true, "/api/claim");
+
+            await expect(guard.canActivate(context)).resolves.toBe(true);
+        });
+
+        it("should answer 401 for a protected API route on an unexpected error", async () => {
+            vi.spyOn(guard["logger"], "error").mockImplementation(
+                () => undefined
+            );
+            mockToSession.mockRejectedValue(new Error("boom"));
+
+            await expect(
+                guard.canActivate(createMockContext().context)
+            ).rejects.toBeInstanceOf(UnauthorizedException);
         });
 
         it("should keep the critical-failure fallback for unexpected errors", async () => {
@@ -335,9 +375,11 @@ describe("SessionGuard", () => {
             );
             mockToSession.mockRejectedValue(oryHttpError(401));
 
-            await guard.canActivate(
-                createMockContext("", false, "/api/healthcheck").context
-            );
+            await expect(
+                guard.canActivate(
+                    createMockContext("", false, "/api/healthcheck").context
+                )
+            ).rejects.toBeInstanceOf(UnauthorizedException);
 
             expect(mockToSession).toHaveBeenCalled();
         });
@@ -455,6 +497,15 @@ describe("SessionGuard", () => {
             expect(response.redirect).toHaveBeenCalledWith("/signup-invite");
             expect(result).toBe(false);
         });
+
+        it("should answer 401 on a protected API route", async () => {
+            mockToSession.mockResolvedValue({ data: createMockSession() });
+            usersService.getById.mockRejectedValue(new Error("User not found"));
+
+            await expect(
+                guard.canActivate(createMockContext().context)
+            ).rejects.toBeInstanceOf(UnauthorizedException);
+        });
     });
 
     describe("affiliation mismatch", () => {
@@ -476,6 +527,22 @@ describe("SessionGuard", () => {
             expect(mockCreateBrowserLogoutFlow).toHaveBeenCalled();
             expect(response.redirect).toHaveBeenCalledWith("/unauthorized");
             expect(result).toBe(false);
+        });
+
+        it("should answer 401 on a protected API route", async () => {
+            setupDefaultUserMock();
+            mockToSession.mockResolvedValue({
+                data: createMockSession({
+                    traits: { app_affiliation: "wrong-app" },
+                }),
+            });
+
+            const { context, request } = createMockContext();
+
+            await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
+                UnauthorizedException
+            );
+            expect(request.user).toBeUndefined();
         });
     });
 
@@ -509,6 +576,28 @@ describe("SessionGuard", () => {
             expect(response.redirect).toHaveBeenCalledWith("/unauthorized");
             expect(result).toBe(false);
         });
+
+        it("should keep the API open to a logged-in Regular user", async () => {
+            setupDefaultUserMock();
+            mockToSession.mockResolvedValue({
+                data: createMockSession({
+                    traits: { role: { main: Roles.Regular } },
+                }),
+            });
+            configService.get.mockImplementation((key: string) => {
+                const config = {
+                    authentication_type: "ory",
+                    app_affiliation: "aletheia",
+                    override_public_routes: "true",
+                };
+                return config[key];
+            });
+
+            const { context, request } = createMockContext();
+
+            await expect(guard.canActivate(context)).resolves.toBe(true);
+            expect(request.user._id).toBe("mongo-user-id-123");
+        });
     });
 
     describe("non-ory authentication type", () => {
@@ -528,6 +617,16 @@ describe("SessionGuard", () => {
 
             expect(response.redirect).toHaveBeenCalledWith("/login");
             expect(result).toBe(false);
+        });
+
+        it("should answer 401 for a protected API route", async () => {
+            configService.get.mockImplementation((key: string) =>
+                key === "authentication_type" ? "none" : undefined
+            );
+
+            await expect(
+                guard.canActivate(createMockContext().context)
+            ).rejects.toBeInstanceOf(UnauthorizedException);
         });
     });
 });

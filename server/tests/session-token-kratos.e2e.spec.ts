@@ -4,6 +4,7 @@ import { TokenIdentityService } from "../auth/token-identity.service";
 import type OryService from "../auth/ory/ory.service";
 import type { UsersService } from "../users/users.service";
 import type { ConfigService } from "@nestjs/config";
+import { UnauthorizedException } from "@nestjs/common";
 import type { ExecutionContext } from "@nestjs/common";
 
 /**
@@ -212,11 +213,12 @@ describe.skipIf(!kratosReady)("SessionGuard ⇄ real Kratos (native token)", () 
     it("does not populate request.user when no cookie and no token are sent", async () => {
         const { context, request } = buildContext({});
 
-        await guard.canActivate(context);
+        await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
+            UnauthorizedException
+        );
 
         // Kratos rejects the empty credentials, so the guard cannot resolve an
-        // identity. (For /api/* routes the guard still returns true by design,
-        // but the request stays unauthenticated — request.user is never set.)
+        // identity and answers 401 for an API route that is not public.
         expect(request.user).toBeUndefined();
     });
 
@@ -225,7 +227,9 @@ describe.skipIf(!kratosReady)("SessionGuard ⇄ real Kratos (native token)", () 
             sessionToken: "ory_st_this-is-not-a-real-token",
         });
 
-        await guard.canActivate(context);
+        await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
+            UnauthorizedException
+        );
 
         expect(request.user).toBeUndefined();
     });

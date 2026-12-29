@@ -6,6 +6,7 @@ import { MongoReportService } from "./mongo/report.service";
 import { PostgresReportService } from "./postgres/report.service";
 import { reportServiceProvider } from "./report.provider";
 import { SourceModule } from "../source/source.module";
+import { AbilityModule } from "../auth/ability/ability.module";
 import { ReportController } from "./report.controller";
 import dbConfig from "../config/db.config";
 
@@ -23,6 +24,7 @@ const ReportModel = MongooseModule.forFeature([
     imports: [
         ...(dbConfig.type === "mongodb" ? [ReportModel] : []),
         ConfigModule,
+        AbilityModule,
         forwardRef(() => SourceModule.register()),
     ],
     providers: [

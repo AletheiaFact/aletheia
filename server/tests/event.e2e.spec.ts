@@ -11,6 +11,7 @@ import { M2MGuardMock } from "./mocks/M2MGuardMock";
 import { AbilitiesGuard } from "../auth/ability/abilities.guard";
 import { AbilitiesGuardMock } from "./mocks/AbilitiesGuardMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
+import { signInAsAdmin } from "./utils/signInAsAdmin";
 import { SeedTestUser } from "./utils/SeedTestUser";
 import { CleanupDatabase } from "./utils/CleanupDatabase";
 import { EventsStatus } from "../types/enums";
@@ -46,6 +47,7 @@ describe("EventController (e2e)", () => {
     });
 
     beforeAll(async () => {
+        signInAsAdmin();
         const mongoUri = process.env.MONGO_URI!;
 
         await SeedTestUser(mongoUri);

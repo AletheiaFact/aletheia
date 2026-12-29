@@ -29,6 +29,11 @@ import {
     CLASSIFICATION_LABELS_NOTE as LABELS_NOTE,
     withClassificationLabels,
 } from "./classification-labels";
+import { toVisibleReview } from "../../claim-review/shared/review-visibility";
+import {
+    mayWorkOnTask,
+    toVisibleReviewTask,
+} from "../../review-task/public-review-task";
 
 export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
     // Registered with `.shape` (plain object schema) so tools/list advertises
@@ -57,7 +62,9 @@ export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
                     review.nameSpace
                 );
             }
-            return jsonResult(withClassificationLabels(review));
+            return jsonResult(
+                withClassificationLabels(toVisibleReview(review, deps.request))
+            );
         })
     );
 
@@ -177,6 +184,11 @@ export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
                 deps.request.user,
                 task.nameSpace
             );
+            if (!mayWorkOnTask(deps.request, task)) {
+                throw new Error(
+                    "The review form is for the people who work on the task"
+                );
+            }
             return jsonResult({
                 task: await describeTask(deps, task),
                 reviewLog: describeReviewLog(deps, task),
@@ -201,7 +213,11 @@ export function registerReadReviewTools(server: McpServer, deps: McpToolDeps) {
                     task.nameSpace
                 );
             }
-            return jsonResult(withClassificationLabels(task));
+            return jsonResult(
+                withClassificationLabels(
+                    toVisibleReviewTask(task, deps.request)
+                )
+            );
         })
     );
 

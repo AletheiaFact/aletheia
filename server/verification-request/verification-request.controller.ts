@@ -19,8 +19,12 @@ import type {
 import type { BaseRequest } from "../types";
 import { parse } from "url";
 import { ConfigService } from "@nestjs/config";
+import { toVisiblePersonalities } from "../personality/visible-personalities";
+import { toResponseVerificationRequest } from "./shared/verification-request.rules";
 import { ViewService } from "../view/view.service";
 import type { Response } from "express";
+import { toVisibleReviewTask } from "../review-task/public-review-task";
+import { varyBySession } from "../common/response-cache";
 import { ReviewTaskService } from "../review-task/review-task.service";
 import {
     CreateVerificationRequestDto,
@@ -85,8 +89,11 @@ export class VerificationRequestController {
     @Public()
     public async listAll(
         @ZodQuery(ListVerificationRequestsQuerySchema)
-        getVerificationRequest: ListVerificationRequestsQueryDto
+        getVerificationRequest: ListVerificationRequestsQueryDto,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
     ) {
+        varyBySession(req, res);
         const {
             pageSize,
             page,
@@ -131,7 +138,9 @@ export class VerificationRequestController {
         const totalPages = Math.ceil(totalVerificationRequests / pageSize);
 
         return {
-            verificationRequests,
+            verificationRequests: verificationRequests.map((request) =>
+                toResponseVerificationRequest(request, req)
+            ),
             totalVerificationRequests,
             totalPages,
             page,
@@ -160,15 +169,24 @@ export class VerificationRequestController {
     })
     public async getAll(
         @ZodQuery(SearchVerificationRequestsQuerySchema)
-        getVerificationRequest: SearchVerificationRequestsQueryDto
+        getVerificationRequest: SearchVerificationRequestsQueryDto,
+        @Req() req: BaseRequest
     ) {
         if (getVerificationRequest.sourceUrl) {
-            return this.verificationRequestService.findBySourceUrl(
+            const found = await this.verificationRequestService.findBySourceUrl(
                 getVerificationRequest.sourceUrl,
                 { pageSize: getVerificationRequest.pageSize }
             );
+            return found.map((request) =>
+                toResponseVerificationRequest(request, req)
+            );
         }
-        return this.verificationRequestService.findAll(getVerificationRequest);
+        const found = await this.verificationRequestService.findAll(
+            getVerificationRequest
+        );
+        return found.map((request) =>
+            toResponseVerificationRequest(request, req)
+        );
     }
 
     @ApiTags("verification-request")
@@ -176,9 +194,15 @@ export class VerificationRequestController {
     @Header("Cache-Control", "private, max-age=60, must-revalidate")
     public async getById(
         @ZodParam("id", VerificationRequestIdParam)
-        verificationRequestId: string
+        verificationRequestId: string,
+        @Req() req: BaseRequest
     ) {
-        return this.verificationRequestService.getById(verificationRequestId);
+        return toResponseVerificationRequest(
+            await this.verificationRequestService.getById(
+                verificationRequestId
+            ),
+            req
+        );
     }
 
     /**
@@ -194,7 +218,8 @@ export class VerificationRequestController {
     public async getPersonalitiesWithWikidata(
         @ZodParam("id", VerificationRequestIdParam)
         verificationRequestId: string,
-        @ZodQuery(PersonalitiesQuerySchema) { language }: { language: string }
+        @ZodQuery(PersonalitiesQuerySchema) { language }: { language: string },
+        @Req() req: BaseRequest
     ): Promise<PersonalityWithWikidataDto[]> {
         const verificationRequest =
             await this.verificationRequestService.getByIdWithPopulatedFields(
@@ -217,7 +242,10 @@ export class VerificationRequestController {
         );
 
         const personalities: PersonalityWithWikidataDto[] = await Promise.all(
-            verificationRequest.identifiedData.map(
+            toVisiblePersonalities(
+                verificationRequest.identifiedData as any[],
+                req
+            ).map(
                 async (
                     personality: any
                 ): Promise<PersonalityWithWikidataDto> => {
@@ -311,9 +339,12 @@ export class VerificationRequestController {
             this.logger.log("M2M user request - skipping CAPTCHA validation");
         }
 
-        return this.verificationRequestStateMachineService.request(
-            verificationRequestBody,
-            req.user
+        return toResponseVerificationRequest(
+            await this.verificationRequestStateMachineService.request(
+                verificationRequestBody,
+                req.user
+            ),
+            req
         );
     }
 
@@ -348,11 +379,15 @@ export class VerificationRequestController {
         @ZodParam("verificationRequestId", VerificationRequestIdParam)
         verificationRequestId: string,
         @ZodBody(UpdateVerificationRequestSchema)
-        updateVerificationRequestDto: UpdateVerificationRequestDto
+        updateVerificationRequestDto: UpdateVerificationRequestDto,
+        @Req() req: BaseRequest
     ) {
-        return this.verificationRequestService.update(
-            verificationRequestId,
-            updateVerificationRequestDto
+        return toResponseVerificationRequest(
+            await this.verificationRequestService.update(
+                verificationRequestId,
+                updateVerificationRequestDto
+            ),
+            req
         );
     }
 
@@ -361,11 +396,15 @@ export class VerificationRequestController {
     async updateVerificationRequestWithTopics(
         @ZodParam("data_hash", DataHashParam) data_hash: string,
         @ZodBody(VerificationRequestTopicsSchema)
-        topics: VerificationRequestTopicsDto
+        topics: VerificationRequestTopicsDto,
+        @Req() req: BaseRequest
     ) {
-        return this.verificationRequestService.updateVerificationRequestWithTopics(
-            topics,
-            data_hash
+        return toResponseVerificationRequest(
+            await this.verificationRequestService.updateVerificationRequestWithTopics(
+                topics,
+                data_hash
+            ),
+            req
         );
     }
 
@@ -374,11 +413,15 @@ export class VerificationRequestController {
     async removeVerificationRequestFromGroup(
         @ZodParam("verificationRequestId", VerificationRequestIdParam)
         verificationRequestId: string,
-        @ZodBody(RemoveFromGroupSchema) { group }: { group: string }
+        @ZodBody(RemoveFromGroupSchema) { group }: { group: string },
+        @Req() req: BaseRequest
     ) {
-        return this.verificationRequestService.removeVerificationRequestFromGroup(
-            verificationRequestId,
-            group
+        return toResponseVerificationRequest(
+            await this.verificationRequestService.removeVerificationRequestFromGroup(
+                verificationRequestId,
+                group
+            ),
+            req
         );
     }
 
@@ -443,15 +486,21 @@ export class VerificationRequestController {
                 5
             );
 
+        varyBySession(req, res);
         const queryObject = Object.assign(parsedUrl.query, {
-            reviewTask,
-            recommendations,
+            reviewTask: toVisibleReviewTask(reviewTask, req),
+            recommendations: recommendations.map((request) =>
+                toResponseVerificationRequest(request, req)
+            ),
             sitekey: this.configService.get<string>("recaptcha_sitekey"),
             captcha: this.captchaService.getClientConfig(),
             hideDescriptions: {},
             websocketUrl: this.configService.get<string>("websocketUrl"),
             nameSpace: req.params.namespace,
-            verificationRequest,
+            verificationRequest: toResponseVerificationRequest(
+                verificationRequest,
+                req
+            ),
         });
         await this.viewService.render(
             req,

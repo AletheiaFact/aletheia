@@ -1,3 +1,4 @@
+import { UnauthorizedException } from "@nestjs/common";
 import { BaseGuard } from "./base.guard";
 
 class TestGuard extends BaseGuard {
@@ -39,6 +40,59 @@ describe("BaseGuard public URL allowlist", () => {
 
     it("does not allow other pages", () => {
         expect(makeGuard().allowed("/claim/abc/debate")).toBe(false);
+    });
+
+    it.each([
+        "/api/.ory/sessions/whoami",
+        "/api/health",
+        "/api/user/register",
+        "/login?return_to=%2F",
+        "/_next/static/chunk.js",
+    ])("allows %s", (url) => {
+        expect(makeGuard().allowed(url)).toBe(true);
+    });
+
+    it.each([
+        "/api/claim",
+        "/api/claim/image",
+        "/api/claim-revision/1",
+        "/api/user/registered",
+        "/api/healthcheck",
+        "/api/.orychid",
+    ])("does not allow %s", (url) => {
+        expect(makeGuard().allowed(url)).toBe(false);
+    });
+});
+
+describe("BaseGuard.checkAndRedirect on API routes", () => {
+    const run = (url: string, isPublic: boolean, override?: string) => {
+        const response = { redirect: vi.fn() };
+        const decide = () =>
+            makeGuard(override).redirect({ url }, response, isPublic);
+        return { decide, redirect: response.redirect };
+    };
+
+    it.each(["/api/claim", "/api/claim/1?nameSpace=main", "/api"])(
+        "refuses %s without a redirect",
+        (url) => {
+            const { decide, redirect } = run(url, false);
+            expect(decide).toThrow(UnauthorizedException);
+            expect(redirect).not.toHaveBeenCalled();
+        }
+    );
+
+    it("serves a public API route", () => {
+        expect(run("/api/claim", true).decide()).toBe(true);
+    });
+
+    it("serves a public API route when the override closes public pages", () => {
+        expect(run("/api/claim", true, "true").decide()).toBe(true);
+    });
+
+    it("treats a page that only begins with /api as a page", () => {
+        const { decide, redirect } = run("/apiary/claim", false);
+        expect(decide()).toBe(false);
+        expect(redirect).toHaveBeenCalledWith("/login");
     });
 });
 

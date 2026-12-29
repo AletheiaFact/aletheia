@@ -330,8 +330,12 @@ export class ClaimReviewService {
                 $match: {
                     $or: [
                         { personality: { $exists: false } },
-                        { "personality.isHidden": { $ne: true } },
+                        {
+                            "personality.isHidden": { $ne: true },
+                            "personality.isDeleted": { $ne: true },
+                        },
                     ],
+                    "target.isHidden": { $ne: true },
                 },
             });
         }

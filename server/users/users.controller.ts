@@ -26,6 +26,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { UtilService } from "../util";
 import { GetUsersDTO } from "./dto/get-users.dto";
 import { Public, AdminOnly, Auth } from "../auth/decorators/auth.decorator";
+import { administersUser, isSelf } from "../auth/viewer";
 import { CaptchaService } from "../captcha/captcha.service";
 
 // TODO: check permissions for routes
@@ -192,23 +193,41 @@ export class UsersController {
     @Header("Cache-Control", "private, max-age=60, must-revalidate")
     @Auth()
     public async getAll(@Query() getUsers: GetUsersDTO) {
-        return this.usersService.findAll(getUsers);
+        // The fields are the server's choice, whatever the query asks for
+        return this.usersService.findAll({ ...getUsers, project: undefined });
     }
 
-    @Public()
     @ApiTags("user")
     @Get("api/user/ory/:id")
-    @Header("Cache-Control", "max-age=60, must-revalidate")
-    public async getByOryId(@Param("id") oryId: string) {
-        return this.usersService.getByOryId(oryId);
+    @Auth()
+    @Header("Cache-Control", "private, max-age=60, must-revalidate")
+    public async getByOryId(
+        @Param("id") oryId: string,
+        @Req() req: BaseRequest
+    ) {
+        return this.visibleRecord(
+            await this.usersService.getByOryId(oryId),
+            req
+        );
     }
 
     @ApiTags("user")
     @Get("api/user/:id")
     @Auth()
     @Header("Cache-Control", "private, max-age=60, must-revalidate")
-    public async getUser(@Param("id") userId: string) {
+    public async getUser(@Param("id") userId: string, @Req() req: BaseRequest) {
         const value = new Types.ObjectId(userId);
-        return this.usersService.getById(value);
+        return this.visibleRecord(await this.usersService.getById(value), req);
+    }
+
+    /**
+     * The whole record for the user it belongs to and for admins, the name
+     * and badges for everyone else.
+     */
+    private visibleRecord(user: any, req: BaseRequest) {
+        if (!user || isSelf(req, user._id) || administersUser(req, user)) {
+            return user;
+        }
+        return { _id: user._id, name: user.name, badges: user.badges };
     }
 }

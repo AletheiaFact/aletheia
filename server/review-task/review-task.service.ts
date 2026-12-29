@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     ForbiddenException,
     Inject,
     Injectable,
@@ -7,7 +8,13 @@ import {
     Logger,
     UnauthorizedException,
 } from "@nestjs/common";
-import { ClientSession, Model, Types, UpdateWriteOpResult } from "mongoose";
+import {
+    ClientSession,
+    isValidObjectId,
+    Model,
+    Types,
+    UpdateWriteOpResult,
+} from "mongoose";
 import { ReviewTask, ReviewTaskDocument } from "./schemas/review-task.schema";
 import { InjectModel } from "@nestjs/mongoose";
 import { targetIdFilter } from "../common/target-id-filter";
@@ -21,6 +28,9 @@ import { getQueryMatchForMachineValue } from "./mongo-utils";
 import { buildDateQuery } from "../../src/utils/date.utils";
 import { Roles } from "../auth/ability/ability.factory";
 import type { IImageService } from "../interfaces/image.service.interface";
+import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
+import { isNameSpaceAdmin, isNameSpaceStaff, isSelf } from "../auth/viewer";
+import { mayWorkOnTask } from "./public-review-task";
 import {
     ContentModelEnum,
     ReportModelEnum,
@@ -30,6 +40,7 @@ import { EditorParseService } from "../editor-parse/editor-parse.service";
 import { CommentService } from "./comment/comment.service";
 import { CommentEnum } from "./comment/schema/comment.schema";
 import { User } from "../users/schemas/user.schema";
+import { UsersService } from "../users/users.service";
 import { Image } from "../claim/types/image/mongo/schemas/image.schema";
 import type { ISentence } from "../interfaces/claim-content.interface";
 import { Source } from "../source/mongo/schemas/source.schema";
@@ -39,6 +50,7 @@ import {
     resolveMethodologySwitch,
     resolveNewTaskMethodology,
 } from "./classification-methodology.rules";
+import { toResponseVerificationRequest } from "../verification-request/shared/verification-request.rules";
 import { ReviewTaskEffectsService } from "./review-task-effects.service";
 import {
     methodologySwitchReset,
@@ -93,7 +105,8 @@ export class ReviewTaskService {
         private imageService: IImageService,
         private editorParseService: EditorParseService,
         private commentService: CommentService,
-        private featureFlagService: FeatureFlagService
+        private featureFlagService: FeatureFlagService,
+        private usersService: UsersService
     ) {
         this.fieldMap = {
             assigned: "machine.context.reviewData.usersId",
@@ -124,14 +137,40 @@ export class ReviewTaskService {
         return query;
     }
 
+    /**
+     * Staff list every task of their name space; other accounts list the
+     * tasks they take part in.
+     */
+    private _visibleTasksMatch(nameSpace: string): Record<string, any> {
+        if (isNameSpaceStaff(this.req, nameSpace || NameSpaceEnum.Main)) {
+            return {};
+        }
+        const userId = this.req.user?._id;
+        if (!userId) return { _id: { $in: [] } };
+
+        const self = new Types.ObjectId(userId);
+        return {
+            $and: [
+                {
+                    $or: Object.values(this.fieldMap).map((path) => ({
+                        [path]: self,
+                    })),
+                },
+            ],
+        };
+    }
+
     async listAll(query: IListAllQuery): Promise<IReviewTask[]> {
         const pipeline = buildListPipeline(
-            this.getQueryObject(
-                query.value,
-                query.filterUser,
-                query.startDate,
-                query.endDate
-            ),
+            {
+                ...this.getQueryObject(
+                    query.value,
+                    query.filterUser,
+                    query.startDate,
+                    query.endDate
+                ),
+                ...this._visibleTasksMatch(query.nameSpace),
+            },
             query.value,
             query.nameSpace,
             query.reviewTaskType
@@ -188,6 +227,10 @@ export class ReviewTaskService {
             } else {
                 content = await this.sentenceService.getByDataHash(data_hash);
             }
+        }
+
+        if (reviewTaskType === ReviewTaskTypeEnum.VerificationRequest) {
+            content = toResponseVerificationRequest(target, this.req);
         }
 
         const result: IReviewTask = {
@@ -316,6 +359,15 @@ export class ReviewTaskService {
         const reviewTask = await this.getReviewTaskByDataHash(
             reviewTaskBody.data_hash
         );
+        this._assertMayWorkOn(
+            reviewTask ?? { nameSpace: reviewTaskBody.nameSpace }
+        );
+        this._assertReviewerIsNotSelf(
+            reviewDataBody.reviewerId,
+            reviewTask?.machine?.context?.reviewData?.reviewerId,
+            reviewTask?.nameSpace ?? reviewTaskBody.nameSpace
+        );
+        await this._assertChosenPeopleHaveRole(reviewTaskBody, reviewTask);
 
         const methodologySwitch = reviewTask
             ? this._applyMethodologySwitch(reviewTask, reviewTaskBody)
@@ -346,6 +398,7 @@ export class ReviewTaskService {
                 new Types.ObjectId(reviewDataBody.crossCheckerId) || "";
         }
 
+        await this._keepOwnComments(reviewDataBody, reviewTask);
         if (reviewDataBody.reviewComments) {
             void this.commentService.updateManyComments(
                 reviewDataBody.reviewComments
@@ -384,8 +437,6 @@ export class ReviewTaskService {
             return this.update(
                 reviewTaskBody.data_hash,
                 reviewTaskBody,
-                reviewTaskBody.nameSpace,
-                reviewTask.reportModel,
                 true,
                 methodologySwitch
             );
@@ -416,8 +467,6 @@ export class ReviewTaskService {
     async update(
         data_hash: string,
         { machine }: UpdateReviewTaskDTO,
-        nameSpace: string,
-        reportModel: string,
         history: boolean = true,
         // Only create() passes it, on a (re)assignment that changes it
         classificationMethodology?: MethodologyId
@@ -443,10 +492,7 @@ export class ReviewTaskService {
 
         this._publishReviewTask(
             newReviewTask,
-            nameSpace,
-            machine!,
             data_hash,
-            reportModel,
             reviewTask.machine?.context?.reviewData?.reviewerId
         );
 
@@ -472,6 +518,75 @@ export class ReviewTaskService {
             );
         }
         return updated;
+    }
+
+    private static readonly PEOPLE_FIELDS = [
+        "usersId",
+        "group",
+        "crossCheckerId",
+        "reviewerId",
+    ] as const;
+
+    private static readonly COMMENT_FIELDS = [
+        "reviewComments",
+        "crossCheckingComments",
+    ] as const;
+
+    /** A save carries only comments that belong to the task it saves. */
+    private async _keepOwnComments(
+        reviewData: Record<string, any>,
+        reviewTask: ReviewTaskDocument | null
+    ) {
+        const stored = reviewTask?.machine?.context?.reviewData;
+        const linked = ReviewTaskService.COMMENT_FIELDS.flatMap(
+            (field) => stored?.[field] ?? []
+        );
+        for (const field of ReviewTaskService.COMMENT_FIELDS) {
+            if (!Array.isArray(reviewData[field])) continue;
+            reviewData[field] = reviewTask
+                ? await this.commentService.keepCommentsOf(
+                      reviewTask._id,
+                      linked,
+                      reviewData[field]
+                  )
+                : [];
+        }
+    }
+
+    /**
+     * Saves the open form without a step in the workflow: the state and the
+     * people of the task stay as they are stored.
+     */
+    async autoSaveDraft(data_hash: string, { machine }: UpdateReviewTaskDTO) {
+        const reviewTask = await this.getReviewTaskByDataHash(data_hash);
+        if (!reviewTask) return undefined;
+        this._assertMayWorkOn(reviewTask);
+
+        const context = machine?.context ?? reviewTask.machine.context;
+        const reviewData: Record<string, any> = { ...context.reviewData };
+        const stored = reviewTask.machine.context?.reviewData;
+        for (const field of ReviewTaskService.PEOPLE_FIELDS) {
+            delete reviewData[field];
+            if (stored?.[field] !== undefined) {
+                reviewData[field] = stored[field];
+            }
+        }
+        await this._keepOwnComments(reviewData, reviewTask);
+        for (const field of ReviewTaskService.COMMENT_FIELDS) {
+            if (reviewData[field]) {
+                reviewData[field] = this._returnObjectId(reviewData[field]);
+            }
+        }
+        return this.update(
+            data_hash,
+            {
+                machine: {
+                    value: reviewTask.machine.value,
+                    context: { ...context, reviewData },
+                },
+            },
+            false
+        );
     }
 
     private static readonly ALLOWED_DRAFT_REVIEW_DATA_FIELDS = [
@@ -510,6 +625,7 @@ export class ReviewTaskService {
         // before first submission), create a minimal document for the draft
         if (!reviewTask && saveDraftBody.reportModel && saveDraftBody.target) {
             const loggedInUserId = this.req.user._id;
+            this._assertMayWorkOn({ nameSpace: saveDraftBody.nameSpace });
             this._applyNewTaskMethodology(saveDraftBody);
             const newReviewTask = new this.ReviewTaskModel({
                 data_hash,
@@ -720,12 +836,10 @@ export class ReviewTaskService {
         endDate?: string
     ): Promise<number> {
         try {
-            const query: any = this.getQueryObject(
-                value,
-                filterUser,
-                startDate,
-                endDate
-            );
+            const query: any = {
+                ...this.getQueryObject(value, filterUser, startDate, endDate),
+                ...this._visibleTasksMatch(nameSpace),
+            };
 
             const pipeline = buildNotDeletedCountPipeline(
                 query,
@@ -768,9 +882,11 @@ export class ReviewTaskService {
                 `Review task not found for data_hash: ${data_hash}`
             );
         }
+        this._assertMayWorkOn(reviewTask);
         const reviewData = reviewTask.machine.context.reviewData;
         const newComment = await this.commentService.create({
             ...comment,
+            user: this.req.user._id ?? comment.user,
             targetId: reviewTask._id,
         });
 
@@ -800,6 +916,7 @@ export class ReviewTaskService {
                 `Review task not found for data_hash: ${data_hash}`
             );
         }
+        this._assertMayWorkOn(reviewTask);
         const reviewData = reviewTask.machine.context.reviewData;
         reviewData.reviewComments = (reviewData.reviewComments ?? []).filter(
             (comment: any) => !comment._id.equals(commentIdObject)
@@ -819,6 +936,78 @@ export class ReviewTaskService {
             ...schema,
             ...htmlContent,
         };
+    }
+
+    /** A task is written before it is stored, by staff of any name space. */
+    async assertEditAccess(data_hash: string): Promise<void> {
+        const reviewTask = await this.getReviewTaskByDataHash(data_hash);
+        const roles = this.req.user?.role ?? {};
+        const nameSpace = Object.keys(roles).find((slug) =>
+            isNameSpaceStaff(this.req, slug)
+        );
+        this._assertMayWorkOn(reviewTask ?? { nameSpace });
+    }
+
+    private _assertMayWorkOn(task: { nameSpace?: string; machine?: Machine }) {
+        if (!mayWorkOnTask(this.req, task)) {
+            throw new ForbiddenException(
+                "This user does not have permission to work on this review"
+            );
+        }
+    }
+
+    /** The reviewer publishes, so only an admin may pick themselves. */
+    private _assertReviewerIsNotSelf(
+        reviewerId: unknown,
+        storedReviewerId: unknown,
+        nameSpace: string | undefined
+    ) {
+        if (
+            isSelf(this.req, reviewerId) &&
+            !isSelf(this.req, storedReviewerId) &&
+            !isNameSpaceAdmin(this.req, nameSpace || NameSpaceEnum.Main)
+        ) {
+            throw new ForbiddenException(
+                "The reviewer has to be another person"
+            );
+        }
+    }
+
+    // The roles the form leaves out of each list of people
+    private static readonly ROLES_NOT_OFFERED: Record<string, Roles[]> = {
+        crossCheckerId: [Roles.Regular],
+        reviewerId: [Roles.Regular, Roles.FactChecker],
+    };
+
+    /** A newly chosen cross-checker or reviewer has a role the form offers. */
+    private async _assertChosenPeopleHaveRole(
+        reviewTaskBody: CreateReviewTaskDTO,
+        reviewTask: ReviewTaskDocument | null
+    ) {
+        const reviewData: Record<string, any> =
+            reviewTaskBody.machine.context.reviewData;
+        const nameSpace =
+            (reviewTask ?? reviewTaskBody).nameSpace || NameSpaceEnum.Main;
+        const stored: Record<string, any> | undefined =
+            reviewTask?.machine?.context?.reviewData;
+        for (const [field, notOffered] of Object.entries(
+            ReviewTaskService.ROLES_NOT_OFFERED
+        )) {
+            const id = reviewData[field];
+            if (!id || String(id) === String(stored?.[field])) continue;
+
+            const user = isValidObjectId(id)
+                ? await this.usersService.getById(id).catch(() => null)
+                : null;
+            const role = (user?.role as Record<string, Roles> | undefined)?.[
+                nameSpace
+            ];
+            if (!role || notOffered.includes(role)) {
+                throw new BadRequestException(
+                    `The ${field} does not have the role for this step`
+                );
+            }
+        }
     }
 
     private _assertCanPublish(
@@ -854,13 +1043,13 @@ export class ReviewTaskService {
 
     private _publishReviewTask(
         reviewTaskMachine: any,
-        nameSpace: string,
-        machine: Machine,
         data_hash: string,
-        reportModel: string,
         storedReviewerId?: unknown
     ) {
         const loggedInUser = this.req.user;
+        // As stored on the task, whatever the request says
+        const { reportModel, nameSpace = NameSpaceEnum.Main } =
+            reviewTaskMachine;
 
         this._assertCanPublish(
             reviewTaskMachine.machine.value,

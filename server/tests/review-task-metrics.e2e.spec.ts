@@ -3,6 +3,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { ValidationPipe } from "@nestjs/common";
 import { MongoClient, ObjectId } from "mongodb";
 import { AppModule } from "../app.module";
+import { SessionOrM2MGuard } from "../auth/m2m-or-session.guard";
 import { Roles } from "../auth/ability/ability.factory";
 import { AdminUserMock } from "./utils/AdminUserMock";
 import { TestConfigOptions } from "./utils/TestConfigOptions";
@@ -161,16 +162,16 @@ describe("Review task metrics (e2e)", () => {
         }).compile();
 
         app = moduleFixture.createNestApplication();
-        // Stands in for the session: with the test configuration the global
-        // guard looks nothing up and sets no user. No guard is overridden,
-        // so the route's own admin check is the real one.
-        app.use((req, _res, next) => {
+        // Stands in for the session, which the global guard requires. Only the
+        // look-up is replaced, so the route's own admin check is the real one.
+        SessionOrM2MGuard.prototype.canActivate = async (context) => {
+            const req = context.switchToHttp().getRequest();
             req.user = {
                 _id: AdminUserMock._id,
                 role: { main: req.headers["x-test-role"] ?? Roles.Admin },
             };
-            next();
-        });
+            return true;
+        };
         app.useGlobalPipes(
             new ValidationPipe({
                 transform: true,

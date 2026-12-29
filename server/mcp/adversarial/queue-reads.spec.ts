@@ -1,4 +1,12 @@
-import { connect, factChecker, m2m, OTHER_USER_ID, USER_ID } from "./harness";
+import {
+    connect,
+    factChecker,
+    HASH_A,
+    m2m,
+    OTHER_USER_ID,
+    regular,
+    USER_ID,
+} from "./harness";
 import type { Session } from "./harness";
 
 describe("MCP adversarial: caller-scoped queue reads", () => {
@@ -45,5 +53,56 @@ describe("MCP adversarial: caller-scoped queue reads", () => {
         });
         expect(res.isError).toBe(true);
         expect(session.mocks.reviewTaskService.listAll).not.toHaveBeenCalled();
+    });
+
+    describe("the content of one task", () => {
+        const taskOf = (userId: string) => ({
+            _id: "t1",
+            data_hash: HASH_A,
+            nameSpace: "main",
+            reportModel: "Fact-checking",
+            reviewTaskType: "Claim",
+            machine: {
+                value: "assigned",
+                context: {
+                    reviewData: { usersId: [userId], summary: "in writing" },
+                },
+            },
+        });
+        const read = async (caller: any, tool: string, userId: string) => {
+            session = await connect(caller);
+            const task = taskOf(userId);
+            const { reviewTaskService } = session.mocks;
+            reviewTaskService.getById.mockResolvedValue(task);
+            reviewTaskService.getReviewTaskByDataHash.mockResolvedValue(task);
+            return session.call(tool, {
+                reviewTaskId: "t1",
+                dataHash: HASH_A,
+            });
+        };
+
+        it.each([
+            [factChecker, OTHER_USER_ID],
+            [regular, USER_ID],
+        ])("is whole for who works on it", async (caller, assignee) => {
+            for (const tool of ["get_review_task", "get_review_log"]) {
+                const res = await read(caller, tool, assignee);
+                expect(res.isError).toBeFalsy();
+                expect(JSON.stringify(res)).toContain("in writing");
+                await session.close();
+            }
+        });
+
+        it("is its progress for other accounts", async () => {
+            const res = await read(regular, "get_review_task", OTHER_USER_ID);
+            expect(JSON.stringify(res)).toContain("assigned");
+            expect(JSON.stringify(res)).not.toContain("in writing");
+        });
+
+        it("has no form for other accounts", async () => {
+            const res = await read(regular, "get_review_log", OTHER_USER_ID);
+            expect(res.isError).toBe(true);
+            expect(JSON.stringify(res)).not.toContain("in writing");
+        });
     });
 });

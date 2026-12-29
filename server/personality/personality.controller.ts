@@ -21,6 +21,8 @@ import { GetPersonalities } from "./dto/get-personalities.dto";
 import { CreatePersonalityDTO } from "./dto/create-personality.dto";
 import { Public, AdminOnly } from "../auth/decorators/auth.decorator";
 import { TargetModel } from "../history/schema/history.schema";
+import { administersAnyNameSpace } from "../auth/viewer";
+import { varyBySession } from "../common/response-cache";
 import type { BaseRequest } from "../types";
 import { ApiTags } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
@@ -46,8 +48,17 @@ export class PersonalityController {
     @ApiTags("personality")
     @Get("api/personality")
     @Header("Cache-Control", "max-age=60, must-revalidate")
-    async listAll(@Query() getPersonalities: GetPersonalities) {
-        return this.personalityService.combinedListAll(getPersonalities);
+    async listAll(
+        @Query() getPersonalities: GetPersonalities,
+        @Req() req: BaseRequest,
+        @Res({ passthrough: true }) res: Response
+    ) {
+        const wantsHidden = !!getPersonalities.isHidden;
+        if (wantsHidden) varyBySession(req, res);
+        return this.personalityService.combinedListAll({
+            ...getPersonalities,
+            isHidden: wantsHidden && administersAnyNameSpace(req),
+        });
     }
 
     @ApiTags("personality")

@@ -1,3 +1,5 @@
+import { administersAnyNameSpace, isNameSpaceAdmin } from "../../auth/viewer";
+import { toVisiblePersonalities } from "../../personality/visible-personalities";
 import * as crypto from "node:crypto";
 import { EXPECTED_STATES, SeverityEnum } from "../dto/types";
 
@@ -193,4 +195,49 @@ export function stalePendingTaskFields(
     return pendingFields.filter(
         (field) => statesExecuted.includes(field) || age > timeoutMs
     );
+}
+
+const INTERNAL_FIELDS = [
+    "email",
+    "auditLog",
+    "embedding",
+    "stateErrors",
+    "stateRetries",
+    "stateFingerprints",
+    "stateTransitions",
+    "pendingAiTasks",
+];
+
+type RequestLike = Parameters<typeof administersAnyNameSpace>[0];
+
+function keepResponseFields(item: any, req: RequestLike): void {
+    if (!item || typeof item !== "object") return;
+    for (const field of INTERNAL_FIELDS) delete item[field];
+    if (Array.isArray(item.identifiedData)) {
+        item.identifiedData = toVisiblePersonalities(item.identifiedData, req);
+    }
+    const target = item.group?.targetId;
+    if (target?.isHidden && !isNameSpaceAdmin(req, target.nameSpace)) {
+        delete item.group.targetId;
+    }
+    if (Array.isArray(item.group?.content)) {
+        item.group.content.forEach((member: any) =>
+            keepResponseFields(member, req)
+        );
+    }
+}
+
+/**
+ * A verification request as pages and lists send it: the same JSON without the
+ * fields only the server works with and without hidden content, also on the
+ * members of its group, which may bring their own group along.
+ */
+export function toResponseVerificationRequest(
+    verificationRequest: any,
+    req: RequestLike
+): any {
+    if (!verificationRequest) return verificationRequest;
+    const json = JSON.parse(JSON.stringify(verificationRequest));
+    keepResponseFields(json, req);
+    return json;
 }

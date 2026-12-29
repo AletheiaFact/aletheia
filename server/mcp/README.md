@@ -161,7 +161,7 @@ tools that create or change data.
 | -------------------- | ------ | ------------------------------------------------------------------------------- |
 | `get_claim_review`   | read   | Get a published fact-check review by id or `data_hash`                          |
 | `list_review_tasks`  | read   | List review tasks, optionally by workflow state (`value`). `mine: "assigned"` without `value` lists every task assigned to you, in any state |
-| `get_review_task`    | read   | Get a review task by id                                                         |
+| `get_review_task`    | read   | Get a review task by id: its progress, and its content if you work on it         |
 | `add_review_comment` | write  | Add a comment to a review task (by `data_hash`)                                 |
 | `list_classification_methodologies` | read | List classification methodologies and their labels                    |
 
@@ -212,7 +212,7 @@ view gets a conflict, never someone else's task.
 | Take work | `next_review_task` | write | any checker | `unassigned` → `assigned` (returns the claim context) |
 | Take a given sentence | `start_review_task` | write | any checker | (none or `unassigned`) → `assigned` |
 | Join | `join_review_task` | write | any checker | adds an assignee |
-| Read the form | `get_review_log` | read | anyone | — |
+| Read the form | `get_review_log` | read | fact-checker or above, or a person of the task | — |
 | Write the form | `save_review_log` | write | assignee | `assigned` (draft) |
 | Finish the report | `submit_report` | write | assignee | `assigned` → `reported` (→ `selectCrossChecker` with `sendToCrossCheck: true`; → `cross-checking` with `crossCheckerId`) |
 | Who can be picked | `list_assignable_users` | write | assignee | — (the web picker's users for `crossCheck` or `review`, minus the people on the task) |
