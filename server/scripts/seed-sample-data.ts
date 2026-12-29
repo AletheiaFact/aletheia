@@ -16,7 +16,7 @@ import { DebateService } from "../claim/types/debate/debate.service";
 import { ContentModelEnum } from "../types/enums";
 import { UsersService } from "../users/users.service";
 import { seedClaimTypes } from "./seed-claim-types";
-import { seedClaims } from "./seed-data/claims";
+import { claims as seedClaims } from "./seed-data/claims.json";
 import { personalities as seedPersonalities } from "./seed-data/personalities.json";
 import { seedReviewQueue } from "./seed-queue";
 import { seedPublishedReviews } from "./seed-reviews";

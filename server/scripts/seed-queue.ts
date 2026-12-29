@@ -20,12 +20,12 @@ import { deriveClaimSlug } from "../claim/shared/claim.rules";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../types/enums";
 import type { UserDocument } from "../users/schemas/user.schema";
 import type { UsersService } from "../users/users.service";
-import { seedClaims } from "./seed-data/claims";
+import { claims as seedClaims } from "./seed-data/claims.json";
 import * as queueData from "./seed-data/queue.json";
 
 type QueueActor = "me" | "ana" | "bruno";
 interface QueueScenario {
-    // Title of a claim in seed-data/claims/; its first sentence is used.
+    // Title of a claim in seed-data/claims.json; its first sentence is used.
     claimTitle: string;
     state: string;
     assignees: QueueActor[];

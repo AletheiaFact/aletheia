@@ -25,7 +25,7 @@ import {
     ReportModelEnum,
     ReviewTaskTypeEnum,
 } from "../types/enums";
-import { seedReviews } from "./seed-data/reviews";
+import { reviews as seedReviews } from "./seed-data/reviews.json";
 
 // Quotes and sentence splits differ between the site and the local parser:
 // match the exact text first, then a sentence that contains it.
@@ -51,7 +51,7 @@ interface SeedReviewsDeps {
 }
 
 /**
- * Publishes the fact-checks in seed-data/reviews/ through the work-queue
+ * Publishes the fact-checks in seed-data/reviews.json through the work-queue
  * publish (ReviewTaskQueueService.publishSubmitted), which creates the
  * published review task, Report and ClaimReview like the web publish does.
  * Idempotent: sentences that already have a ClaimReview are skipped.

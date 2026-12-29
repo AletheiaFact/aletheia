@@ -1,6 +1,6 @@
-import { seedClaims } from "./claims";
+import { claims as seedClaims } from "./claims.json";
 import * as queue from "./queue.json";
-import { seedReviews } from "./reviews";
+import { reviews as seedReviews } from "./reviews.json";
 import { requests } from "./verification-requests.json";
 import { findImpactArea } from "../../topic/constants/impact-areas";
 import { VerificationRequestStatus } from "../../verification-request/dto/types";
