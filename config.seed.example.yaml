@@ -19,6 +19,8 @@ services:
           password: TEST_USER_PASS
           sendAuthDetails: false
           isTestUser: true
+          role:
+            main: admin
           # Uncomment next line and provide Id if user already exists in Ory
           # oryId:
       throttle:

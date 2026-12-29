@@ -1,0 +1,41 @@
+{
+  "claims": [
+    {
+      "contentModel": "Image",
+      "title": "[Seed] Afirmação em imagem",
+      "date": "2026-12-05",
+      "content": {
+        "DataHash": "2aa2e6a695c8fadf884a1a8650c6afa5",
+        "FileURL": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0iIzExMjczYSIvPjx0ZXh0IHg9IjQwMCIgeT0iMjA1IiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VHViYXLDo28gdmlzdG8gZW0gYXZlbmlkYSBhbGFnYWRhPC90ZXh0Pjx0ZXh0IHg9IjQwMCIgeT0iMjY1IiBmaWxsPSIjNjdiZWYyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW1hZ2VtIGRlIGV4ZW1wbG8gZG8gc2VlZDwvdGV4dD48L3N2Zz4=",
+        "Key": "seed-claim.svg",
+        "Extension": "svg"
+      },
+      "personalities": [],
+      "sources": [
+        "https://example.org/seed/imagem"
+      ]
+    },
+    {
+      "contentModel": "Unattributed",
+      "title": "[Seed] Água quente com limão cura a gripe",
+      "date": "2026-11-18",
+      "content": "Beber água quente com limão em jejum cura a gripe. O efeito aparece em um dia.",
+      "personalities": [],
+      "sources": [
+        "https://example.org/seed/corrente"
+      ]
+    },
+    {
+      "contentModel": "Debate",
+      "title": "[Seed] Debate de exemplo, sem falas",
+      "date": "2026-12-08",
+      "personalities": [
+        "Q37181",
+        "Q10304982"
+      ],
+      "sources": [
+        "https://example.org/seed/debate"
+      ]
+    }
+  ]
+}

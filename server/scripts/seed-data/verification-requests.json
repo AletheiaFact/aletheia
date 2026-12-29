@@ -1,0 +1,95 @@
+{
+  "requests": [
+    {
+      "content": "Mensagem no WhatsApp diz que o Pix vai passar a ser taxado a partir do mês que vem. É verdade?",
+      "sourceChannel": "whatsapp",
+      "status": "Pre Triage",
+      "reportType": "Unattributed",
+      "topics": [],
+      "date": "2026-12-14",
+      "source": "https://example.org/seed/denuncia-1"
+    },
+    {
+      "content": "Áudio que circula em grupos diz que o Enem deste ano foi cancelado.",
+      "sourceChannel": "whatsapp",
+      "status": "Pre Triage",
+      "reportType": "Speech",
+      "impactArea": "Educação",
+      "severity": "medium_1",
+      "topics": [
+        "Educação",
+        "Enem"
+      ],
+      "date": "2026-12-12",
+      "source": "https://example.org/seed/denuncia-2"
+    },
+    {
+      "content": "Vídeo afirma que a vacina contra a gripe causa gripe em idosos.",
+      "sourceChannel": "instagram",
+      "status": "Pre Triage",
+      "reportType": "Speech",
+      "impactArea": "Saúde",
+      "severity": "high_1",
+      "topics": [
+        "Saúde",
+        "Vacinação"
+      ],
+      "date": "2026-12-10",
+      "source": "https://example.org/seed/denuncia-3"
+    },
+    {
+      "content": "Imagem mostra um tubarão nadando em uma avenida alagada depois da chuva.",
+      "sourceChannel": "instagram",
+      "status": "In Triage",
+      "reportType": "Image",
+      "impactArea": "Meio Ambiente",
+      "severity": "low_2",
+      "topics": [
+        "Meio Ambiente"
+      ],
+      "date": "2026-12-03",
+      "source": "https://example.org/seed/denuncia-4"
+    },
+    {
+      "content": "Notícia diz que a conta de luz vai dobrar de preço em janeiro.",
+      "sourceChannel": "automated_monitoring",
+      "status": "In Triage",
+      "reportType": "Unattributed",
+      "impactArea": "Infraestrutura e Mobilidade",
+      "severity": "high_2",
+      "topics": [
+        "Energia elétrica",
+        "Economia"
+      ],
+      "date": "2026-12-01",
+      "source": "https://example.org/seed/denuncia-5"
+    },
+    {
+      "content": "Post diz que as urnas eletrônicas podem ser acessadas pela internet durante a votação.",
+      "sourceChannel": "Web",
+      "status": "Posted",
+      "reportType": "Unattributed",
+      "impactArea": "Política",
+      "severity": "critical",
+      "topics": [
+        "Política",
+        "Eleições"
+      ],
+      "date": "2026-11-20",
+      "source": "https://example.org/seed/denuncia-6"
+    },
+    {
+      "content": "Corrente diz que beber água quente com limão em jejum cura a gripe.",
+      "sourceChannel": "Web",
+      "status": "Posted",
+      "reportType": "Unattributed",
+      "impactArea": "Saúde",
+      "severity": "medium_3",
+      "topics": [
+        "Saúde"
+      ],
+      "date": "2026-11-18",
+      "source": "https://example.org/seed/denuncia-7"
+    }
+  ]
+}

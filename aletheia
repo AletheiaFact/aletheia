@@ -249,6 +249,12 @@ cmd_up() {
   log "Containers are up."
 }
 
+# seed_db: run `yarn seed` with the sample data. SEED_SAMPLE_DATA=false seeds
+# only the users.
+seed_db() {
+  SEED_SAMPLE_DATA="${SEED_SAMPLE_DATA:-true}" run_step yarn seed
+}
+
 # cmd_install <force>: install the local environment. Creates the gitignored
 # local config files, starts the services, then runs yarn install, migrate and
 # seed. With force=true it first removes dist folders, containers, images,
@@ -277,7 +283,7 @@ cmd_install() {
   run_step yarn install
   # Legacy migrations don't pass the root tsconfig (noImplicitAny/strictNullChecks); skip type-check
   TS_NODE_TRANSPILE_ONLY=true run_step yarn migrate
-  run_step yarn seed || log "seed failed or users already exist; continuing"
+  seed_db || log "seed failed; continuing"
 
   log "Install done."
 }
@@ -299,7 +305,7 @@ cmd_seed() {
     TS_NODE_TRANSPILE_ONLY=true run_step yarn migrate
   fi
   log "Seeding..."
-  run_step yarn seed
+  seed_db
   log "Seed done."
 }
 
