@@ -1,6 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import { getModelToken } from "@nestjs/mongoose";
-import { randomBytes } from "crypto";
+import { randomBytes } from "node:crypto";
 import { Model, Types } from "mongoose";
 import { Roles } from "../auth/ability/ability.factory";
 import { NameSpaceEnum } from "../auth/name-space/schemas/name-space.schema";
@@ -18,6 +18,7 @@ import {
 } from "../review-task/schemas/review-task.schema";
 import { deriveClaimSlug } from "../claim/shared/claim.rules";
 import { ReportModelEnum, ReviewTaskTypeEnum } from "../types/enums";
+import type { UserDocument } from "../users/schemas/user.schema";
 import type { UsersService } from "../users/users.service";
 import { seedClaims } from "./seed-data/claims";
 import * as queueData from "./seed-data/queue.json";
@@ -75,25 +76,11 @@ function draftReviewData(classification: string, sourceHref: string) {
     };
 }
 
-/**
- * Seeds the review-task work queue for the MCP tools next_review_task,
- * next_cross_checking, list_my_review_tasks, claim_review_task,
- * join_review_task, send_to_review and publish_review_task.
- *
- * Idempotent: a task is only moved out of `unassigned` by this seed, and only
- * while it is still `unassigned`, so re-runs never undo real work.
- */
-export async function seedReviewQueue(deps: SeedQueueDeps) {
-    const { app, contextId, log, userService, claimService, claims } = deps;
-
-    // Who "me" is: the account used with the MCP client.
-    const ownerEmail = process.env.SEED_QUEUE_EMAIL || deps.seedUsers[0].email;
-    const owner = await userService.getByEmail(ownerEmail);
-    if (!owner) {
-        log(`Queue seed skipped: user ${ownerEmail} does not exist`);
-        return;
-    }
-
+async function raiseOwnerRole(
+    owner: UserDocument,
+    ownerEmail: string,
+    { userService, log }: SeedQueueDeps
+) {
     // Reviewer is the smallest role that can use every queue tool. Only raise
     // the lower roles of an owner picked by hand, never replace Admin,
     // SuperAdmin or Integration.
@@ -116,8 +103,10 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
             );
         }
     }
+}
 
-    const people: Record<QueueActor, string> = { me: String(owner._id) } as any;
+async function seedQueueUsers({ userService, log }: SeedQueueDeps) {
+    const people: Partial<Record<QueueActor, string>> = {};
     for (const persona of queueUsers) {
         let user = await userService.getByEmail(persona.email);
         if (!user) {
@@ -137,18 +126,21 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
         }
         if (user) people[persona.key] = String(user._id);
     }
-    if (!people.ana || !people.bruno) {
-        log("Queue seed skipped: helper users are missing");
-        return;
-    }
+    return people;
+}
 
+// Returns the first sentence of each claim, by claim title.
+async function enqueueSentences({
+    app,
+    contextId,
+    log,
+    claimService,
+    claimReviewService,
+    claims,
+}: SeedQueueDeps) {
     const queue = await app.resolve(ReviewTaskQueueService, contextId, {
         strict: false,
     });
-    const taskModel = app.get<Model<ReviewTaskDocument>>(
-        getModelToken(ReviewTask.name),
-        { strict: false }
-    );
 
     // Queue feed: one `unassigned` task per sentence still without a review.
     let queued = 0;
@@ -163,7 +155,7 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
             // Before the review check: a scenario keeps its sentence on re-runs,
             // even after someone publishes it.
             if (!sentenceOf.has(title)) sentenceOf.set(title, dataHash);
-            if (await deps.claimReviewService.getReviewByDataHash(dataHash)) {
+            if (await claimReviewService.getReviewByDataHash(dataHash)) {
                 continue;
             }
             const context = buildClaimContext([], claimId);
@@ -180,6 +172,18 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
         }
     }
     log(`${queued} review tasks queued as unassigned`);
+    return sentenceOf;
+}
+
+async function moveScenarioTasks(
+    { app, log, claims }: SeedQueueDeps,
+    people: Record<QueueActor, string>,
+    sentenceOf: Map<string, string>
+) {
+    const taskModel = app.get<Model<ReviewTaskDocument>>(
+        getModelToken(ReviewTask.name),
+        { strict: false }
+    );
 
     // Scenarios: move one sentence per claim to the wanted state.
     const toId = (actor?: QueueActor) =>
@@ -225,4 +229,35 @@ export async function seedReviewQueue(deps: SeedQueueDeps) {
         }
     }
     log(`${moved} review tasks moved out of unassigned`);
+}
+
+/**
+ * Seeds the review-task work queue for the MCP tools next_review_task,
+ * next_cross_checking, list_my_review_tasks, claim_review_task,
+ * join_review_task, send_to_review and publish_review_task.
+ *
+ * Idempotent: a task is only moved out of `unassigned` by this seed, and only
+ * while it is still `unassigned`, so re-runs never undo real work.
+ */
+export async function seedReviewQueue(deps: SeedQueueDeps) {
+    const { log, userService } = deps;
+
+    // Who "me" is: the account used with the MCP client.
+    const ownerEmail = process.env.SEED_QUEUE_EMAIL || deps.seedUsers[0].email;
+    const owner = await userService.getByEmail(ownerEmail);
+    if (!owner) {
+        log(`Queue seed skipped: user ${ownerEmail} does not exist`);
+        return;
+    }
+    await raiseOwnerRole(owner, ownerEmail, deps);
+
+    const { ana, bruno } = await seedQueueUsers(deps);
+    if (!ana || !bruno) {
+        log("Queue seed skipped: helper users are missing");
+        return;
+    }
+
+    const sentenceOf = await enqueueSentences(deps);
+    const people = { me: String(owner._id), ana, bruno };
+    await moveScenarioTasks(deps, people, sentenceOf);
 }

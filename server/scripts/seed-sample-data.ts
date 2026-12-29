@@ -25,6 +25,33 @@ import { seedVerificationRequests } from "./seed-verification-requests";
 // The API body minus the captcha, which a seed has no way to solve.
 const SeedClaimSchema = CreateClaimSchema.omit({ recaptcha: true });
 
+// Returns null, with the reason logged, when the claim cannot be created.
+async function createSeedClaim(
+    claimService: IClaimService,
+    seedClaim: { title: string },
+    personalityId: string,
+    log: (message: string) => void
+) {
+    const parsed = SeedClaimSchema.safeParse({
+        ...seedClaim,
+        contentModel: ContentModelEnum.Speech,
+        nameSpace: NameSpaceEnum.Main,
+        personalities: [personalityId],
+    });
+    if (!parsed.success) {
+        log(`Claim skipped, invalid: "${seedClaim.title}"`);
+        return null;
+    }
+    try {
+        return await claimService.create(parsed.data);
+    } catch (e) {
+        // Another personality has the title, or the claim is hidden.
+        if (!(e instanceof ConflictException)) throw e;
+        log(`Claim skipped, title taken: "${seedClaim.title}"`);
+        return null;
+    }
+}
+
 /**
  * Seeds sample personalities, claims of every type, published fact-checks, the
  * review queue and verification requests (enabled by SEED_SAMPLE_DATA=true).
@@ -104,24 +131,13 @@ export async function seedSampleData(
                 throw e;
             });
         if (!claim) {
-            const parsed = SeedClaimSchema.safeParse({
-                ...seedClaim,
-                contentModel: ContentModelEnum.Speech,
-                nameSpace: NameSpaceEnum.Main,
-                personalities: [personalityId],
-            });
-            if (!parsed.success) {
-                log(`Claim skipped, invalid: "${seedClaim.title}"`);
-                continue;
-            }
-            try {
-                claim = await claimService.create(parsed.data);
-            } catch (e) {
-                // Another personality has the title, or the claim is hidden.
-                if (!(e instanceof ConflictException)) throw e;
-                log(`Claim skipped, title taken: "${seedClaim.title}"`);
-                continue;
-            }
+            claim = await createSeedClaim(
+                claimService,
+                seedClaim,
+                personalityId,
+                log
+            );
+            if (!claim) continue;
             created++;
         }
         claims.set(seedClaim.title.trim(), {
